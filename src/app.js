@@ -63,7 +63,7 @@ const fail=e=>toast((e&&e.message)||'Something went wrong');
 const db={
  async getData(){const{data,error}=await cloud.sb.from('user_data').select('data').eq('user_id',cloud.user.id).maybeSingle();if(error)throw error;return data&&data.data},
  async putData(d){const{error}=await cloud.sb.from('user_data').upsert({user_id:cloud.user.id,data:d,updated_at:new Date().toISOString()});if(error)throw error},
- async clubs(){const{data,error}=await cloud.sb.from('clubs').select('*,club_members(user_id,name,ch),club_posts(id,user_id,name,ch,text,created_at,pick_id),club_picks(id,book_title,book_author,pages,started_at,finished_at),club_noms(id,user_id,name,title,author,pages)').order('created_at');if(error)throw error;return data||[]},
+ async clubs(){const{data,error}=await cloud.sb.from('clubs').select('*,club_members(user_id,name,ch),club_posts(id,user_id,name,ch,text,created_at,pick_id),club_picks!club_picks_club_id_fkey(id,book_title,book_author,pages,started_at,finished_at),club_noms(id,user_id,name,title,author,pages)').order('created_at');if(error)throw error;return data||[]},
  async finishPick(id){const{error}=await cloud.sb.rpc('finish_pick',{p_club:id});if(error)throw error},
  async startPick(id,t,a2,pg,ch){const{data,error}=await cloud.sb.rpc('start_pick',{p_club:id,p_title:t,p_author:a2,p_pages:pg,p_chapters:ch});if(error)throw error;return data},
  async nominate(id,t,a2,pg,nm){const{error}=await cloud.sb.rpc('nominate',{p_club:id,p_title:t,p_author:a2,p_pages:pg,p_name:nm});if(error)throw error},
@@ -912,7 +912,7 @@ async function onSession(sess){
   if(d&&Array.isArray(d.books))S=d;else {S=blank();S.profile.name=md.name||(sess.user.email||'Reader').split('@')[0]}
   S.clubs=[];normalize();store.set('readers.v1',S);
   if(!d)await db.putData(S);
-  cloud.synced=true;await loadClubs();try{await syncProfile()}catch(x){}await loadFriends();cloudSoon()}
+  cloud.synced=true;try{await loadClubs()}catch(x){cloud.err=(x&&x.message)||'Could not load your clubs'}try{await syncProfile()}catch(x){}try{await loadFriends()}catch(x){}cloudSoon();if(cloud.err)toast('Could not load your clubs: '+cloud.err)}
  catch(e){cloud.err=(e&&e.message)||'Could not load your account';toast('Could not load your account: '+cloud.err)}
  render();await runPendingJoin();await runPendingFriend()}
 async function loadClubs(){if(!cloud.user)return;const rows=await db.clubs(),me=cloud.user.id;
