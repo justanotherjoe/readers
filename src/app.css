@@ -488,4 +488,21 @@ dialog{margin:auto}
 .now.cmp.line .cchip{display:none}
 .alsor .grp{margin:9px 2px 4px;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}
 .alsor .grp:first-child{margin-top:2px}
+
+.noms{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.nomr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--surf)}
+.nomt{flex:1 1 180px;min-width:0}
+.nomt b{display:block;font-size:15px;font-weight:600}
+.nomt small{display:block;font-size:12px;color:var(--page-sub);margin-top:2px}
+.nomr .btn{flex:0 0 auto}
+.icb{flex:0 0 40px;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--page-sub);font-size:19px;line-height:1;cursor:pointer}
+.icb:hover{border-color:var(--page-orange);color:var(--page-orange)}
+.nomsug{display:flex;flex-direction:column;gap:7px}
+.sug{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--surf);cursor:pointer;color:inherit;font:inherit;min-height:56px}
+.sug:hover{border-color:var(--page-green)}
+.pastr{padding:9px 0;border-bottom:1px solid var(--line)}
+.pastr:last-child{border-bottom:0}
+.pastr b{display:block;font-size:15px;font-weight:600}
+.pastr small{display:block;font-size:12px;color:var(--page-sub);margin-top:2px}
+@media (max-width:420px){.nomr .btn{flex:1 1 100%}}
 </style>

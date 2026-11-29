@@ -1080,6 +1080,23 @@ dialog{margin:auto}
 .now.cmp.line .cchip{display:none}
 .alsor .grp{margin:9px 2px 4px;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}
 .alsor .grp:first-child{margin-top:2px}
+
+.noms{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.nomr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--surf)}
+.nomt{flex:1 1 180px;min-width:0}
+.nomt b{display:block;font-size:15px;font-weight:600}
+.nomt small{display:block;font-size:12px;color:var(--page-sub);margin-top:2px}
+.nomr .btn{flex:0 0 auto}
+.icb{flex:0 0 40px;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--page-sub);font-size:19px;line-height:1;cursor:pointer}
+.icb:hover{border-color:var(--page-orange);color:var(--page-orange)}
+.nomsug{display:flex;flex-direction:column;gap:7px}
+.sug{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--surf);cursor:pointer;color:inherit;font:inherit;min-height:56px}
+.sug:hover{border-color:var(--page-green)}
+.pastr{padding:9px 0;border-bottom:1px solid var(--line)}
+.pastr:last-child{border-bottom:0}
+.pastr b{display:block;font-size:15px;font-weight:600}
+.pastr small{display:block;font-size:12px;color:var(--page-sub);margin-top:2px}
+@media (max-width:420px){.nomr .btn{flex:1 1 100%}}
 </style>
 </head>
 <body data-theme="light">
@@ -1163,7 +1180,11 @@ const fail=e=>toast((e&&e.message)||'Something went wrong');
 const db={
  async getData(){const{data,error}=await cloud.sb.from('user_data').select('data').eq('user_id',cloud.user.id).maybeSingle();if(error)throw error;return data&&data.data},
  async putData(d){const{error}=await cloud.sb.from('user_data').upsert({user_id:cloud.user.id,data:d,updated_at:new Date().toISOString()});if(error)throw error},
- async clubs(){const{data,error}=await cloud.sb.from('clubs').select('*,club_members(user_id,name,ch),club_posts(id,user_id,name,ch,text,created_at)').order('created_at');if(error)throw error;return data||[]},
+ async clubs(){const{data,error}=await cloud.sb.from('clubs').select('*,club_members(user_id,name,ch),club_posts(id,user_id,name,ch,text,created_at,pick_id),club_picks(id,book_title,book_author,pages,started_at,finished_at),club_noms(id,user_id,name,title,author,pages)').order('created_at');if(error)throw error;return data||[]},
+ async finishPick(id){const{error}=await cloud.sb.rpc('finish_pick',{p_club:id});if(error)throw error},
+ async startPick(id,t,a2,pg,ch){const{data,error}=await cloud.sb.rpc('start_pick',{p_club:id,p_title:t,p_author:a2,p_pages:pg,p_chapters:ch});if(error)throw error;return data},
+ async nominate(id,t,a2,pg,nm){const{error}=await cloud.sb.rpc('nominate',{p_club:id,p_title:t,p_author:a2,p_pages:pg,p_name:nm});if(error)throw error},
+ async unnominate(id){const{error}=await cloud.sb.from('club_noms').delete().eq('id',id);if(error)throw error},
  async newClub(row,me){const{data,error}=await cloud.sb.from('clubs').insert(row).select().single();if(error)throw error;const r=await cloud.sb.from('club_members').insert({club_id:data.id,name:me.name,ch:me.ch});if(r.error)throw r.error;return data},
  async join(code,name){const{data,error}=await cloud.sb.rpc('join_club',{p_code:code,p_name:name});if(error)throw error;return data},
  async leave(c){if(c.owner===cloud.user.id){if(c.members.length){const u=await cloud.sb.from('clubs').update({owner:c.members[0].uid}).eq('id',c.id);if(u.error)throw u.error}else{const d=await cloud.sb.from('clubs').delete().eq('id',c.id);if(d.error)throw d.error;return}}
@@ -1716,6 +1737,7 @@ function vClubs(){
  const head=`<div class="pagehead"><div><h2>Book clubs</h2></div>${CLS().length?`<div class="btnrow" style="margin:0">${cloud.user?'<button class="btn" data-act="joinclub">Join with code</button>':''}<button class="btn pri" data-act="newclub">Start a club</button></div>`:''}</div>${cloud.on&&!cloud.user?'<div class="card" style="margin-bottom:16px"><p style="margin:0 0 10px"><b>These are demo clubs.</b> Sign in to start real clubs and invite friends with a code.</p><button class="btn pri" data-act="signin">Sign in or sign up</button></div>':''}`;
  if(!CLS().length)return `<div class="inner">${head}${invitesCard()}${clubsEmpty()}</div>`;
  const cl=CLS().find(c=>c.id===cid)||CLS()[0];if(cid!==cl.id){cid=cl.id;cch=null}
+ if(!cl.bookId)return vBetween(cl,head);
  const b=bk(cl.bookId);if(!b)return `<div class="inner">${head}${invitesCard()}<div class="card"><p>The book for this club is no longer in your library.</p><button class="btn danger" data-act="delclub" data-id="${cl.id}">Delete club</button></div></div>`;
  if(!b.chapters){b.chapters=genCh(12);b.cur=Math.round((b.pr||0)*12/100)}
  const n=b.chapters.length,me=b.cur;if(cch==null)cch=Math.max(1,Math.min(me||1,n));
@@ -1732,7 +1754,7 @@ function vClubs(){
   <div class="chap">${esc(mile)}<small>${sub}</small></div>
   <div class="ticks" aria-hidden="true">${b.chapters.map((_,i)=>`<span class="${i<me?'done':i===me?'cur':''}"></span>`).join('')}</div>
   <p class="by" style="margin:6px 0 0">You are on chapter ${Math.min(me+1,n)} of ${n}</p>${nudgeLine(cl,me)}
-  <div class="btnrow">${me<n?`<button class="btn pri" data-act="clubnext" data-id="${esc(b.id)}">Finished chapter ${me+1}</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(b.id)}">Mark book finished</button>`}<button class="btn" data-act="delclub" data-id="${cl.id}">Leave club</button></div></section>
+  <div class="btnrow">${me<n?`<button class="btn pri" data-act="clubnext" data-id="${esc(b.id)}">Finished chapter ${me+1}</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(b.id)}">Mark book finished</button>${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="finishpick" data-id="${esc(cl.id)}">Close the book for the club</button>`:''}`}<button class="btn" data-act="delclub" data-id="${cl.id}">Leave club</button></div></section>
  <section class="card"><h3 class="ct">Members <small>${mem.length}</small></h3>${mem.map(m=>`<div class="mem"><span class="av${m.me?' me':''}">${esc(initials(m.n))}</span><span class="mn">${esc(m.n)}</span><span class="mp">Chapter ${Math.min(m.ch+1,n)}</span><span class="bar"><i style="width:${m.ch/n*100}%"></i></span></div>`).join('')}</section></div>
  <section class="card" style="margin-top:16px"><div class="pagehead" style="margin-bottom:10px"><h3 class="ct" style="margin:0">Discussion</h3><label class="chsel">Chapter <select data-act="chsel">${b.chapters.map((t,i)=>`<option value="${i+1}"${i+1===cch?' selected':''}>${i+1}${i+1>me?' (locked)':''}</option>`).join('')}</select></label></div>
  ${locked?`<div class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Chapter ${cch} is locked</b><br><small>${cloud.user?'Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read the comments.':posts.length+' comment'+(posts.length===1?'':'s')+' waiting. Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read them.'}</small></div></div>`
@@ -1756,6 +1778,46 @@ function csCenter(){const r=$('#csr');if(!r)return;const on=r.querySelector('.cs
  r.scrollLeft=Math.max(0,r.scrollLeft+(ob.left-rb.left)-(rb.width-ob.width)/2)}
 function csNav(d){const cs=CLS(),i=cs.findIndex(c=>c.id===cid),j=i+d;
  if(j>=0&&j<cs.length){cid=cs[j].id;cch=null;render()}}
+function nomRow(cl,n,own){return `<div class="nomr"><span class="nomt"><b>${esc(n.title)}</b><small>${esc(n.author||'')}${n.pages?' \u00b7 '+n.pages+' pages':''}${n.name?' \u00b7 put up by '+esc(n.name):''}</small></span>
+ ${own?`<button class="btn pri" data-act="startpick" data-c="${esc(cl.id)}" data-t="${esc(n.title)}" data-a="${esc(n.author||'')}" data-pg="${n.pages||0}">Read this next</button>`:''}
+ ${(own||n.mine)?`<button class="icb" data-act="unnom" data-id="${esc(n.id)}" aria-label="Remove ${esc(n.title)}">\u00d7</button>`:''}</div>`}
+function vBetween(cl,head){
+ const own=!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner;
+ const noms=(cl.noms||[]).map(n=>({...n,mine:!cloud.user||n.user_id===(cloud.user&&cloud.user.id)}));
+ const past=cl.past||[];
+ const have=new Set(noms.map(n=>n.title.toLowerCase()).concat(past.map(x=>(x.book_title||'').toLowerCase())));
+ const want=onShelf('want').filter(x=>!have.has(x.t.toLowerCase())).slice(0,6);
+ return `<div class="inner">${head}${invitesCard()}${clubSwitch(cl)}
+ <section class="card"><div class="lbl">${esc(cl.name)}</div><h3 class="ct">Choosing what to read next</h3>
+ <p class="hint" style="margin:0 0 16px">${noms.length?`${noms.length} book${noms.length===1?'':'s'} on the table.${own?' Pick one when the club has had its say.':' Your club owner starts the next one.'}`:'Nothing on the table yet. Put up a book you would like to read together.'}</p>
+ ${noms.length?`<div class="noms">${noms.map(n=>nomRow(cl,n,own)).join('')}</div>`:''}
+ <div class="btnrow"><button class="btn" data-act="nomfree" data-c="${esc(cl.id)}">Put up a book</button></div></section>
+ ${want.length?`<section class="card"><h3 class="ct">From your Want to Read</h3><p class="hint" style="margin:0 0 12px">Tap one to put it on the table.</p>
+  <div class="nomsug">${want.map(x=>`<button type="button" class="sug" data-act="nomshelf" data-c="${esc(cl.id)}" data-id="${esc(x.id)}"><span class="cv3" ${cvAttrs(x)} style="background-color:${col(x)}"></span><span class="alt"><b>${esc(x.t)}</b><small>${esc(x.a)}</small></span></button>`).join('')}</div></section>`:''}
+ ${past.length?`<section class="card"><h3 class="ct">Read together before <small>${past.length}</small></h3>
+  ${past.map(x=>`<div class="pastr"><b>${esc(x.book_title)}</b><small>${esc(x.book_author||'')}${x.finished_at?' \u00b7 finished '+fmtDate(x.finished_at.slice(0,10)):''}</small></div>`).join('')}</section>`:''}
+ </div>`}
+function clubFinish(id){const cl=CLS().find(c=>c.id===id);if(!cl)return;
+ openForm('Close this book?',`<p style="margin:0">Everyone has reached the end of <b>${esc(cl.bt||'this book')}</b>. Closing it moves the club on to choosing what to read next. The discussion stays readable.</p>`,
+  async()=>{try{if(cloud.user&&cl.owner){await db.finishPick(id);await loadClubs()}
+   else{const c=S.clubs.find(x=>x.id===id);if(c){c.past=[...(c.past||[]),{book_title:c.bt||bk(c.bookId)?.t||'Untitled',book_author:c.ba||'',finished_at:new Date().toISOString()}];c.bookId=null;c.bt=null;c.posts=[];save()}}
+   cch=null;toast('Book closed. Time to pick the next one.');render()}catch(e){fail(e)}},'Close the book')}
+function nomFree(cid2){openForm('Put up a book',`<div class="fld"><label>Title<input name="t" required maxlength="200" placeholder="The Wager"></label></div><div class="fld"><label>Author<input name="a" maxlength="200" placeholder="David Grann"></label></div><div class="fld"><label>Pages<input name="pg" type="number" min="0" max="20000" placeholder="352"></label></div>`,
+  async f=>{try{await addNom(cid2,f.get('t').trim(),(f.get('a')||'').trim(),+f.get('pg')||0)}catch(e){fail(e)}},'Put it up')}
+async function addNom(cid2,t,a,pg){if(!t)return;
+ if(cloud.user){await db.nominate(cid2,t,a,pg,S.profile.name||'Reader');await loadClubs()}
+ else{const c=S.clubs.find(x=>x.id===cid2);if(c){c.noms=[...(c.noms||[]),{id:'n'+Date.now(),user_id:'me',name:S.profile.name||'Reader',title:t,author:a,pages:pg}];save()}}
+ toast('Added '+t);render()}
+async function dropNom(id){try{if(cloud.user){await db.unnominate(id);await loadClubs()}
+ else{S.clubs.forEach(c=>{if(c.noms)c.noms=c.noms.filter(n=>n.id!==id)});save()}
+ render()}catch(e){fail(e)}}
+function startPick(el){const cid2=el.dataset.c,t=el.dataset.t,a=el.dataset.a,pg=+el.dataset.pg||0;
+ openForm('Start '+t,`<p class="hint" style="margin:0 0 14px">How many chapters does it have? Each one gets its own thread, and everybody starts again at zero.</p><div class="fld"><label>Chapters<input name="n" type="number" min="2" max="200" value="12" required></label></div>`,
+  async f=>{const n=Math.max(2,Math.min(200,+f.get('n')||12)),chs=genCh(n);
+   try{if(cloud.user){await db.startPick(cid2,t,a,pg,chs);await loadClubs()}
+    else{const c=S.clubs.find(x=>x.id===cid2);if(c){let bb=S.books.find(x=>x.id===key(t,a));if(!bb)bb=addBook({t,a,pages:pg},'reading');bb.chapters=chs;bb.cur=0;
+     c.bookId=bb.id;c.bt=t;c.ba=a;c.noms=[];c.members=(c.members||[]).map(m=>({...m,ch:0}));save()}}
+    cch=null;toast('Reading '+t+' next');render()}catch(e){fail(e)}},'Start reading it')}
 function clubNext(id){const b=bk(id);if(b&&b.chapters&&b.cur<b.chapters.length){b.cur++;save();toast('Chapter '+b.cur+' done. Chapter '+b.cur+' discussion unlocked.');cch=b.cur;render()}}
 function newClub(){const opts=S.books.filter(b=>b.shelf==='reading'||b.shelf==='want');
  if(!opts.length)return toast('Add a book to your shelf first');
@@ -1896,6 +1958,11 @@ document.addEventListener('click',e=>{
   const old=S.profile.username;S.profile.username=v;profSig='';syncProfile().then(()=>{save();toast(v?'Username saved':'Username removed')}).catch(x=>{S.profile.username=old;profSig='';toast(/duplicate|unique/i.test((x&&x.message)||'')?'That username is taken':((x&&x.message)||'Could not save'))})}
  else if(a==='club'){cid=id;cch=null;render()}
  else if(a==='csnav'){csNav(+el.dataset.d)}
+ else if(a==='finishpick')clubFinish(el.dataset.id)
+ else if(a==='nomfree')nomFree(el.dataset.c)
+ else if(a==='nomshelf'){const x=bk(el.dataset.id);if(x)addNom(el.dataset.c,x.t,x.a,x.pages||0)}
+ else if(a==='unnom')dropNom(el.dataset.id)
+ else if(a==='startpick')startPick(el)
  else if(a==='clubnext')clubNext(id);
  else if(a==='newclub')newClub();
  else if(a==='delclub'){if(cloud.user){const c=cloud.clubs.find(x=>x.id===id);if(c)db.leave(c).then(()=>{cloud.clubs=cloud.clubs.filter(x=>x.id!==id);cid=null;render();toast('You left the club')}).catch(fail);return}S.clubs=S.clubs.filter(c=>c.id!==id);cid=null;save();render()}
@@ -1967,7 +2034,7 @@ async function onSession(sess){
  render();await runPendingJoin();await runPendingFriend()}
 async function loadClubs(){if(!cloud.user)return;const rows=await db.clubs(),me=cloud.user.id;
  cloud.clubs=rows.map(r=>{const mine=(r.club_members||[]).find(m=>m.user_id===me);
-  return{id:r.id,name:r.name,code:r.code,owner:r.owner,bookId:key(r.book_title,r.book_author),bt:r.book_title,ba:r.book_author,pages:r.pages,chapters:r.chapters,sched:r.sched||[],myCh:mine?mine.ch:0,myName:mine?mine.name:'',
+  return{id:r.id,name:r.name,code:r.code,owner:r.owner,pickId:r.pick_id||null,past:(r.club_picks||[]).filter(x=>x.finished_at).sort((x,y)=>y.finished_at.localeCompare(x.finished_at)),noms:r.club_noms||[],bookId:r.book_title?key(r.book_title,r.book_author):null,bt:r.book_title,ba:r.book_author,pages:r.pages,chapters:r.chapters,sched:r.sched||[],myCh:mine?mine.ch:0,myName:mine?mine.name:'',
    members:(r.club_members||[]).filter(m=>m.user_id!==me).map(m=>({n:m.name,ch:m.ch,uid:m.user_id})),
    posts:(r.club_posts||[]).map(p=>({id:p.id,ch:p.ch,who:p.name,uid:p.user_id,text:p.text,ts:p.created_at}))}});
  cloud.clubs.forEach(c=>{let b=bk(c.bookId);if(!b){b=addBook({t:c.bt,a:c.ba,pages:c.pages},'reading');b.cur=c.myCh;b.started=TODAY}
@@ -2083,6 +2150,11 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-29b',date:'November 29, 2026',title:'Clubs keep going after the book',items:[
+  ['New','A club no longer ends with its book. When everyone has reached the end, whoever started the club can close the book, and the club moves on to choosing what to read next.'],
+  ['New','Put books on the table for your club, tap one from your own Want to Read shelf, or add any book by hand. Everyone in the club sees what has been suggested and who suggested it.'],
+  ['New','Each club keeps a Read together before list, so the books you have been through as a group stay with the club.'],
+  ['Improved','Starting a new book resets everyone to chapter zero and clears the table. The old discussion stays readable, because that book is finished and there is nothing left to spoil.']]},
  {id:'2026-11-29',date:'November 29, 2026',title:'See how it works',items:[
   ['New','The welcome page has a See how it works button. It opens three short animations you can swipe between, each explaining one thing: how a chapter stays shut until you reach it, tracking by chapter or by page, and seeing where the group is without anyone being ranked. Nothing plays until you ask for it.']]},
  {id:'2026-11-28d',date:'November 28, 2026',title:'Security tightening',items:[
