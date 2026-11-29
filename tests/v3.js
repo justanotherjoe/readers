@@ -26,7 +26,8 @@ const txt=()=>d.getElementById('main').textContent.replace(/\s+/g,' ');
  T.friends=[];T.sent=[];T.clubs.push({id:'c1',name:'Friends Club',code:'abc123',owner:'u0',book_title:'Dune',book_author:'Frank Herbert',pages:600,chapters:['a','b','c','d'],sched:[],m:[{user_id:'u0',name:'Joe',ch:2}]});w.eval(`Object.assign(db,{
   putProfile:async(n,s,d,u)=>{if(u==='taken')throw new Error('duplicate key value violates unique constraint');window.__T.prof={n,s,d,u}},myCode:async()=>'me123456',
   friends:async()=>window.__T.friends,recs:async()=>window.__T.recs||[],
-  find:async q=>q==='nobody'?[]:[{code:'aaaa1111',name:'Sam Rivera',username:'samr'}],
+  find:async q=>q==='nobody'?[]:[{user_id:'u-sam-1',name:'Sam Rivera',username:'samr'}],
+  reqProfile:async uid=>{window.__T.friends=[...window.__T.friends,{id:'faaaa1111',other:uid,name:'Sam Rivera',status:'pending',incoming:false,shared:[]}];return{name:'Sam Rivera',status:'pending'}},
   reqFriend:async c=>{window.__T.friends=[...window.__T.friends,{id:'f'+c,other:'u'+c,name:c==='aaaa1111'?'Sam Rivera':'Sam',status:'pending',incoming:false,shared:[]}];return{name:'Sam',status:'pending'}},
   reqUser:async uid=>{window.__T.friends=[...window.__T.friends,{id:'fx'+uid,other:uid,name:'Dana',status:'pending',incoming:false,shared:[]}];return{name:'Dana',status:'pending'}},
   sendRec:async r=>{window.__T.sent.push(r)},
@@ -62,7 +63,7 @@ const txt=()=>d.getElementById('main').textContent.replace(/\s+/g,' ');
  const ff=()=>d.querySelector('[data-form=findf]');
  ff().querySelector('input').value='sam';ff().dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await wait(150);
  ck('search results shown',txt().includes('Sam Rivera')&&txt().includes('@samr'));
- d.querySelector('[data-act=addcode]').click();await wait(200);
+ d.querySelector('[data-act=adduser]').click();await wait(200);
  ck('request sent from search',w.__T.friends.some(x=>x.id==='faaaa1111')&&txt().includes('Waiting for a reply'));
  ff().querySelector('input').value='nobody';ff().dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await wait(150);
  ck('no results message',txt().includes('No readers found'));

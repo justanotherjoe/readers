@@ -3,7 +3,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     pg=b.new_page(viewport={'width':390,'height':844});errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)[:130]))
-    pg.goto('file:///tmp/test_cloud.html');pg.wait_for_timeout(1400)
+    pg.goto('file:///tmp/test_demo.html');pg.wait_for_timeout(1400)
     pg.wait_for_timeout(300)
     pg.wait_for_timeout(400)
     print('button present:', pg.locator('[data-act=howto]').count())
