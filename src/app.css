@@ -417,4 +417,14 @@ button.cv2.tapc:hover::after,button.cv2.tapc:focus-visible::after{box-shadow:ins
  .cs-a:last-of-type{grid-column:3}
  .cs-d{grid-column:2}
 }
+
+.rmeta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:11px 0 0}
+.rchip{display:inline-flex;align-items:baseline;gap:5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surf);font-size:13px}
+.rchip b{font-size:15px;font-weight:700}
+.rchip small{font-size:12px;color:var(--page-sub)}
+.rchip.dim{color:var(--page-sub);font-size:12px}
+.rsrc{font-size:11px;color:var(--page-sub);opacity:.8}
+.flinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.flinks a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:inherit;font-size:14px;font-weight:600;text-decoration:none}
+.flinks a:hover{border-color:var(--page-orange);color:var(--page-orange)}
 </style>

@@ -1009,6 +1009,16 @@ button.cv2.tapc:hover::after,button.cv2.tapc:focus-visible::after{box-shadow:ins
  .cs-a:last-of-type{grid-column:3}
  .cs-d{grid-column:2}
 }
+
+.rmeta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:11px 0 0}
+.rchip{display:inline-flex;align-items:baseline;gap:5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surf);font-size:13px}
+.rchip b{font-size:15px;font-weight:700}
+.rchip small{font-size:12px;color:var(--page-sub)}
+.rchip.dim{color:var(--page-sub);font-size:12px}
+.rsrc{font-size:11px;color:var(--page-sub);opacity:.8}
+.flinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.flinks a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:inherit;font-size:14px;font-weight:600;text-decoration:none}
+.flinks a:hover{border-color:var(--page-orange);color:var(--page-orange)}
 </style>
 </head>
 <body data-theme="light">
@@ -1274,29 +1284,58 @@ const descs=store.get('readers.descs',{});let dsT;const saveDescs=()=>{clearTime
 const dflight=new Map();
 const tidy=d=>String(d||'').replace(/<[^>]*>/g,' ').replace(/\[[^\]]*\]\([^)]*\)/g,'').replace(/\s+/g,' ').trim().slice(0,700);
 function findDesc(t,a){const k=key(t,a);if(k in descs)return Promise.resolve(descs[k]||'');if(dflight.has(k))return dflight.get(k);
- const p=limit(async()=>{let d='',err=false;
-  try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=1&q='+encodeURIComponent('intitle:'+t+' inauthor:'+a));const j=await r.json();d=tidy(j.items&&j.items[0]&&j.items[0].volumeInfo&&j.items[0].volumeInfo.description)}catch(e){err=true}
-  if(!d){try{const r=await fetch('https://openlibrary.org/search.json?title='+encodeURIComponent(t)+'&author='+encodeURIComponent(a)+'&limit=1&fields=key');const j=await r.json();const wk=j.docs&&j.docs[0]&&j.docs[0].key;
-   if(wk){const w=await fetch('https://openlibrary.org'+wk+'.json').then(x=>x.json());d=tidy(typeof w.description==='string'?w.description:(w.description&&w.description.value)||'')}err=false}catch(e){err=true}}
-  if(d||!err){descs[k]=d;saveDescs()}dflight.delete(k);return d});
+ const p=limit(async()=>{let d='',hard=false;
+  try{const m=await findOL(t,a);
+   if(m&&m.wk){const w=await fetch('https://openlibrary.org'+m.wk+'.json').then(x=>x.json());
+    d=tidy(typeof w.description==='string'?w.description:(w.description&&w.description.value)||'')}}catch(e){hard=true}
+  if(!d){try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=1&q='+encodeURIComponent('intitle:'+t+' inauthor:'+a));
+   if(r.status===429||r.status>=500){hard=true}
+   else{const j=await r.json();d=tidy(j.items&&j.items[0]&&j.items[0].volumeInfo&&j.items[0].volumeInfo.description)}}catch(e){hard=true}}
+  if(d||!hard){descs[k]=d;saveDescs()}dflight.delete(k);return d});
  dflight.set(k,p);return p}
+const num=n=>n.toLocaleString();
+function ratingHTML(m){if(!m)return '';
+ const bits=[];
+ if(m.avg&&m.n>=RMIN)bits.push(`<span class="rchip"><b>${m.avg.toFixed(1)}</b> out of 5 <small>${num(m.n)} ratings</small></span>`);
+ else if(m.n>0)bits.push(`<span class="rchip dim">Only ${num(m.n)} rating${m.n===1?'':'s'} so far, too few to mean much</span>`);
+ if(m.want>=50)bits.push(`<span class="rchip"><b>${num(m.want)}</b> want to read</span>`);
+ return bits.length?`<div class="rmeta">${bits.join('')}<small class="rsrc">Open Library</small></div>`:''}
+function findLinks(t,a){const q=encodeURIComponent(t+' '+a);
+ return `<div class="fld"><span class="lab">Find this book</span><div class="flinks">
+ <a href="https://search.worldcat.org/search?q=${q}" target="_blank" rel="noopener noreferrer">Your library</a>
+ <a href="https://bookshop.org/beta-search?keywords=${q}" target="_blank" rel="noopener noreferrer">Bookshop.org</a>
+ <a href="https://www.amazon.com/s?i=stripbooks&k=${q}" target="_blank" rel="noopener noreferrer">Amazon</a>
+ </div><p class="hint" style="margin:6px 0 0">Plain searches. Readers earns nothing from these.</p></div>`}
 function bookPreview(id){const c=CATID[id];if(!c)return;
  const on=S.books.find(b=>b.id===id);
  bd.dataset.id='';
- bd.innerHTML=`<div class="dq"><div class="big" id="pvbig" style="background-color:${col(c)};background-size:cover;background-position:center"></div><div><h4>${esc(c.t)}</h4><div class="sub">${esc(c.a)}</div><p class="hint" style="margin:6px 0 0">${[c.pages?c.pages+' pages':'',(c.tags||[]).slice(0,3).join(' · ')].filter(Boolean).join(' · ')}</p><p class="pvdesc hint" id="pvdesc" style="margin:12px 0;line-height:1.5">Loading description…</p>${on?`<p class="hint" style="margin:0 0 10px">Already on your shelf.</p><div class="acts"><button class="btn" data-act="close-dlg">Back</button></div>`:`<div class="fld"><label>Add to<select id="pvshelf">${shelfOpts()}</select></label></div><div class="acts"><button class="btn pri" data-act="recadd" data-id="${esc(c.id)}">Add to shelf</button><button class="btn" data-act="close-dlg">Back</button></div>`}</div></div>`;
+ bd.innerHTML=`<div class="dq"><div class="big" id="pvbig" style="background-color:${col(c)};background-size:cover;background-position:center"></div><div><h4>${esc(c.t)}</h4><div class="sub">${esc(c.a)}</div><p class="hint" style="margin:6px 0 0">${[c.pages?c.pages+' pages':'',(c.tags||[]).slice(0,3).join(' · ')].filter(Boolean).join(' · ')}</p><div id="pvmeta"></div><p class="pvdesc hint" id="pvdesc" style="margin:12px 0;line-height:1.5">Loading description…</p>${findLinks(c.t,c.a)}${on?`<p class="hint" style="margin:0 0 10px">Already on your shelf.</p><div class="acts"><button class="btn" data-act="close-dlg">Back</button></div>`:`<div class="fld"><label>Add to<select id="pvshelf">${shelfOpts()}</select></label></div><div class="acts"><button class="btn pri" data-act="recadd" data-id="${esc(c.id)}">Add to shelf</button><button class="btn" data-act="close-dlg">Back</button></div>`}</div></div>`;
  if(!bd.open)bd.showModal();
  findCover(c.t,c.a).then(u=>{const el=$('#pvbig');if(u&&el&&bd.open)el.style.backgroundImage='url('+u.replace('-M.jpg','-L.jpg').replace('zoom=1','zoom=2')+')'}).catch(()=>{});
+ findOL(c.t,c.a).then(mm=>{const el=$('#pvmeta');if(el&&bd.open)el.innerHTML=ratingHTML(mm)}).catch(()=>{});
  findDesc(c.t,c.a).then(d=>{const el=$('#pvdesc');if(el&&bd.open)el.textContent=d||'No description available for this one yet.'}).catch(()=>{const el=$('#pvdesc');if(el&&bd.open)el.textContent='No description available for this one yet.'})}
 function recAdd(btn){const c=CATID[btn.dataset.id];if(!c)return;const val=$('#pvshelf').value;
  const b=addBook(c,val.startsWith('c:')?'want':val);
  if(val.startsWith('c:'))place(b,val);else if(b.shelf!==val)setShelf(b,val);
  bd.close();toast('Added '+c.t);refreshRails();render()}
 
+const meta=store.get('readers.meta',{});let mtT;const saveMeta=()=>{clearTimeout(mtT);mtT=setTimeout(()=>store.set('readers.meta',meta),500)};
+const mflight=new Map();
+function findOL(t,a){const k=key(t,a);if(k in meta)return Promise.resolve(meta[k]);if(mflight.has(k))return mflight.get(k);
+ const p=limit(async()=>{let m=null;
+  try{const r=await fetch('https://openlibrary.org/search.json?title='+encodeURIComponent(t)+'&author='+encodeURIComponent(a)+'&limit=1&fields=key,cover_i,ratings_average,ratings_count,want_to_read_count');
+   const j=await r.json(),d=j.docs&&j.docs[0];
+   if(d)m={cv:d.cover_i||null,avg:d.ratings_average||null,n:d.ratings_count||0,want:d.want_to_read_count||0,wk:d.key||null}}catch(e){}
+  if(m){meta[k]=m;saveMeta()}mflight.delete(k);return m});
+ mflight.set(k,p);return p}
+const RMIN=25;
 function findCover(t,a){const k=key(t,a);if(k in covers)return Promise.resolve(covers[k]||null);if(inflight.has(k))return inflight.get(k);
- const p=limit(async()=>{let url=null,err=false;
-  try{const r=await fetch('https://openlibrary.org/search.json?title='+encodeURIComponent(t)+'&author='+encodeURIComponent(a)+'&limit=1&fields=cover_i');const j=await r.json();if(j.docs&&j.docs[0]&&j.docs[0].cover_i)url='https://covers.openlibrary.org/b/id/'+j.docs[0].cover_i+'-M.jpg'}catch(e){err=true}
-  if(!url){try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=1&q='+encodeURIComponent('intitle:'+t+' inauthor:'+a));const j=await r.json();const im=j.items&&j.items[0].volumeInfo.imageLinks;if(im)url=(im.thumbnail||im.smallThumbnail).replace('http:','https:');err=false}catch(e){err=true}}
-  if(url||!err){covers[k]=url||'';saveCovers()}inflight.delete(k);return url});
+ const p=limit(async()=>{let url=null,hard=false;
+  try{const m=await findOL(t,a);if(m&&m.cv)url='https://covers.openlibrary.org/b/id/'+m.cv+'-M.jpg'}catch(e){hard=true}
+  if(!url){try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=1&q='+encodeURIComponent('intitle:'+t+' inauthor:'+a));
+   if(r.status===429||r.status>=500){hard=true}
+   else{const j=await r.json();const it=j.items&&j.items[0];const im=it&&it.volumeInfo&&it.volumeInfo.imageLinks;if(im)url=(im.thumbnail||im.smallThumbnail).replace('http:','https:')}}catch(e){hard=true}}
+  if(url||!hard){covers[k]=url||'';saveCovers()}inflight.delete(k);return url});
  inflight.set(k,p);return p}
 async function paint(el){const url=el.dataset.img||await findCover(el.dataset.t,el.dataset.a);if(!url||!el.isConnected)return;
  const im=new Image();im.alt='';im.onload=()=>{if(im.naturalWidth<5||!el.isConnected)return;
@@ -1518,15 +1557,16 @@ function searchAdd(btn){const r=lastRes[+btn.dataset.i],val=btn.previousElementS
 function notesHTML(b){return b.notes.length?`<ol class="nlist">${b.notes.map(n=>`<li><div class="nt">${esc(n.t)}</div><div class="nm"><small>${fmtD((n.ts||'').slice(0,10))}</small><button type="button" class="nx" data-act="delnote" data-id="${esc(b.id)}" data-n="${esc(n.id)}" aria-label="Remove note">Remove</button></div></li>`).join('')}</ol>`:'<p class="hint" style="margin:6px 0">No notes yet.</p>'}
 function openBook(id,focusNote){const b=bk(id);if(!b)return;const n=b.chapters&&b.chapters.length;
  bd.dataset.id=id;
- bd.innerHTML=`<div class="dq"><div class="big" ${cvAttrs(b)} style="background-color:${col(b)}"></div><div><h4>${esc(b.t)}</h4><div class="sub">${esc(b.a)}${b.pages?' · '+b.pages+' pages':''}</div>${b.tags.length?`<div class="tags" style="margin-top:10px">${b.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
- <div class="fld"><label>Shelf<select data-f="shelf">${Object.entries(SH).map(([k,v])=>`<option value="${k}"${b.shelf===k?' selected':''}>${v}</option>`).join('')}</select></label></div>
+ bd.innerHTML=`<div class="dq"><div class="big" ${cvAttrs(b)} style="background-color:${col(b)}"></div><div><h4>${esc(b.t)}</h4><div class="sub">${esc(b.a)}${b.pages?' · '+b.pages+' pages':''}</div>${b.tags.length?`<div class="tags" style="margin-top:10px">${b.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div id="bmeta"></div>
+ <div class="fld"><label>Shelf<select data-f="shelf">${Object.entries(SH).map(([k,v])=>`<option value="${k}"${b.shelf===k?' selected':''}>${v}</option>`).join('')}</select></label></div>${findLinks(b.t,b.a)}
  ${b.shelf==='finished'?`<div class="fld"><label>Rating style<select data-f="method"><option value=""${!b.method?' selected':''}>Auto (${isRom(b)?'chili peppers for romance':'stars'})</option><option value="stars"${b.method==='stars'?' selected':''}>Stars</option><option value="chili"${b.method==='chili'?' selected':''}>Chili peppers</option></select></label></div>${raterBlock(b,'overall','Overall')}<details class="rank"><summary>Rank the details</summary>${CATS.map(([c,l])=>raterBlock(b,c,l)).join('')}</details>`:''}
  ${b.shelf!=='want'?`<div class="dates">${b.shelf!=='want'?`<div class="fld"><label>Started on<input type="date" data-f="started" value="${b.started||''}" max="${TODAY}"></label></div>`:''}${b.shelf==='finished'?`<div class="fld"><label>Finished on<input type="date" data-f="fin" value="${b.fin||''}" max="${TODAY}"></label></div>`:''}</div>`:''}
  ${b.shelf==='reading'?`<div class="fld"><span class="lbl2">Track progress by</span><div class="seg" role="group" aria-label="Track progress by"><button type="button" class="${pgMode()?'':'on'}" data-act="track" data-v="chapters" aria-pressed="${!pgMode()}">Chapters</button><button type="button" class="${pgMode()?'on':''}" data-act="track" data-v="pages" aria-pressed="${pgMode()}">Pages</button></div></div>`+(pgMode()?(b.pages?`<div class="fld"><label>Current page <output>${b.pg||0} of ${b.pages}</output><input type="range" min="0" max="${b.pages}" step="1" value="${b.pg||0}" data-f="pg"></label><label class="pgnum">Or type it <input type="number" inputmode="numeric" min="0" max="${b.pages}" value="${b.pg||0}" data-f="pgn"></label><p class="hint" style="margin:6px 0 0">${progress(b)}% read${n?' · about chapter '+Math.min(n,(b.cur||0)+1)+' of '+n:''}</p></div>`:`<div class="fld"><label>Total pages<input type="number" inputmode="numeric" min="1" max="20000" placeholder="e.g. 320" data-f="pages"></label><p class="hint" style="margin:6px 0 0">Add the page count to track by page.</p></div>`):(n?`<div class="fld"><label>Chapters finished <output>${b.cur} of ${n}</output><input type="range" min="0" max="${n}" step="1" value="${b.cur}" data-f="cur"></label>${b.pages?`<p class="hint" style="margin:6px 0 0">About page ${b.pg||0} of ${b.pages} · ${progress(b)}% read</p>`:''}</div>`:`<div class="fld"><label>Progress <output>${b.pr||0}%</output><input type="range" min="0" max="100" step="1" value="${b.pr||0}" data-f="pr"></label></div>`)):''}
  ${S.custom.length?`<div class="fld"><span class="lab">Custom shelves</span><div class="chips" style="margin:6px 0 0">${S.custom.map(c=>`<label class="chip chk"><input type="checkbox" data-f="custom" data-name="${esc(c)}"${b.custom.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')}</div></div>`:''}
  <div class="fld notes"><span class="lab">Notes <small>${b.notes.length?b.notes.length+' in the order you added them':''}</small></span>${notesHTML(b)}<textarea id="newnote" rows="2" placeholder="Quotes, thoughts, where you stopped"></textarea><button class="btn" type="button" data-act="addnote" data-id="${esc(b.id)}">Add note</button></div>
  <div class="acts"><button class="btn pri" data-act="close-dlg">Done</button>${cloud.user&&accepted().length?`<button class="btn" data-act="recfriend" data-id="${esc(b.id)}">Recommend to a friend</button>`:''}<button class="btn danger" data-act="remove" data-id="${esc(b.id)}">Remove</button></div></div></div>`;
- if(!bd.open)bd.showModal();lazy(bd);if(focusNote)$('#newnote',bd).focus()}
+ if(!bd.open)bd.showModal()
+ findOL(b.t,b.a).then(mm=>{const el=$('#bmeta');if(el&&bd.open&&bd.dataset.id===id)el.innerHTML=ratingHTML(mm)}).catch(()=>{});;lazy(bd);if(focusNote)$('#newnote',bd).focus()}
 bd.addEventListener('input',e=>{if(e.target.type==='range'){const o=$('output',e.target.closest('label'));const f=e.target.dataset.f,v=e.target.value;if(o)o.textContent=f==='pr'?v+'%':f==='pg'?v+' of '+bk(bd.dataset.id).pages:v+' of '+bk(bd.dataset.id).chapters.length}});
 bd.addEventListener('change',e=>{const b=bk(bd.dataset.id),f=e.target.dataset.f;if(!b||!f)return;const v=e.target.value;
  if(f==='shelf'){setShelf(b,v);openBook(b.id)}
@@ -1920,6 +1960,10 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-28c',date:'November 28, 2026',title:'Ratings, and where to get the book',items:[
+  ['New','A book now shows its Open Library rating and how many people want to read it. If a book has only a handful of ratings it says so instead of showing a number, because an average of nine people is not worth much.'],
+  ['New','Every book has a Find this book row: your library first, then Bookshop.org, then Amazon. These are plain searches and Readers earns nothing from them.'],
+  ['Fixed','Covers and descriptions now come from Open Library first and only fall back to Google, which has been refusing requests. A failed lookup also no longer gets remembered as "this book has no cover".']]},
  {id:'2026-11-28b',date:'November 28, 2026',title:'Swipe between your clubs',items:[
   ['Improved','The row of club name buttons is gone. Your clubs are now cards you swipe through, one at a time, each showing the book and roughly where the group has got to.'],
   ['New','On a computer there are arrows either side, and the dots underneath jump straight to any club.'],
