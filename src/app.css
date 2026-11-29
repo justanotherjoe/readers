@@ -427,4 +427,36 @@ button.cv2.tapc:hover::after,button.cv2.tapc:focus-visible::after{box-shadow:ins
 .flinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .flinks a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:inherit;font-size:14px;font-weight:600;text-decoration:none}
 .flinks a:hover{border-color:var(--page-orange);color:var(--page-orange)}
+
+.demo-w{max-width:440px}
+.demo-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.demo-hd h4{margin:0;font:700 19px/1.2 'Space Grotesk',system-ui,sans-serif}
+.demostage{border:1px solid var(--line);border-radius:16px;background:var(--surf);padding:14px}
+.dmhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}
+.dmhd span:last-child{font-weight:400;letter-spacing:0;font-size:11px}
+.dmticks{display:flex;gap:4px;align-items:flex-end;height:16px;margin-bottom:12px}
+.dmticks span{flex:1 1 0;height:9px;border-radius:3px;background:rgba(127,127,127,.3);transition:background .45s ease,height .45s ease}
+.dmticks span.done{background:var(--page-green)}
+.dmticks span.cur{height:16px;background:var(--page-orange)}
+.dmpane{position:relative;border:1px solid var(--line);border-radius:12px;padding:12px;height:188px;overflow:hidden;background:rgba(127,127,127,.06);transition:background .5s ease}
+.dmpane.op{background:color-mix(in srgb,var(--page-green) 8%,transparent)}
+.dmch{margin:0 0 9px;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}
+.dmlock{position:absolute;left:0;right:0;top:38px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 18px;color:var(--page-sub);opacity:1;transform:scale(1);transition:opacity .4s ease,transform .4s ease}
+.dmlock.gone{opacity:0;transform:scale(.88)}
+.dmlock b{margin-top:10px;font-size:15px;color:var(--page-text)}
+.dmlock small{margin-top:3px;font-size:13px}
+.dmposts{position:absolute;left:12px;right:12px;top:36px}
+.dmp{display:flex;gap:9px;margin-bottom:10px;opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease}
+.dmp.in{opacity:1;transform:none}
+.dmp p{margin:0;font-size:13px;line-height:1.4}
+.dmav{flex:0 0 27px;width:27px;height:27px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dmbtnw{position:relative;margin-top:11px}
+.dmbtn{padding:12px 0;text-align:center;border-radius:999px;background:var(--page-orange);color:#fff;font-size:14px;font-weight:600;transform:scale(1);transition:transform .18s ease,background .4s ease}
+.dmbtn.done{background:var(--page-green)}
+.dmbtn.press{transform:scale(.96)}
+.dmtap{position:absolute;right:26px;top:6px;width:30px;height:30px;border-radius:50%;background:rgba(127,127,127,.5);opacity:0;transform:scale(1);transition:opacity .25s ease,transform .25s ease}
+.dmtap.show{opacity:1}
+.dmtap.hit{transform:scale(.7)}
+.dmcap{margin:11px 0 0;text-align:center;font-size:13px;line-height:1.45;color:var(--page-sub);min-height:36px}
+@media (prefers-reduced-motion:reduce){.dmticks span,.dmpane,.dmlock,.dmp,.dmbtn,.dmtap{transition:none}}
 </style>

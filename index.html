@@ -1019,6 +1019,38 @@ button.cv2.tapc:hover::after,button.cv2.tapc:focus-visible::after{box-shadow:ins
 .flinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .flinks a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:inherit;font-size:14px;font-weight:600;text-decoration:none}
 .flinks a:hover{border-color:var(--page-orange);color:var(--page-orange)}
+
+.demo-w{max-width:440px}
+.demo-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.demo-hd h4{margin:0;font:700 19px/1.2 'Space Grotesk',system-ui,sans-serif}
+.demostage{border:1px solid var(--line);border-radius:16px;background:var(--surf);padding:14px}
+.dmhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}
+.dmhd span:last-child{font-weight:400;letter-spacing:0;font-size:11px}
+.dmticks{display:flex;gap:4px;align-items:flex-end;height:16px;margin-bottom:12px}
+.dmticks span{flex:1 1 0;height:9px;border-radius:3px;background:rgba(127,127,127,.3);transition:background .45s ease,height .45s ease}
+.dmticks span.done{background:var(--page-green)}
+.dmticks span.cur{height:16px;background:var(--page-orange)}
+.dmpane{position:relative;border:1px solid var(--line);border-radius:12px;padding:12px;height:188px;overflow:hidden;background:rgba(127,127,127,.06);transition:background .5s ease}
+.dmpane.op{background:color-mix(in srgb,var(--page-green) 8%,transparent)}
+.dmch{margin:0 0 9px;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}
+.dmlock{position:absolute;left:0;right:0;top:38px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 18px;color:var(--page-sub);opacity:1;transform:scale(1);transition:opacity .4s ease,transform .4s ease}
+.dmlock.gone{opacity:0;transform:scale(.88)}
+.dmlock b{margin-top:10px;font-size:15px;color:var(--page-text)}
+.dmlock small{margin-top:3px;font-size:13px}
+.dmposts{position:absolute;left:12px;right:12px;top:36px}
+.dmp{display:flex;gap:9px;margin-bottom:10px;opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease}
+.dmp.in{opacity:1;transform:none}
+.dmp p{margin:0;font-size:13px;line-height:1.4}
+.dmav{flex:0 0 27px;width:27px;height:27px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dmbtnw{position:relative;margin-top:11px}
+.dmbtn{padding:12px 0;text-align:center;border-radius:999px;background:var(--page-orange);color:#fff;font-size:14px;font-weight:600;transform:scale(1);transition:transform .18s ease,background .4s ease}
+.dmbtn.done{background:var(--page-green)}
+.dmbtn.press{transform:scale(.96)}
+.dmtap{position:absolute;right:26px;top:6px;width:30px;height:30px;border-radius:50%;background:rgba(127,127,127,.5);opacity:0;transform:scale(1);transition:opacity .25s ease,transform .25s ease}
+.dmtap.show{opacity:1}
+.dmtap.hit{transform:scale(.7)}
+.dmcap{margin:11px 0 0;text-align:center;font-size:13px;line-height:1.45;color:var(--page-sub);min-height:36px}
+@media (prefers-reduced-motion:reduce){.dmticks span,.dmpane,.dmlock,.dmp,.dmbtn,.dmtap{transition:none}}
 </style>
 </head>
 <body data-theme="light">
@@ -1049,10 +1081,33 @@ const cloud={on:!!(SB_URL&&SB_KEY&&window.supabase),sb:null,user:null,clubs:[],f
 if(cloud.on)cloud.sb=window.supabase.createClient(SB_URL,SB_KEY);
 let pushT;
 const blank=()=>({v:1,goal:24,custom:[],dismissed:[],books:[],clubs:[],sort:'recent',profile:{name:'Reader',since:new Date().getFullYear(),vis:'friends',priv:{},imported:0}});
+const DEMO_CAPS=['Chapter 6 is shut until you have read it','Chapter 6 is shut until you have read it','You tell Readers where you are','That is you, up to date','The chapter opens','The chapter opens','Nothing before it. Everything after.'];
+const DEMO_HOLD=[2000,500,450,700,600,600,3000];
+const DEMO_POSTS=[['DM','#0F6E56','The statues are doing something and I refuse to be normal about it.'],['MC','#8C4A3B','Called it in chapter 2. Receipts are in that thread.'],['PR','#5B645F','Reading this one slowly on purpose.']];
+let demoT=null,demoStep=0;
+function demoFrame(s){const N=8,done=s>=3?6:5;
+ return `<div class="dmhd"><span>COFFEE &amp; CHAPTERS</span><span>Chapter ${Math.min(done+1,N)} of ${N}</span></div>
+ <div class="dmticks">${Array.from({length:N},(_,i)=>`<span class="${i<done?'done':i===done?'cur':''}"></span>`).join('')}</div>
+ <div class="dmpane${s>=4?' op':''}"><p class="dmch">CHAPTER 6</p>
+  <div class="dmlock${s>=3?' gone':''}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>This chapter is shut</b><small>Three people have talked in here</small></div>
+  <div class="dmposts">${DEMO_POSTS.map(([ini,c,t],i)=>`<div class="dmp${s>=4+i?' in':''}"><span class="dmav" style="background:${c}">${ini}</span><p>${esc(t)}</p></div>`).join('')}</div>
+ </div>
+ <div class="dmbtnw"><div class="dmbtn${s>=3?' done':''}${s===2?' press':''}">${s>=3?'Chapter 6 unlocked':'Finished chapter 5'}</div><span class="dmtap${s===1?' show':''}${s===2?' show hit':''}" aria-hidden="true"></span></div>
+ <p class="dmcap">${esc(DEMO_CAPS[s])}</p>`}
+function demoPaint(){const box=$('#demobox');if(box)box.innerHTML=demoFrame(demoStep)}
+function demoStop(){clearTimeout(demoT);demoT=null}
+function demoLoop(){demoT=setTimeout(()=>{demoStep=(demoStep+1)%7;demoPaint();demoLoop()},DEMO_HOLD[demoStep])}
+function openDemo(){const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ demoStop();demoStep=still?6:0;
+ dq.innerHTML=`<div class="demo-w"><div class="demo-hd"><h4>How a club works</h4><button class="btn" data-act="close-demo">Close</button></div>
+ <div class="demostage" id="demobox" role="img" aria-label="A club discussion for chapter 6 is locked. After chapter 5 is marked finished, the chapter opens and three comments appear."></div>
+ <p class="hint" style="margin:14px 0 0">Every chapter gets its own thread, and a thread stays shut until you have read that far. Nobody can spoil what you have not reached.</p>
+ <div class="btnrow" style="margin:16px 0 0"><button class="btn pri" data-act="signup">Create free account</button>${still?'<button class="btn" data-act="demoplay">Play it</button>':'<button class="btn" data-act="close-demo">Close</button>'}</div></div>`;
+ demoPaint();if(!dq.open)dq.showModal();if(!still)demoLoop()}
 function gate(){if(!cloud.on)return '';
  if(!cloud.ready)return '<div class="inner"><p class="hint" style="text-align:center;padding:40px 0">Loading…</p></div>';
  if(cloud.user)return '';
- const inv=store.get('readers.join',''),fin=store.get('readers.friend','');return `<div class="inner">${inv||fin?`<div class="card" style="max-width:560px;margin:24px auto 0;text-align:center"><b>${inv?'You have been invited to a book club.':'A friend invited you to connect.'}</b><p class="hint" style="margin:6px 0 0">Create an account or sign in and ${inv?'you will join':'the request will be sent'} automatically.</p></div>`:''}<section class="land"><div class="landhero"><img class="landlogo" src="${logo.src}" alt=""><h2>Your reading life, all in <em>one place.</em></h2><p class="lead">Readers is a home for daily readers. Keep a history of every book you finish, then start book clubs where nobody can spoil the ending.</p><div class="btnrow"><button class="btn pri big" data-act="signup">Create free account</button><button class="btn big" data-act="signin">Sign in</button></div></div><div class="landgrid"><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a3 3 0 0 0-3 3"/></svg></span><h3>Track your reading</h3><p>Add books, rate them, keep notes and watch your yearly goal fill up.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.5c3 0 4.8 1.7 4.8 4.5"/></svg></span><h3>Spoiler free book clubs</h3><p>Start a club in seconds with a link. Discussion unlocks chapter by chapter, so you only see what you have already read.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3>Find your next book</h3><p>Recommendations based on what you actually finished, plus picks from friends. Nothing is sponsored.</p></div></div></section></div>`}
+ const inv=store.get('readers.join',''),fin=store.get('readers.friend','');return `<div class="inner">${inv||fin?`<div class="card" style="max-width:560px;margin:24px auto 0;text-align:center"><b>${inv?'You have been invited to a book club.':'A friend invited you to connect.'}</b><p class="hint" style="margin:6px 0 0">Create an account or sign in and ${inv?'you will join':'the request will be sent'} automatically.</p></div>`:''}<section class="land"><div class="landhero"><img class="landlogo" src="${logo.src}" alt=""><h2>Your reading life, all in <em>one place.</em></h2><p class="lead">Readers is a home for daily readers. Keep a history of every book you finish, then start book clubs where nobody can spoil the ending.</p><div class="btnrow"><button class="btn pri big" data-act="signup">Create free account</button><button class="btn big" data-act="signin">Sign in</button><button class="btn big" data-act="howto">See how it works</button></div></div><div class="landgrid"><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a3 3 0 0 0-3 3"/></svg></span><h3>Track your reading</h3><p>Add books, rate them, keep notes and watch your yearly goal fill up.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.5c3 0 4.8 1.7 4.8 4.5"/></svg></span><h3>Spoiler free book clubs</h3><p>Start a club in seconds with a link. Discussion unlocks chapter by chapter, so you only see what you have already read.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3>Find your next book</h3><p>Recommendations based on what you actually finished, plus picks from friends. Nothing is sponsored.</p></div></div></section></div>`}
 const fail=e=>toast((e&&e.message)||'Something went wrong');
 const db={
  async getData(){const{data,error}=await cloud.sb.from('user_data').select('data').eq('user_id',cloud.user.id).maybeSingle();if(error)throw error;return data&&data.data},
@@ -1580,7 +1635,7 @@ bd.addEventListener('change',e=>{const b=bk(bd.dataset.id),f=e.target.dataset.f;
  else if(f==='pages'){const n=Math.round(+v);if(n>0){b.pages=n;b.pg=Math.round((b.pr||0)*n/100);save();setTimeout(()=>openBook(b.id),0)}}
  else if(f==='custom'){const n=e.target.dataset.name;b.custom=e.target.checked?[...new Set([...b.custom,n])]:b.custom.filter(x=>x!==n);save()}});
 bd.addEventListener('close',()=>{render()});
-dq.addEventListener('close',()=>{render()});
+dq.addEventListener('close',()=>{demoStop();render()});
 
 /* ---------- generic small form dialog ---------- */
 function openForm(title,fields,submit,cta='Save'){
@@ -1799,6 +1854,9 @@ document.addEventListener('click',e=>{
  else if(a==='themeopen'){themeOpen=!themeOpen;refreshMenu()}
  else if(a==='gopro'){closeMenu();go('profile')}
  else if(a==='gonotes'){closeMenu();go('notes')}
+ else if(a==='howto')openDemo()
+ else if(a==='demoplay'){demoStop();demoStep=0;demoPaint();demoLoop()}
+ else if(a==='close-demo'){demoStop();dq.close()}
  else if(a==='signin'||a==='signup'){e.preventDefault();closeMenu();openAuth(a==='signup'?'up':'in')}
  else if(a==='signout'){closeMenu();cloudFlush().finally(async()=>{try{await cloud.sb.auth.signOut()}catch(x){}onSession(null)})}
  else if(a==='sendfb'){const ta=$('#fbtext');const t=ta.value.trim();if(!t)return ta.focus();db.feedback(t).then(()=>{ta.value='';toast('Thanks for the feedback')}).catch(fail)}
@@ -1964,6 +2022,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-29',date:'November 29, 2026',title:'See how it works',items:[
+  ['New','The welcome page has a See how it works button. It opens a short animation of a club: a shut chapter, you marking the one before it finished, and the discussion opening up. It runs on its own and nothing plays until you ask for it.']]},
  {id:'2026-11-28d',date:'November 28, 2026',title:'Security tightening',items:[
   ['Fixed','Friend search no longer hands out friend codes. Adding someone you found in search now works only while they have chosen to be listed, and turning that off takes the ability away again.'],
   ['Improved','New club invite codes are longer, so a club cannot be stumbled into by guessing.'],
