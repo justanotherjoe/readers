@@ -868,8 +868,12 @@ function nudgeCard(){if(!cloud.user||!S.notif.club)return '';let worst=null;
  cloud.clubs.forEach(c=>{const b=bk(c.bookId),me=b?b.cur:c.myCh;c.members.forEach(m=>{const gap=m.ch-me;if(gap>0&&(!worst||gap>worst.gap))worst={gap,c,n:m.n}})});
  if(!worst)return '';
  return `<section class="card sec nudge"><div><b>${esc(worst.n)} is ${worst.gap} chapter${worst.gap===1?'':'s'} ahead of you</b><p class="hint" style="margin:2px 0 0;text-align:left">in ${esc(worst.c.name)}. Catch up to join the chapter discussions.</p></div><button class="btn pri" data-act="gocl" data-id="${esc(worst.c.id)}">Open club</button></section>`}
-function nudgeLine(cl,me){if(!cl.members.length)return '';const lead=cl.members.reduce((a,m)=>m.ch>a.ch?m:a,cl.members[0]),g=lead.ch-me;
- return `<p class="by nudgeln" style="margin:4px 0 0">${g>0?esc(lead.n)+' is '+g+' chapter'+(g===1?'':'s')+' ahead of you.':me>lead.ch?'You are leading the group.':'You are right with the group.'}</p>`}
+function nudgeLine(cl,me){if(!cl.members.length)return '';
+ const b=bk(cl.bookId),n=b&&b.chapters?b.chapters.length:0;
+ const all=cl.members.map(m=>m.ch).concat([me]).sort((x,y)=>x-y);
+ const mid=all[Math.floor(all.length/2)],together=all[0]===all[all.length-1];
+ const at=n?Math.min(mid+1,n):mid+1;
+ return `<p class="by nudgeln" style="margin:4px 0 0">${together?'Everyone is on chapter '+at+'.':'The group is around chapter '+at+'.'}</p>`}
 function checklist(){if(S.onbHide||!cloud.user)return '';
  const CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
  const st=[[S.books.length>=3,'Add 3 books to your shelf','shelf','Open My Shelf'],[S.books.some(b=>b.rating!=null),'Rate a book you have read','shelf','Rate a book'],[CLS().length>0,'Join or start a book club','clubs','Open Clubs'],[accepted().length>0,'Connect with a friend','friends','Find friends']];
@@ -890,7 +894,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
  {id:'2026-11-28b',date:'November 28, 2026',title:'Swipe between your clubs',items:[
   ['Improved','The row of club name buttons is gone. Your clubs are now cards you swipe through, one at a time, each showing the book and roughly where the group has got to.'],
   ['New','On a computer there are arrows either side, and the dots underneath jump straight to any club.'],
-  ['Improved','The switcher stays the same height whether you are in two clubs or ten, so the club you opened starts higher up the page than it used to.']]},
+  ['Improved','The switcher stays the same height whether you are in two clubs or ten, so the club you opened starts higher up the page than it used to.'],
+  ['Improved','A club now tells you where the group has got to rather than who is ahead of whom. Nobody gets called out for reading slowly.']]},
  {id:'2026-11-28',date:'November 28, 2026',title:'A smaller Home you arrange yourself',items:[
   ['Improved','Cards on Home are a lot smaller. Your current book now takes about a third of the room it used to, so your goal, your picks and your clubs all fit on one screen.'],
   ['New','Profile has a Customize Home page. Choose Roomy, Compact or Lines for the card size, move each section up or down, and switch off anything you never look at. Your current book stays pinned to the top.'],

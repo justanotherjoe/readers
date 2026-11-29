@@ -154,7 +154,7 @@ body[data-new="1"] .acct::after,body[data-freq="1"] .acct::after{content:"";posi
 .check .ckb{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(127,127,127,.6);display:grid;place-items:center;color:#fff}
 .check .ck.done .ckb{background:var(--page-green);border-color:var(--page-green)}.check .ck.done .fn{text-decoration:line-through;color:var(--page-sub)}
 .nudge{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
-.nudgeln{color:var(--page-orange);font-weight:600}
+.nudgeln{color:var(--page-sub)}
 .match b{font:700 28px Space Grotesk,system-ui,sans-serif;margin-right:6px}
 .sec.act{margin-top:16px}.check{margin-bottom:16px}
 
