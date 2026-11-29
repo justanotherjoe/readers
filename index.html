@@ -1068,6 +1068,7 @@ const db={
  async putProfile(name,shared,disc,un){const{error}=await cloud.sb.from('profiles').upsert({user_id:cloud.user.id,name,shared,discoverable:!!disc,username:un||null,updated_at:new Date().toISOString()});if(error)throw error},
  async find(q){const{data,error}=await cloud.sb.rpc('find_readers',{p_q:q});if(error)throw error;return data||[]},
  async reqUser(uid){const{data,error}=await cloud.sb.rpc('request_friend_user',{p_user:uid});if(error)throw error;return data},
+ async reqProfile(uid){const{data,error}=await cloud.sb.rpc('request_friend_profile',{p_user:uid});if(error)throw error;return data},
  async sendInvites(rows){const{error}=await cloud.sb.from('club_invites').upsert(rows,{onConflict:'from_user,to_user,code',ignoreDuplicates:true});if(error)throw error},
  async invites(){const{data,error}=await cloud.sb.from('club_invites').select('*').eq('to_user',cloud.user.id).order('created_at',{ascending:false});if(error)throw error;return data||[]},
  async dropInvite(id){const{error}=await cloud.sb.from('club_invites').delete().eq('id',id);if(error)throw error},
@@ -1769,6 +1770,7 @@ document.addEventListener('click',e=>{
  else if(a==='fview'){fid=id;render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
  else if(a==='fback'){fid=null;render()}
  else if(a==='addcode')sendFriend(el.dataset.code)
+ else if(a==='adduser')sendFriendProfile(el.dataset.uid)
  else if(a==='addm')db.reqUser(el.dataset.uid).then(async r=>{await loadFriends();toast(r.status==='accepted'?'You are now friends with '+r.name:'Request sent to '+r.name);render()}).catch(fail)
  else if(a==='recto')recommendDialog(null,fid)
  else if(a==='recfriend'){bd.close();recommendDialog(id)}
@@ -1873,6 +1875,8 @@ let profSig='';
 async function syncProfile(){if(!cloud.user)return;const shared=sharedList(),sig=JSON.stringify([S.profile.name,shared,!!S.profile.discoverable,S.profile.username||'']);if(sig===profSig&&cloud.fcode)return;
  await db.putProfile(S.profile.name||'Reader',shared,S.profile.discoverable,S.profile.username);profSig=sig;if(!cloud.fcode)cloud.fcode=(await db.myCode())||''}
 async function loadFriends(){if(!cloud.user)return;try{cloud.friends=await db.friends()}catch(e){}try{cloud.recs=await db.recs()}catch(e){}try{cloud.invs=await db.invites()}catch(e){}}
+function friendToast(r){return r.status==='accepted'?'You are now friends with '+r.name:r.status==='pending'?'Request sent to '+r.name:'Already connected with '+r.name}
+async function sendFriendProfile(uid){try{const r=await db.reqProfile(uid);fq='';fres=[];await loadFriends();render();toast(friendToast(r))}catch(e){fail(e)}}
 async function sendFriend(code){try{const r=await db.reqFriend(code);fq='';fres=[];await loadFriends();render();toast(r.status==='accepted'?'You are now friends with '+r.name:r.status==='pending'?'Request sent to '+r.name:'Already connected with '+r.name)}catch(e){fail(e)}}
 async function shareFriend(){if(!cloud.fcode)return;const url=location.origin+location.pathname+'?friend='+encodeURIComponent(cloud.fcode),text='Connect with me on Readers so we can share book picks. Tap the link to add me (code '+cloud.fcode+'):';
  try{if(navigator.share){await navigator.share({title:'Add me on Readers',text,url});return}}catch(x){if(x&&x.name==='AbortError')return}
@@ -1906,7 +1910,7 @@ function vFriends(){
  ${inc.length?`<section class="card sec"><h3 class="ct">Requests <small>${inc.length}</small></h3>${inc.map(f=>frRow(f.name,f.name,'',`<span class="fbt"><button class="btn pri" data-act="facc" data-id="${esc(f.id)}">Accept</button><button class="btn" data-act="fdec" data-id="${esc(f.id)}">Decline</button></span>`)).join('')}</section>`:''}
  <section class="card sec"><h3 class="ct">Find a friend</h3><p class="hint" style="margin:0 0 10px">Search by name or @username, or paste a friend code.</p><form class="composer" data-form="findf"><input name="q" required maxlength="40" autocomplete="off" autocapitalize="none" placeholder="Name, @username or code" value="${esc(fq)}" aria-label="Find a friend"><button class="btn pri" type="submit">Search</button></form>
   ${fq&&!fres.length?`<p class="hint" style="margin:10px 0 0">No readers found for "${esc(fq)}". They may not have turned on name search yet. Share your link or ask for their code.</p>`:''}
-  ${fres.map(r=>frRow(r.name,r.name,r.username?'@'+r.username:'',`<span class="fbt"><button class="btn pri" data-act="addcode" data-code="${esc(r.code)}">Add</button></span>`)).join('')}</section>
+  ${fres.map(r=>frRow(r.name,r.name,r.username?'@'+r.username:'',`<span class="fbt"><button class="btn pri" data-act="adduser" data-uid="${esc(r.user_id)}">Add</button></span>`)).join('')}</section>
  ${sug.length?`<section class="card sec"><h3 class="ct">People you may know</h3><p class="hint" style="margin:0 0 6px">From your book clubs.</p>${sug.map(s=>frRow(s.n,s.n,s.club,`<span class="fbt"><button class="btn" data-act="addm" data-uid="${esc(s.uid)}">Add</button></span>`)).join('')}</section>`:''}
  <section class="card sec"><h3 class="ct">Your friends <small>${ok.length}</small></h3>${ok.length?ok.map(f=>frRow(f.name,f.name,(f.shared||[]).length+' finished books shared',`<span class="fbt"><button class="btn" data-act="fview" data-id="${esc(f.id)}">View</button></span>`)).join(''):'<p class="hint" style="margin:0">No friends yet. Search above, add someone from your clubs, or share your link.</p>'}
   ${out.length?'<h4 class="fsub">Waiting for a reply</h4>'+out.map(f=>frRow(f.name,f.name,'',`<span class="fbt"><button class="btn" data-act="frem" data-id="${esc(f.id)}">Cancel</button></span>`)).join(''):''}</section>
@@ -1960,6 +1964,10 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-28d',date:'November 28, 2026',title:'Security tightening',items:[
+  ['Fixed','Friend search no longer hands out friend codes. Adding someone you found in search now works only while they have chosen to be listed, and turning that off takes the ability away again.'],
+  ['Improved','New club invite codes are longer, so a club cannot be stumbled into by guessing.'],
+  ['Improved','Limits on names and comment length are now enforced on the server rather than just in the browser.']]},
  {id:'2026-11-28c',date:'November 28, 2026',title:'Ratings, and where to get the book',items:[
   ['New','A book now shows its Open Library rating and how many people want to read it. If a book has only a handful of ratings it says so instead of showing a number, because an average of nine people is not worth much.'],
   ['New','Every book has a Find this book row: your library first, then Bookshop.org, then Amazon. These are plain searches and Readers earns nothing from them.'],
