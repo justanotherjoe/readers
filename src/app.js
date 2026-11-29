@@ -10,29 +10,51 @@ const cloud={on:!!(SB_URL&&SB_KEY&&window.supabase),sb:null,user:null,clubs:[],f
 if(cloud.on)cloud.sb=window.supabase.createClient(SB_URL,SB_KEY);
 let pushT;
 const blank=()=>({v:1,goal:24,custom:[],dismissed:[],books:[],clubs:[],sort:'recent',profile:{name:'Reader',since:new Date().getFullYear(),vis:'friends',priv:{},imported:0}});
-const DEMO_CAPS=['Chapter 6 is shut until you have read it','Chapter 6 is shut until you have read it','You tell Readers where you are','That is you, up to date','The chapter opens','The chapter opens','Nothing before it. Everything after.'];
-const DEMO_HOLD=[2000,500,450,700,600,600,3000];
 const DEMO_POSTS=[['DM','#0F6E56','The statues are doing something and I refuse to be normal about it.'],['MC','#8C4A3B','Called it in chapter 2. Receipts are in that thread.'],['PR','#5B645F','Reading this one slowly on purpose.']];
-let demoT=null,demoStep=0;
-function demoFrame(s){const N=8,done=s>=3?6:5;
- return `<div class="dmhd"><span>COFFEE &amp; CHAPTERS</span><span>Chapter ${Math.min(done+1,N)} of ${N}</span></div>
- <div class="dmticks">${Array.from({length:N},(_,i)=>`<span class="${i<done?'done':i===done?'cur':''}"></span>`).join('')}</div>
+const dmTicks=(n,done,cur)=>`<div class="dmticks">${Array.from({length:n},(_,i)=>`<span class="${i<done?'done':i===cur?'cur':''}"></span>`).join('')}</div>`;
+function dmLock(s){const done=s>=3?6:5;
+ return `<div class="dmhd"><span>COFFEE &amp; CHAPTERS</span><span>Chapter ${Math.min(done+1,8)} of 8</span></div>
+ ${dmTicks(8,done,done)}
  <div class="dmpane${s>=4?' op':''}"><p class="dmch">CHAPTER 6</p>
-  <div class="dmlock${s>=3?' gone':''}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>This chapter is shut</b><small>Three people have talked in here</small></div>
-  <div class="dmposts">${DEMO_POSTS.map(([ini,c,t],i)=>`<div class="dmp${s>=4+i?' in':''}"><span class="dmav" style="background:${c}">${ini}</span><p>${esc(t)}</p></div>`).join('')}</div>
- </div>
- <div class="dmbtnw"><div class="dmbtn${s>=3?' done':''}${s===2?' press':''}">${s>=3?'Chapter 6 unlocked':'Finished chapter 5'}</div><span class="dmtap${s===1?' show':''}${s===2?' show hit':''}" aria-hidden="true"></span></div>
- <p class="dmcap">${esc(DEMO_CAPS[s])}</p>`}
-function demoPaint(){const box=$('#demobox');if(box)box.innerHTML=demoFrame(demoStep)}
+  <div class="dmlock${s>=3?' gone':''}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>This chapter is shut</b><small>Three people have talked in here</small></div>
+  <div class="dmposts">${DEMO_POSTS.map(([ini,c,t],i)=>`<div class="dmp${s>=4+i?' in':''}"><span class="dmav" style="background:${c}">${ini}</span><p>${esc(t)}</p></div>`).join('')}</div></div>
+ <div class="dmbtnw"><div class="dmbtn${s>=3?' done':''}${s===2?' press':''}">${s>=3?'Chapter 6 unlocked':'Finished chapter 5'}</div><span class="dmtap${s===1?' show':''}${s===2?' show hit':''}" aria-hidden="true"></span></div>`}
+function dmPace(s){const done=Math.min(s,4)+2,pages=[70,105,140,175,193,193][Math.min(s,5)];
+ return `<div class="dmhd"><span>THE REMAINS OF THE DAY</span><span>${s>=5?'by page':'by chapter'}</span></div>
+ ${dmTicks(8,done,done)}
+ <div class="dmpane sm"><div class="dmbig">${s>=5?'Page '+pages:'Chapter '+Math.min(done+1,8)}<small>${s>=5?'of 258 \u00b7 '+Math.round(pages/258*100)+'% read':'of 8'}</small></div>
+  <div class="dmseg"><span class="${s>=5?'':'on'}">Chapters</span><span class="${s>=5?'on':''}">Pages</span></div></div>
+ <div class="dmbtnw"><div class="dmbtn done">${s>=5?'Update page':'Finished chapter '+Math.min(done,8)}</div></div>`}
+function dmTogether(s){const pos=[[18,18,18,18],[62,30,44,22],[62,48,56,40],[70,62,66,58],[70,62,66,58]][Math.min(s,4)];
+ const who=[['J','#0F6E56'],['D','#8A9490'],['M','#8A9490'],['P','#8A9490']];
+ return `<div class="dmhd"><span>WHERE EVERYONE IS</span><span>4 reading</span></div>
+ <div class="dmline">${who.map(([n,c],i)=>`<span class="dmdot" style="left:${pos[i]}%;background:${c}">${n}</span>`).join('')}<span class="dmrule"></span></div>
+ <div class="dmpane sm"><div class="dmbig">${s>=3?'Everyone is around chapter 6':'The group is moving'}<small>${s>=3?'You are the green one. No one is called out for being slow.':'Nobody is ranked, and nobody is chased.'}</small></div></div>
+ <div class="dmbtnw"><div class="dmbtn done">Finished chapter 6</div></div>`}
+const DEMOS=[
+ {t:'Nobody can spoil it',m:'Every chapter gets its own thread, and a thread stays shut until you have read that far.',f:dmLock,h:[2000,500,450,700,600,600,3000]},
+ {t:'Chapters or pages, your call',m:'Track however you actually read. Both keep your percentage right, and page numbers are exact.',f:dmPace,h:[900,700,700,700,900,2600]},
+ {t:'Together, without the pressure',m:'You see where the group is, never who is ahead of whom. Falling behind is not a status here.',f:dmTogether,h:[900,700,700,700,2800]}];
+let demoT=null,demoStep=0,demoSlide=0,demoScrollT=null;
+function demoPaint(){DEMOS.forEach((d,i)=>{const el=$('#dmst'+i);if(el)el.innerHTML=d.f(i===demoSlide?demoStep:d.h.length-1)});
+ $$('#dmdots button').forEach((b,i)=>{b.classList.toggle('on',i===demoSlide);b.setAttribute('aria-current',i===demoSlide)})}
 function demoStop(){clearTimeout(demoT);demoT=null}
-function demoLoop(){demoT=setTimeout(()=>{demoStep=(demoStep+1)%7;demoPaint();demoLoop()},DEMO_HOLD[demoStep])}
+function demoLoop(){const h=DEMOS[demoSlide].h;demoT=setTimeout(()=>{demoStep=(demoStep+1)%h.length;demoPaint();demoLoop()},h[demoStep])}
+function demoRestart(){demoStop();demoStep=0;demoPaint();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)demoLoop()}
+function demoGo(i){const r=$('#dmslides');if(!r)return;demoSlide=Math.max(0,Math.min(DEMOS.length-1,i));
+ r.scrollTo({left:demoSlide*r.clientWidth,behavior:'smooth'});demoRestart()}
 function openDemo(){const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
- demoStop();demoStep=still?6:0;
- dq.innerHTML=`<div class="demo-w"><div class="demo-hd"><h4>How a club works</h4><button class="btn" data-act="close-demo">Close</button></div>
- <div class="demostage" id="demobox" role="img" aria-label="A club discussion for chapter 6 is locked. After chapter 5 is marked finished, the chapter opens and three comments appear."></div>
- <p class="hint" style="margin:14px 0 0">Every chapter gets its own thread, and a thread stays shut until you have read that far. Nobody can spoil what you have not reached.</p>
- <div class="btnrow" style="margin:16px 0 0"><button class="btn pri" data-act="signup">Create free account</button>${still?'<button class="btn" data-act="demoplay">Play it</button>':'<button class="btn" data-act="close-demo">Close</button>'}</div></div>`;
- demoPaint();if(!dq.open)dq.showModal();if(!still)demoLoop()}
+ demoStop();demoSlide=0;demoStep=still?DEMOS[0].h.length-1:0;
+ dq.innerHTML=`<div class="demo-w"><div class="demo-hd"><h4>How Readers works</h4><button class="btn" data-act="close-demo">Close</button></div>
+ <div class="dmwrap"><button class="dmarr" data-act="dmnav" data-d="-1" aria-label="Previous">\u2039</button>
+ <div class="dmslides" id="dmslides">${DEMOS.map((d,i)=>`<section class="dmslide"><div class="dmstage" id="dmst${i}" role="img" aria-label="${esc(d.t)}. ${esc(d.m)}"></div><h5>${esc(d.t)}</h5><p>${esc(d.m)}</p></section>`).join('')}</div>
+ <button class="dmarr" data-act="dmnav" data-d="1" aria-label="Next">\u203a</button></div>
+ <div class="dmdots" id="dmdots">${DEMOS.map((d,i)=>`<button type="button" data-act="dmgo" data-i="${i}" aria-label="Show ${esc(d.t)}"><i></i></button>`).join('')}</div>
+ <div class="btnrow" style="margin:18px 0 0;justify-content:center"><button class="btn pri" data-act="signup">Create free account</button>${still?'<button class="btn" data-act="demoplay">Play it</button>':''}</div></div>`;
+ demoPaint();if(!dq.open)dq.showModal();
+ const r=$('#dmslides');if(r)r.addEventListener('scroll',()=>{clearTimeout(demoScrollT);demoScrollT=setTimeout(()=>{
+  const i=Math.round(r.scrollLeft/Math.max(1,r.clientWidth));if(i!==demoSlide){demoSlide=i;demoRestart()}},140)});
+ if(!still)demoLoop()}
 function gate(){if(!cloud.on)return '';
  if(!cloud.ready)return '<div class="inner"><p class="hint" style="text-align:center;padding:40px 0">Loading…</p></div>';
  if(cloud.user)return '';
@@ -784,7 +806,9 @@ document.addEventListener('click',e=>{
  else if(a==='gopro'){closeMenu();go('profile')}
  else if(a==='gonotes'){closeMenu();go('notes')}
  else if(a==='howto')openDemo()
- else if(a==='demoplay'){demoStop();demoStep=0;demoPaint();demoLoop()}
+ else if(a==='demoplay')demoRestart()
+ else if(a==='dmgo')demoGo(+el.dataset.i)
+ else if(a==='dmnav')demoGo(demoSlide+(+el.dataset.d))
  else if(a==='close-demo'){demoStop();dq.close()}
  else if(a==='signin'||a==='signup'){e.preventDefault();closeMenu();openAuth(a==='signup'?'up':'in')}
  else if(a==='signout'){closeMenu();cloudFlush().finally(async()=>{try{await cloud.sb.auth.signOut()}catch(x){}onSession(null)})}
@@ -952,7 +976,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 /* ---------- release notes ---------- */
  const RELEASES=[
  {id:'2026-11-29',date:'November 29, 2026',title:'See how it works',items:[
-  ['New','The welcome page has a See how it works button. It opens a short animation of a club: a shut chapter, you marking the one before it finished, and the discussion opening up. It runs on its own and nothing plays until you ask for it.']]},
+  ['New','The welcome page has a See how it works button. It opens three short animations you can swipe between, each explaining one thing: how a chapter stays shut until you reach it, tracking by chapter or by page, and seeing where the group is without anyone being ranked. Nothing plays until you ask for it.']]},
  {id:'2026-11-28d',date:'November 28, 2026',title:'Security tightening',items:[
   ['Fixed','Friend search no longer hands out friend codes. Adding someone you found in search now works only while they have chosen to be listed, and turning that off takes the ability away again.'],
   ['Improved','New club invite codes are longer, so a club cannot be stumbled into by guessing.'],
