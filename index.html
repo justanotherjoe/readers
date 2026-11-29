@@ -1072,6 +1072,14 @@ dialog{margin:auto}
 .dmdots button.on i{width:24px;background:var(--page-green)}
 @media (hover:hover) and (min-width:560px){.dmarr{display:flex;align-items:center;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.dmticks span,.dmpane,.dmlock,.dmp,.dmbtn,.dmtap,.dmdot,.dmseg span{transition:none}.dmslides{scroll-behavior:auto}}
+
+.cchip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:4px 11px 4px 7px;border-radius:999px;background:color-mix(in srgb,var(--page-green) 13%,transparent);color:var(--page-green);font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cchip .ci{flex:0 0 15px;width:15px;height:15px;display:block}
+.cchip .ci svg{width:15px;height:15px;display:block}
+.now.cmp .cchip{margin:7px 0 0;font-size:11px;padding:3px 9px 3px 6px}
+.now.cmp.line .cchip{display:none}
+.alsor .grp{margin:9px 2px 4px;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}
+.alsor .grp:first-child{margin-top:2px}
 </style>
 </head>
 <body data-theme="light">
@@ -1536,20 +1544,28 @@ const HBLK=[['now','Currently reading','Pinned to the top'],['goal','Reading goa
 const MAINB=['now','goal','recs'];
 const hOrd=()=>{const all=HBLK.map(x=>x[0]),u=S.home.ord.filter(k=>all.includes(k));return u.concat(all.filter(k=>!u.includes(k)))};
 const hOn=k=>k==='now'||!S.home.off[k];
+const clubOf=b=>b?CLS().find(c=>c.bookId===b.id):null;
+const CLICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c0-2.8 2.4-4.6 5.5-4.6s5.5 1.8 5.5 4.6"/><circle cx="17.2" cy="9.2" r="2.2"/><path d="M15 14.6c2.6-.3 5 1.3 5 4.4"/></svg>';
+function clubChip(b){const c=clubOf(b);return c?`<span class="cchip"><span class="ci">${CLICON}</span>${esc(c.name)}</span>`:''}
 function heroCmp(r){const n=r.chapters&&r.chapters.length,c=r.cur,line=S.home.d==='lines';
  const ticks=n&&!line?`<div class="ticks sm">${r.chapters.map((_,i)=>`<span class="${i<c?'done':i===c?'cur':''}"></span>`).join('')}</div>`
   :`<div class="bar sm"><i style="width:${progress(r)}%"></i></div>`;
- const sub=pgMode()&&r.pages?`Page ${r.pg||0} of ${r.pages}`:n?`Chapter ${Math.min(c+1,n)} of ${n}`:`${progress(r)}% read`;
+ const cb=clubOf(r);
+ let sub=pgMode()&&r.pages?`Page ${r.pg||0} of ${r.pages}`:n?`Chapter ${Math.min(c+1,n)} of ${n}`:`${progress(r)}% read`;
+ if(line&&cb)sub+=' \u00b7 '+esc(cb.name);
  const act=pgMode()&&r.pages?(r.pg>=r.pages?['finish','Mark as finished']:null):n&&c<n?['nextch','Finished chapter']:['finish','Mark as finished'];
- return `<section class="now cmp${line?' line':''}"><div class="cv" ${cvAttrs(r)}></div><div class="nb"><div class="lbl">Currently reading</div><h2>${esc(r.t)}</h2><p class="by">${esc(r.a)} · ${sub}</p>${ticks}<div class="cact">${act?`<button class="btn pri" data-act="${act[0]}" data-id="${esc(r.id)}">${esc(act[1])}</button>`:''}<button class="btn mor" data-act="book" data-id="${esc(r.id)}" aria-label="More for ${esc(r.t)}">\u22ef</button></div></div></section>`}
+ return `<section class="now cmp${line?' line':''}"><div class="cv" ${cvAttrs(r)}></div><div class="nb"><div class="lbl">Currently reading</div><h2>${esc(r.t)}</h2><p class="by">${esc(r.a)} · ${sub}</p>${clubChip(r)}${ticks}<div class="cact">${act?`<button class="btn pri" data-act="${act[0]}" data-id="${esc(r.id)}">${esc(act[1])}</button>`:''}<button class="btn mor" data-act="book" data-id="${esc(r.id)}" aria-label="More for ${esc(r.t)}">\u22ef</button></div></div></section>`}
 function heroRoomy(r){const n=r.chapters&&r.chapters.length,c=r.cur;
- return `<section class="now"><div class="cv" ${cvAttrs(r)}></div><div><div class="lbl">Currently reading</div><h2>${esc(r.t)}</h2><p class="by">${esc(r.a)}</p>`+
+ return `<section class="now"><div class="cv" ${cvAttrs(r)}></div><div><div class="lbl">Currently reading</div><h2>${esc(r.t)}</h2><p class="by">${esc(r.a)}</p>${clubChip(r)}`+
   (pgMode()&&r.pages?`<div class="chap">Page ${r.pg||0} of ${r.pages}<small>${progress(r)}% read${n&&c<n?' · chapter '+(c+1)+' of '+n:''}</small></div><div class="bar" style="max-width:420px;margin:12px 0"><i style="width:${progress(r)}%;background:var(--page-orange);display:block;height:100%"></i></div><div class="pgform"><label>Now on page <input type="number" inputmode="numeric" min="0" max="${r.pages}" value="${r.pg||0}" aria-label="Current page"></label><button class="btn pri" data-act="setpg" data-id="${esc(r.id)}">Update page</button></div>`
    :n?`<div class="chap">${c<n?'Chapter '+(c+1)+' of '+n:'Ready to mark as finished'}${r.chapters[c]?'<small>'+esc(r.chapters[c])+'</small>':''}</div><div class="ticks">${r.chapters.map((_,i)=>`<span class="${i<c?'done':i===c?'cur':''}"></span>`).join('')}</div>`
    :`<div class="chap">${progress(r)}% read</div><div class="bar" style="max-width:420px;margin:12px 0"><i style="width:${progress(r)}%;background:var(--page-orange);display:block;height:100%"></i></div>`)+
   `<div class="btnrow">${pgMode()&&r.pages?(r.pg>=r.pages?`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`:''):n&&c<n?`<button class="btn pri" data-act="nextch" data-id="${esc(r.id)}">Finished this chapter</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`}<button class="btn" data-act="note" data-id="${esc(r.id)}">Add a note</button><button class="btn" data-act="book" data-id="${esc(r.id)}">Details</button></div></div></section>`}
 function alsoRows(rest){if(!rest.length)return '';
- return `<div class="alsor">${rest.slice(0,3).map(b=>`<button type="button" class="alr" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${progress(b)}% · also reading</small></span><span class="chev" aria-hidden="true">\u203a</span></button>`).join('')}</div>`}
+ const row=b=>`<button type="button" class="alr" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${progress(b)}% \u00b7 ${clubOf(b)?esc(clubOf(b).name):'on your own'}</small></span><span class="chev" aria-hidden="true">\u203a</span></button>`;
+ const club=rest.filter(clubOf),solo=rest.filter(b=>!clubOf(b));
+ if(club.length&&solo.length)return `<div class="alsor"><p class="grp">WITH A CLUB</p>${club.slice(0,3).map(row).join('')}<p class="grp">ON YOUR OWN</p>${solo.slice(0,3).map(row).join('')}</div>`;
+ return `<div class="alsor">${rest.slice(0,3).map(row).join('')}</div>`}
 function clubsStrip(){const cs=CLS();if(!cs.length)return '';
  return `<div class="cstrip">${cs.slice(0,3).map(c=>{const b=bk(c.bookId),n=b&&b.chapters?b.chapters.length:0;return `<button type="button" class="alr" data-act="goclub" data-id="${esc(c.id)}"><span class="cbar"></span><span class="alt"><b>${esc(c.name)}</b><small>${b?esc(b.t):''}${n?' · chapter '+Math.min((b.cur||0)+1,n)+' of '+n:''}</small></span><span class="chev" aria-hidden="true">\u203a</span></button>`}).join('')}</div>`}
 function vCustom(){const ord=hOrd();
@@ -2081,7 +2097,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
   ['Improved','The row of club name buttons is gone. Your clubs are now cards you swipe through, one at a time, each showing the book and roughly where the group has got to.'],
   ['New','On a computer there are arrows either side, and the dots underneath jump straight to any club.'],
   ['Improved','The switcher stays the same height whether you are in two clubs or ten, so the club you opened starts higher up the page than it used to.'],
-  ['Improved','A club now tells you where the group has got to rather than who is ahead of whom. Nobody gets called out for reading slowly.']]},
+  ['Improved','A club now tells you where the group has got to rather than who is ahead of whom. Nobody gets called out for reading slowly.'],
+  ['New','Home now shows which of your books are being read with a club. The current book carries the club name under the title, and your other books are grouped into With a club and On your own. Works in all three card sizes.']]},
  {id:'2026-11-28',date:'November 28, 2026',title:'A smaller Home you arrange yourself',items:[
   ['Improved','Cards on Home are a lot smaller. Your current book now takes about a third of the room it used to, so your goal, your picks and your clubs all fit on one screen.'],
   ['New','Profile has a Customize Home page. Choose Roomy, Compact or Lines for the card size, move each section up or down, and switch off anything you never look at. Your current book stays pinned to the top.'],

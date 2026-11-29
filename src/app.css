@@ -480,4 +480,12 @@ dialog{margin:auto}
 .dmdots button.on i{width:24px;background:var(--page-green)}
 @media (hover:hover) and (min-width:560px){.dmarr{display:flex;align-items:center;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.dmticks span,.dmpane,.dmlock,.dmp,.dmbtn,.dmtap,.dmdot,.dmseg span{transition:none}.dmslides{scroll-behavior:auto}}
+
+.cchip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:4px 11px 4px 7px;border-radius:999px;background:color-mix(in srgb,var(--page-green) 13%,transparent);color:var(--page-green);font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cchip .ci{flex:0 0 15px;width:15px;height:15px;display:block}
+.cchip .ci svg{width:15px;height:15px;display:block}
+.now.cmp .cchip{margin:7px 0 0;font-size:11px;padding:3px 9px 3px 6px}
+.now.cmp.line .cchip{display:none}
+.alsor .grp{margin:9px 2px 4px;font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}
+.alsor .grp:first-child{margin-top:2px}
 </style>
