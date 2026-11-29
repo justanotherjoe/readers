@@ -342,7 +342,7 @@ const main=$('#main'),logo=$('#logo'),tg=$('#tg'),dq=$('#dq'),bd=$('#bd'),fm=$('
 let page='home';
 const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),profile:()=>vProfile(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
 const WIDE={shelf:1,discover:1,clubs:1,stats:1};
-function render(){renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&page!=='shelf'&&page!=='profile')?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';main.innerHTML='<div class="page">'+gs+(g||VIEWS[page]())+'</div>';lazy(main);if(!g&&page!=='profile')wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
+function render(){renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&page!=='shelf'&&page!=='profile')?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';main.innerHTML='<div class="page">'+gs+(g||VIEWS[page]())+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&page!=='profile')wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
 const phone=()=>matchMedia('(max-width:700px),(hover:none) and (max-width:900px)').matches;
 function go(p){page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(phone()&&(p==='stats'||p==='notes'||p==='friends')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
 $$('.book').forEach(b=>b.onclick=()=>{
@@ -529,7 +529,7 @@ function vDiscover(){const done=onShelf('finished').length;
 /* ---------- CLUBS ---------- */
 let cid=null,cch=null;
 function vClubs(){
- const head=`<div class="pagehead"><div><h2>Book clubs</h2>${CLS().length?'<p>Discussion threads open as you reach each chapter, so there are no spoilers.</p>':''}</div>${CLS().length?`<div class="btnrow" style="margin:0">${cloud.user?'<button class="btn" data-act="joinclub">Join with code</button>':''}<button class="btn pri" data-act="newclub">Start a club</button></div>`:''}</div>${cloud.on&&!cloud.user?'<div class="card" style="margin-bottom:16px"><p style="margin:0 0 10px"><b>These are demo clubs.</b> Sign in to start real clubs and invite friends with a code.</p><button class="btn pri" data-act="signin">Sign in or sign up</button></div>':''}`;
+ const head=`<div class="pagehead"><div><h2>Book clubs</h2></div>${CLS().length?`<div class="btnrow" style="margin:0">${cloud.user?'<button class="btn" data-act="joinclub">Join with code</button>':''}<button class="btn pri" data-act="newclub">Start a club</button></div>`:''}</div>${cloud.on&&!cloud.user?'<div class="card" style="margin-bottom:16px"><p style="margin:0 0 10px"><b>These are demo clubs.</b> Sign in to start real clubs and invite friends with a code.</p><button class="btn pri" data-act="signin">Sign in or sign up</button></div>':''}`;
  if(!CLS().length)return `<div class="inner">${head}${invitesCard()}${clubsEmpty()}</div>`;
  const cl=CLS().find(c=>c.id===cid)||CLS()[0];if(cid!==cl.id){cid=cl.id;cch=null}
  const b=bk(cl.bookId);if(!b)return `<div class="inner">${head}${invitesCard()}<div class="card"><p>The book for this club is no longer in your library.</p><button class="btn danger" data-act="delclub" data-id="${cl.id}">Delete club</button></div></div>`;
@@ -541,7 +541,7 @@ function vClubs(){
  const sub=nxt?`${nxt.upto-me} chapter${nxt.upto-me===1?'':'s'} to go · ${days>0?days+' days left':'due now'}`:'Nice work.';
  const mem=[{n:'You',ch:me,me:1},...cl.members].sort((x,y)=>y.ch-x.ch);
  const posts=cl.posts.filter(p=>p.ch===cch).sort((x,y)=>x.ts.localeCompare(y.ts)),locked=cch>me;
- return `<div class="inner">${head}${invitesCard()}<div class="chips" role="group" aria-label="Your clubs">${CLS().map(c=>`<button class="chip" aria-pressed="${c.id===cl.id}" data-act="club" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+ return `<div class="inner">${head}${invitesCard()}${clubSwitch(cl)}
  <div class="grid club">
  <section class="card"><div class="lbl">Current pick</div><h3 class="ct">${esc(b.t)}</h3><p class="by" style="margin:0 0 14px">${esc(b.a)}</p>
   ${cl.code?`<p class="by" style="margin:0 0 14px">Invite code <b class="code">${esc(cl.code)}</b> <button class="btn" data-act="copycode" data-code="${esc(cl.code)}">Copy</button> <button class="btn pri" data-act="shareinv" data-code="${esc(cl.code)}" data-name="${esc(cl.name)}" data-book="${esc(b.t)}">Share invite</button></p>`:''}
@@ -554,6 +554,24 @@ function vClubs(){
  ${locked?`<div class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Chapter ${cch} is locked</b><br><small>${cloud.user?'Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read the comments.':posts.length+' comment'+(posts.length===1?'':'s')+' waiting. Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read them.'}</small></div></div>`
  :`${posts.length?posts.map(p=>`<div class="post"><span class="av${(p.who==='You'||(cloud.user&&p.uid===cloud.user.id))?' me':''}">${initials(p.who)}</span><div><b>${esc(p.who)}</b> <small>${ago(p.ts)}</small><p>${esc(p.text)}</p></div></div>`).join(''):'<p class="hint">No comments on this chapter yet. Start the conversation.</p>'}
  <form class="composer" data-form="post"><input name="text" required maxlength="400" placeholder="Add to the chapter ${cch} discussion" aria-label="Add a comment"><button class="btn pri" type="submit">Post</button></form>`}</section></div>`}
+function clubSwitch(cl){const cs=CLS();if(cs.length<2)return '';
+ const i=cs.findIndex(c=>c.id===cl.id);
+ const card=c=>{const b=bk(c.bookId),n=b&&b.chapters?b.chapters.length:0,me=b?(b.cur||0):0,on=c.id===cl.id;
+  const grp=c.members&&c.members.length?Math.round((c.members.reduce((a,m)=>a+m.ch,0)+me)/(c.members.length+1)):me;
+  return `<button type="button" class="cs-c${on?' on':''}" data-act="club" data-id="${esc(c.id)}" aria-current="${on}">
+   <span class="cs-cv" ${b?cvAttrs(b):''} style="background-color:${b?col(b):'var(--line)'}"></span>
+   <span class="cs-t"><b>${esc(c.name)}</b><small>${b?esc(b.t):'No book yet'}${n?` \u00b7 group on ${Math.min(grp+1,n)} of ${n}`:''}</small></span></button>`};
+ return `<div class="cswitch">
+ <button type="button" class="cs-a" data-act="csnav" data-d="-1" aria-label="Previous club"${i<=0?' disabled':''}>\u2039</button>
+ <div class="cs-r" id="csr" role="group" aria-label="Your clubs">${cs.map(card).join('')}</div>
+ <button type="button" class="cs-a" data-act="csnav" data-d="1" aria-label="Next club"${i>=cs.length-1?' disabled':''}>\u203a</button>
+ <div class="cs-d">${cs.map((c,k)=>`<button type="button" class="${k===i?'on':''}" data-act="club" data-id="${esc(c.id)}" aria-label="Show ${esc(c.name)}" aria-current="${k===i}"><i></i></button>`).join('')}</div>
+ </div>`}
+function csCenter(){const r=$('#csr');if(!r)return;const on=r.querySelector('.cs-c.on');if(!on)return;
+ const rb=r.getBoundingClientRect(),ob=on.getBoundingClientRect();
+ r.scrollLeft=Math.max(0,r.scrollLeft+(ob.left-rb.left)-(rb.width-ob.width)/2)}
+function csNav(d){const cs=CLS(),i=cs.findIndex(c=>c.id===cid),j=i+d;
+ if(j>=0&&j<cs.length){cid=cs[j].id;cch=null;render()}}
 function clubNext(id){const b=bk(id);if(b&&b.chapters&&b.cur<b.chapters.length){b.cur++;save();toast('Chapter '+b.cur+' done. Chapter '+b.cur+' discussion unlocked.');cch=b.cur;render()}}
 function newClub(){const opts=S.books.filter(b=>b.shelf==='reading'||b.shelf==='want');
  if(!opts.length)return toast('Add a book to your shelf first');
@@ -692,6 +710,7 @@ document.addEventListener('click',e=>{
  else if(a==='saveun'){const v=($('#unin').value||'').trim().replace(/^@/,'');if(v&&!/^[A-Za-z0-9_]{3,20}$/.test(v))return toast('Use 3 to 20 letters, numbers or underscores');
   const old=S.profile.username;S.profile.username=v;profSig='';syncProfile().then(()=>{save();toast(v?'Username saved':'Username removed')}).catch(x=>{S.profile.username=old;profSig='';toast(/duplicate|unique/i.test((x&&x.message)||'')?'That username is taken':((x&&x.message)||'Could not save'))})}
  else if(a==='club'){cid=id;cch=null;render()}
+ else if(a==='csnav'){csNav(+el.dataset.d)}
  else if(a==='clubnext')clubNext(id);
  else if(a==='newclub')newClub();
  else if(a==='delclub'){if(cloud.user){const c=cloud.clubs.find(x=>x.id===id);if(c)db.leave(c).then(()=>{cloud.clubs=cloud.clubs.filter(x=>x.id!==id);cid=null;render();toast('You left the club')}).catch(fail);return}S.clubs=S.clubs.filter(c=>c.id!==id);cid=null;save();render()}
@@ -868,6 +887,10 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-28b',date:'November 28, 2026',title:'Swipe between your clubs',items:[
+  ['Improved','The row of club name buttons is gone. Your clubs are now cards you swipe through, one at a time, each showing the book and roughly where the group has got to.'],
+  ['New','On a computer there are arrows either side, and the dots underneath jump straight to any club.'],
+  ['Improved','The switcher stays the same height whether you are in two clubs or ten, so the club you opened starts higher up the page than it used to.']]},
  {id:'2026-11-28',date:'November 28, 2026',title:'A smaller Home you arrange yourself',items:[
   ['Improved','Cards on Home are a lot smaller. Your current book now takes about a third of the room it used to, so your goal, your picks and your clubs all fit on one screen.'],
   ['New','Profile has a Customize Home page. Choose Roomy, Compact or Lines for the card size, move each section up or down, and switch off anything you never look at. Your current book stays pinned to the top.'],
