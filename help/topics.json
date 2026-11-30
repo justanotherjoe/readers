@@ -1,0 +1,8 @@
+[
+  {"id": "getting-started", "title": "Getting started", "blurb": "Your first few minutes in Readers."},
+  {"id": "shelf", "title": "My Shelf", "blurb": "Add books, track chapters, rate and finish."},
+  {"id": "clubs", "title": "Book clubs", "blurb": "Read together without spoilers."},
+  {"id": "challenges", "title": "Challenges", "blurb": "Weekly, monthly and yearly reading targets."},
+  {"id": "friends", "title": "Friends", "blurb": "Connect with other readers."},
+  {"id": "account", "title": "Account", "blurb": "Sign in, back up, and privacy."}
+]

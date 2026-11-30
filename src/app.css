@@ -162,7 +162,7 @@ body[data-new="1"] .acct::after,body[data-freq="1"] .acct::after{content:"";posi
  .track{scroll-padding-left:16px}
  .cap{display:block;width:110px}
  .cw .cover{width:110px;height:165px}
- header{flex-direction:row;justify-content:center;gap:10px;padding:14px 120px 0 16px}
+ header{flex-direction:row;justify-content:center;gap:10px;padding:14px 160px 0 16px}
  header img{width:44px}header h1{font-size:26px}
  .rel li{flex-direction:column;gap:6px}.rel .tag{min-width:0;align-self:flex-start;margin-top:0}.rel ul{padding-left:0}.rel .rd{margin-left:20px}
  #tools{top:10px;right:10px;gap:6px}.acct{height:34px}.acct.in{width:34px}#acctmenu{top:52px;right:10px}
@@ -554,4 +554,39 @@ dialog{margin:auto}
 .chrr:last-child{border-bottom:0}
 .chrr em{font-style:normal;color:var(--page-sub);font-size:12px}
 .chrr em.met{color:var(--page-green);font-weight:700}
+#helpb{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:inherit;display:grid;place-items:center;cursor:pointer;padding:0;font:700 17px 'Space Grotesk',system-ui,sans-serif}
+@media (max-width:700px),(hover:none) and (max-width:900px){#helpb{width:34px;height:34px}}
+.help{max-width:720px;margin:0 auto}
+.help h2{font:700 26px 'Space Grotesk',system-ui,sans-serif;margin:4px 0 12px;line-height:1.2}
+.hback{min-height:44px;display:inline-flex;align-items:center;margin:0 0 4px}
+.hsearch{width:100%;box-sizing:border-box;padding:12px 14px;min-height:46px;border-radius:12px;border:1.5px solid var(--page-green);background:var(--surf);color:inherit;font:16px 'DM Sans',system-ui,sans-serif}
+.hlbl{font:700 11px 'DM Sans',sans-serif;letter-spacing:.09em;color:var(--page-sub);margin:20px 0 8px}
+.hlist{display:flex;flex-direction:column;gap:8px}
+.hitem{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:46px;box-sizing:border-box;border:1px solid var(--line);background:var(--surf);border-radius:14px;color:inherit;text-decoration:none}
+.hitem>span:first-child{flex:1;min-width:0}
+.hitem b{display:block;font:700 15px 'Space Grotesk',system-ui,sans-serif}
+.hitem small{display:block;color:var(--page-sub);font-size:12.5px;margin-top:1px}
+.hitem .hch{color:var(--page-sub);font-size:22px;line-height:1}
+.hitem:hover,.htopic:hover{border-color:var(--page-green)}
+.htopics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.htopic{display:block;padding:14px;min-height:76px;box-sizing:border-box;border:1px solid var(--line);background:var(--surf);border-radius:14px;color:inherit;text-decoration:none}
+.htopic b{display:block;font:700 15px 'Space Grotesk',system-ui,sans-serif}
+.htopic small{display:block;color:var(--page-sub);font-size:12.5px;margin-top:3px}
+.hbody{font-size:16px;line-height:1.6}
+.hbody h3{font:700 19px 'Space Grotesk',system-ui,sans-serif;margin:24px 0 6px}
+.hbody h4{font:700 16px 'Space Grotesk',system-ui,sans-serif;margin:18px 0 4px}
+.hbody{color:var(--page-text)}.hbody p{margin:0 0 12px}.hbody li{color:var(--page-text)}.hbody ul,.hbody ol{margin:0 0 12px;padding-left:22px}.hbody li{margin:0 0 6px}
+.hbody code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:var(--surf);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.hbody hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.hbody a{color:var(--page-green);font-weight:700}
+.hlpimg{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:8px 0 12px}
+.hcall{border:1px solid var(--line);background:var(--surf);border-radius:12px;padding:11px 13px;margin:12px 0;font-size:14.5px;line-height:1.5}
+.hcall.tip{background:color-mix(in srgb,var(--page-mint) 14%,var(--surf))}
+.hcall.warn{background:color-mix(in srgb,var(--page-orange) 16%,var(--surf))}
+.hvid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;margin:10px 0 14px;background:#000}
+.hvid iframe,.hvid video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hvote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:26px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.hvote>b{flex:1 1 100%}
+.hvote .fld{width:100%}
+.helpcard{margin-bottom:14px}
 </style>

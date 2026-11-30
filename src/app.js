@@ -59,7 +59,7 @@ function openDemo(){const still=matchMedia('(prefers-reduced-motion: reduce)').m
 function gate(){if(!cloud.on)return '';
  if(!cloud.ready)return '<div class="inner"><p class="hint" style="text-align:center;padding:40px 0">Loading…</p></div>';
  if(cloud.user)return '';
- const inv=store.get('readers.join',''),fin=store.get('readers.friend','');return `<div class="inner">${inv||fin?`<div class="card" style="max-width:560px;margin:24px auto 0;text-align:center"><b>${inv?'You have been invited to a book club.':'A friend invited you to connect.'}</b><p class="hint" style="margin:6px 0 0">Create an account or sign in and ${inv?'you will join':'the request will be sent'} automatically.</p></div>`:''}<section class="land"><div class="landhero"><img class="landlogo" src="${logo.src}" alt=""><h2>Your reading life, all in <em>one place.</em></h2><p class="lead">Readers is a home for daily readers. Keep a history of every book you finish, then start book clubs where nobody can spoil the ending.</p><div class="btnrow"><button class="btn pri big" data-act="signup">Create free account</button><button class="btn big" data-act="signin">Sign in</button><button class="btn big" data-act="howto">See how it works</button></div></div><div class="landgrid"><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a3 3 0 0 0-3 3"/></svg></span><h3>Track your reading</h3><p>Add books, rate them, keep notes and watch your yearly goal fill up.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.5c3 0 4.8 1.7 4.8 4.5"/></svg></span><h3>Spoiler free book clubs</h3><p>Start a club in seconds with a link. Discussion unlocks chapter by chapter, so you only see what you have already read.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3>Find your next book</h3><p>Recommendations based on what you actually finished, plus picks from friends. Nothing is sponsored.</p></div></div></section></div>`}
+ const inv=store.get('readers.join',''),fin=store.get('readers.friend','');return `<div class="inner">${inv||fin?`<div class="card" style="max-width:560px;margin:24px auto 0;text-align:center"><b>${inv?'You have been invited to a book club.':'A friend invited you to connect.'}</b><p class="hint" style="margin:6px 0 0">Create an account or sign in and ${inv?'you will join':'the request will be sent'} automatically.</p></div>`:''}<section class="land"><div class="landhero"><img class="landlogo" src="${logo.src}" alt=""><h2>Your reading life, all in <em>one place.</em></h2><p class="lead">Readers is a home for daily readers. Keep a history of every book you finish, then start book clubs where nobody can spoil the ending.</p><div class="btnrow"><button class="btn pri big" data-act="signup">Create free account</button><button class="btn big" data-act="signin">Sign in</button><button class="btn big" data-act="howto">See how it works</button><button class="btn big" data-act="gohelp">Help Center</button></div></div><div class="landgrid"><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a3 3 0 0 0-3 3"/></svg></span><h3>Track your reading</h3><p>Add books, rate them, keep notes and watch your yearly goal fill up.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.5c3 0 4.8 1.7 4.8 4.5"/></svg></span><h3>Spoiler free book clubs</h3><p>Start a club in seconds with a link. Discussion unlocks chapter by chapter, so you only see what you have already read.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3>Find your next book</h3><p>Recommendations based on what you actually finished, plus picks from friends. Nothing is sponsored.</p></div></div></section></div>`}
 const fail=e=>toast((e&&e.message)||'Something went wrong');
 const db={
  async getData(){const{data,error}=await cloud.sb.from('user_data').select('data').eq('user_id',cloud.user.id).maybeSingle();if(error)throw error;return data&&data.data},
@@ -263,7 +263,7 @@ function seed(){
 }
 let S=store.get('readers.v1',null);
 if(!S||!Array.isArray(S.books))S=cloud.on?blank():seed();
-function normalize(){S.onbHide=!!S.onbHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true,chall:true},S.notif||{});S.ch=Array.isArray(S.ch)?S.ch.filter(c=>c&&c.kind&&c.win):[];S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
+function normalize(){S.onbHide=!!S.onbHide;S.helpHide=!!S.helpHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true,chall:true},S.notif||{});S.ch=Array.isArray(S.ch)?S.ch.filter(c=>c&&c.kind&&c.win):[];S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
  S.books=S.books.filter(b=>b&&b.t&&String(b.t).trim());
  S.books.forEach(b=>{if(b.fin!=null&&typeof b.fin!=='string')b.fin=String(b.fin);b.tags=b.tags||[];b.custom=b.custom||[];if(!Array.isArray(b.notes)){b.notes=b.note?[{id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t:b.note,ts:new Date().toISOString()}]:[]}delete b.note;b.cats=b.cats||{};b.method=b.method||'';if(b.started===undefined)b.started=null})}
 normalize();
@@ -432,13 +432,14 @@ function why(c,b,sh){
 
 /* ---------- navigation ---------- */
 const main=$('#main'),logo=$('#logo'),tg=$('#tg'),dq=$('#dq'),bd=$('#bd'),fm=$('#fm');
-let page='home';
-const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),chall:()=>vChall(),profile:()=>vProfile(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
+let page=/^#help/.test(location.hash)?'help':'home',helpFrom='home';
+const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),chall:()=>vChall(),profile:()=>vProfile(),help:()=>vHelp(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
 const WIDE={shelf:1,discover:1,clubs:1,stats:1};
-function render(){renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&page!=='profile')?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers</button></div></div>`}
- main.innerHTML='<div class="page">'+gs+body+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&page!=='profile')wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
+const NOSRCH=new Set(['profile','help']);
+function render(){renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=page==='help'?'':gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&!NOSRCH.has(page))?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers</button></div></div>`}
+ main.innerHTML='<div class="page">'+gs+body+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&!NOSRCH.has(page))wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
 const phone=()=>matchMedia('(max-width:700px),(hover:none) and (max-width:900px)').matches;
-function go(p){page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(phone()&&(p==='stats'||p==='notes'||p==='friends'||p==='chall')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
+function go(p){if(p==='help'&&page!=='help')helpFrom=page;if(p!=='help'&&/^#help/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(p==='help'&&x.dataset.p==='profile')||(phone()&&(p==='stats'||p==='notes'||p==='friends'||p==='chall')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
 $$('.book').forEach(b=>b.onclick=()=>{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return go(b.dataset.p);
  $$('.book').forEach(x=>x.classList.remove('active'));b.classList.add('opening');
@@ -515,7 +516,7 @@ function vHome(){
  const wrap=k=>`<div class="hblk" style="order:${ord.indexOf(k)}">${B[k]}</div>`;
  const main=ord.filter(k=>MAINB.includes(k)).map(wrap).join('');
  const side=ord.filter(k=>!MAINB.includes(k)).map(wrap).join('')+`<div class="hblk" style="order:99">${nudgeCard()}</div>`;
- return `<div class="hgrid"><div class="hmain">${main}</div><aside class="hside">${side}</aside></div>`}
+ return `${helpCard()}<div class="hgrid"><div class="hmain">${main}</div><aside class="hside">${side}</aside></div>`}
 let QR=[],qi=0;
 function renderQ(){
  if(qi>=QR.length){dq.innerHTML='<div class="dqend"><h4 style="font:700 26px Space Grotesk,system-ui,sans-serif;margin:0 0 8px">That is your queue for now</h4><p style="color:var(--page-sub)">Finish another book and Readers will build a new one.</p><button class="btn pri" data-act="close-dlg">Done</button></div>';return}
@@ -771,7 +772,7 @@ function friendsCard(){if(!cloud.user)return '';const fr=cloud.friends||[],ok=fr
 function vProfile(){const p=S.profile,sh=[...Object.keys(SH),...S.custom.map(c=>'c:'+c)],nm=k=>k.startsWith('c:')?k.slice(2):SH[k];
  const vis=(v,f)=>['public','friends','private'].map(o=>`<option value="${o}"${v===o?' selected':''}>${o[0].toUpperCase()+o.slice(1)}</option>`).join('');
  return `<div class="mobonly" style="margin:0 0 14px"><button class="btn" data-go="stats" style="width:100%">See your reading stats</button></div><div class="profhead"><span class="av big">${esc(initials(p.name||'R'))}</span><div><h2 style="text-align:left;margin:0">${esc(p.name)}</h2><p style="margin:2px 0 0;text-align:left">Reading since ${p.since}. ${S.books.length} books in your library${p.imported?`, ${p.imported} imported from Goodreads`:''}.</p></div></div>
- ${accountCard()}${friendsCard()}${challCard()}${notifCard()}<section class="card sec"><h3 class="ct">Profile</h3><div class="fld"><label>Display name<input data-p="name" value="${esc(p.name)}" maxlength="40"></label></div><div class="fld"><label>Profile visibility<select data-p="vis">${vis(p.vis)}</select></label></div></section>
+ ${helpRow()}${accountCard()}${friendsCard()}${challCard()}${notifCard()}<section class="card sec"><h3 class="ct">Profile</h3><div class="fld"><label>Display name<input data-p="name" value="${esc(p.name)}" maxlength="40"></label></div><div class="fld"><label>Profile visibility<select data-p="vis">${vis(p.vis)}</select></label></div></section>
  <section class="card sec"><h3 class="ct">Shelf privacy</h3>${sh.map(k=>`<div class="prow"><span>${esc(nm(k))}</span><select data-p="priv" data-k="${esc(k)}" aria-label="${esc(nm(k))} visibility">${vis(p.priv[k]||p.vis)}</select></div>`).join('')}</section>
  <section class="card sec"><h3 class="ct">Bring your books</h3><p class="hint" style="margin:0 0 10px">In Goodreads, open My Books, choose Import and export, then Export Library. Drop the CSV here. Books already in your library are skipped.</p><div class="btnrow" style="margin:0"><label class="btn pri filebtn">Import Goodreads CSV<input type="file" accept=".csv,text/csv" data-import="csv" hidden></label></div></section>
  <section class="card sec"><h3 class="ct">Your data</h3><p class="hint" style="margin:0 0 10px">${cloud.on?'Your library is saved to your account. You can also export a backup any time.':'Everything is stored on this device. Export a backup any time.'}</p><div class="btnrow" style="margin:0"><button class="btn" data-act="export">Export backup</button><label class="btn filebtn">Restore backup<input type="file" accept=".json,application/json" data-import="json" hidden></label><button class="btn" data-act="clearcovers">Refresh covers</button>${cloud.on?'<button class="btn" data-act="sample">Add sample books</button>':'<button class="btn danger" data-act="reset">Reset demo data</button>'}</div></section>`}
@@ -847,6 +848,15 @@ document.addEventListener('click',e=>{
  else if(a==='fdec')db.respond(id,false).then(async()=>{await loadFriends();render()}).catch(fail);
  else if(a==='frem'){db.unfriend(id).then(async()=>{if(fid===id)fid=null;await loadFriends();render()}).catch(fail)}
  else if(a==='gofriends'){closeMenu();fid=null;go('friends')}
+ else if(a==='gohelp'){closeMenu();helpTo('help')}
+ else if(a==='helpback'){const r=helpRoute();if(r.t==='home')go(helpFrom&&helpFrom!=='help'?helpFrom:'home');else if(r.t==='art'){const x=helpArt(r.slug);helpTo(x&&x.topic?'help/topic/'+x.topic:'help')}else helpTo('help')}
+ else if(a==='helpstart'){const f=helpFirst();S.helpHide=true;save();helpTo('help/'+(f?f.slug:'start-here'))}
+ else if(a==='helpno'){S.helpHide=true;save();render()}
+ else if(a==='helpretry'){helpErr='';loadHelp(true);render()}
+ else if(a==='helpyes'){const sl=el.dataset.slug;helpVote(sl,true);toast('Glad it helped');const w=$('#helpvote');if(w)w.innerHTML='<span class="hint">Thanks for letting us know.</span>'}
+ else if(a==='helpnot'){const w=$('#helpvote');if(w)w.innerHTML=helpFbForm(el.dataset.slug,'What was missing or confusing?')}
+ else if(a==='helpsend'){const ta=$('#helptxt');const t=ta?ta.value.trim():'';if(!t)return ta&&ta.focus();helpSend(el.dataset.ctx,t,ta)}
+ else if(a==='helpask'){const w=$('#helpask');if(w)w.innerHTML=helpFbForm('ask','Tell Joe what you were looking for',el.dataset.pre||'')}
  else if(a==='fview'){fid=id;render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
  else if(a==='fback'){fid=null;render()}
  else if(a==='addcode')sendFriend(el.dataset.code)
@@ -1068,6 +1078,11 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-30c',date:'November 30, 2026',title:'Help Center',items:[
+  ['New','A Help Center is now built in. Tap the ? at the top of any page, or open Help Center on your Profile, to find guides on every part of Readers.'],
+  ['New','Search understands the way people actually say things. Searching for add a friend finds the invite guide.'],
+  ['New','Every guide has its own link, so you can send a friend straight to the one they need.'],
+  ['New','Each guide ends with Did this help. Tell us when one is missing or confusing and we will fix it.']]},
  {id:'2026-11-30b',date:'November 30, 2026',title:'Challenges',items:[
   ['New','Set yourself a target for a week, a month or a year. Finish a number of books, clear books off Want to Read, read across different genres, or count pages so long books get their due.'],
   ['New','Your reading goal is now one of your challenges. Nothing moved and nothing changed on Home, it simply appears in the list alongside anything else you set.'],
@@ -1215,9 +1230,10 @@ function menuHTML(){const cur=curTheme(),u=cloud.user;
   :cloud.on?`<button class="am-i am-b" role="menuitem" data-act="signin">Sign in</button><button class="am-i" role="menuitem" data-act="signup">Create account</button>`:'';
  const ct=THEMES.find(x=>x.k===cur)||THEMES[0],CHV=`<svg class="chv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
  const th=`<button class="am-i am-t am-th" role="menuitem" aria-expanded="${themeOpen}" data-act="themeopen"><span class="sw" style="background:linear-gradient(135deg,${ct.sw[0]} 50%,${ct.sw[1]} 50%)"></span><span class="tn"><b>Theme</b><small>${ct.n}</small></span>${CHV}</button>`+(!themeOpen?'':THEMES.map(x=>`<button class="am-i am-t" role="menuitemradio" aria-checked="${x.k===cur}" data-act="theme" data-k="${x.k}"><span class="sw" style="background:linear-gradient(135deg,${x.sw[0]} 50%,${x.sw[1]} 50%)"></span><span class="tn"><b>${x.n}</b><small>${x.d}</small></span>${x.k===cur?'<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`).join('')+'');
+ const hlp='<button class="am-i" role="menuitem" data-act="gohelp">Help Center</button>';
  const rel=`<button class="am-i am-r" role="menuitem" data-act="gonotes">Release notes${hasNew()?'<span class="rnew">New</span>':''}</button>`;
  const inst=standalone()?'':'<button class="am-i" role="menuitem" data-act="installapp">Install app</button>';
- return top+rel+inst+'<div class="am-sep"></div>'+th+(u?'<div class="am-sep"></div><button class="am-i" role="menuitem" data-act="signout">Sign out</button>':'')}
+ return top+hlp+rel+inst+'<div class="am-sep"></div>'+th+(u?'<div class="am-sep"></div><button class="am-i" role="menuitem" data-act="signout">Sign out</button>':'')}
 function acctMenu(){if($('#acctmenu'))return closeMenu();
  const m=document.createElement('div');m.id='acctmenu';m.setAttribute('role','menu');m.innerHTML=menuHTML();$('header').appendChild(m)}
 function refreshMenu(){const m=$('#acctmenu');if(m)m.innerHTML=menuHTML()}
@@ -1226,6 +1242,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 function renderAcct(){let tools=$('#tools');
  if(!tools){tools=document.createElement('div');tools.id='tools';tg.parentNode.insertBefore(tools,tg);tg.remove()}
  let b=$('#acct');if(!b){b=document.createElement('button');b.id='acct';b.dataset.act='acct';tools.appendChild(b)}
+ let hb=$('#helpb');if(!hb){hb=document.createElement('button');hb.id='helpb';hb.dataset.act='gohelp';hb.type='button';hb.setAttribute('aria-label','Help Center');hb.textContent='?';tools.insertBefore(hb,b)}
  let bl=$('#bell');if(!bl){bl=document.createElement('button');bl.id='bell';bl.dataset.act='bell';bl.setAttribute('aria-label','Notifications');bl.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="bn"></i>';tools.insertBefore(bl,b)}
  bl.hidden=!(cloud.user&&cloud.ready);{const n=notifCount();const bi=bl.querySelector('.bn');bi.textContent=n>9?'9+':n;bi.hidden=!n}
  if(cloud.on&&!cloud.ready){b.hidden=true;return}b.hidden=false;
@@ -1234,6 +1251,98 @@ function renderAcct(){let tools=$('#tools');
  else if(cloud.on){b.className='acct out';b.innerHTML='Sign in '+CH;b.setAttribute('aria-label','Sign in and theme menu')}
  else{b.className='acct in anon';b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>';b.setAttribute('aria-label','Theme menu')}}
 
+
+/* ---------- help center ---------- */
+let helpD=store.get('readers.help',null),helpErr='',helpQ='',helpLoading=false,helpAt=0;
+const helpArt=sl=>helpD&&helpD.articles.find(a=>a.slug===sl);
+const helpIn=t=>helpD.articles.filter(a=>a.topic===t).sort((a,b)=>a.order-b.order||String(a.title).localeCompare(String(b.title)));
+const helpFirst=()=>{if(!helpD)return null;return helpIn('getting-started')[0]||helpD.articles[0]||null};
+function helpRoute(){let h=[];try{h=decodeURIComponent((location.hash||'').replace(/^#help\/?/,'')).split('/').filter(Boolean)}catch(e){}
+ if(h[0]==='topic'&&h[1])return{t:'topic',id:h[1]};if(h[0])return{t:'art',slug:h[0]};return{t:'home'}}
+function helpTo(h){if(location.hash==='#'+h)go('help');else location.hash=h}
+addEventListener('hashchange',()=>{if(/^#help/.test(location.hash)){if(page!=='help')go('help');else{render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}}else if(page==='help')go(helpFrom&&helpFrom!=='help'?helpFrom:'home')});
+function loadHelp(){if(helpLoading||typeof fetch!=='function'){helpAt=helpAt||Date.now();return}helpLoading=true;
+ fetch('help/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{if(!j||!Array.isArray(j.articles)||!Array.isArray(j.topics))throw new Error('bad index');helpD=j;helpErr='';store.set('readers.help',j)}).catch(()=>{if(!helpD)helpErr='Help could not load'}).finally(()=>{helpLoading=false;helpAt=Date.now();if(page==='help')render()})}
+/* tiny markdown: headings, lists, bold, italic, code, links, images, callouts, video */
+const helpImg=(a,u)=>{let src;if(/^https?:\/\//i.test(u))src=u;else if(/^[\w\-./]+$/.test(u)&&!u.includes('..'))src='help/'+u;else return '';return '<img class="hlpimg" loading="lazy" src="'+src+'" alt="'+a+'">'};
+const helpLink=(a,u)=>{let h=u;if(/^help:/i.test(h))h='#help/'+h.slice(5);
+ if(/^#help/.test(h))return '<a href="'+h+'">'+a+'</a>';
+ if(/^(https?:\/\/|mailto:)/i.test(h))return '<a href="'+h+'" target="_blank" rel="noopener noreferrer">'+a+'</a>';
+ return a};
+function helpInline(t){let x=esc(t);
+ x=x.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>');
+ x=x.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,(m,a,u)=>helpImg(a,u)).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>helpLink(a,u));return x}
+function helpVideo(u){let m;const fr=src=>'<div class="hvid"><iframe src="'+src+'" title="Video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>';
+ if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/))return fr('https://www.youtube-nocookie.com/embed/'+m[1]);
+ if(m=u.match(/vimeo\.com\/(\d+)/))return fr('https://player.vimeo.com/video/'+m[1]);
+ if(/\.(mp4|webm)(\?.*)?$/i.test(u)&&(/^https?:\/\//i.test(u)||(/^[\w\-./]+$/.test(u)&&!u.includes('..'))))return '<div class="hvid"><video controls preload="metadata" src="'+esc(/^https?:/i.test(u)?u:'help/'+u)+'"></video></div>';
+ return ''}
+function helpMd(src){const L=String(src||'').replace(/\r/g,'').split('\n'),out=[];let i=0;
+ const blk=l=>/^(#{1,3})\s|^\s*[-*]\s+|^\s*\d+[.)]\s+|^>|^video:\s|^!\[[^\]]*\]\([^)]+\)\s*$|^---+\s*$/.test(l);
+ while(i<L.length){const ln=L[i];let m;
+  if(!ln.trim()){i++;continue}
+  if(m=ln.match(/^(#{1,3})\s+(.*)$/)){const lv=m[1].length>=3?4:3;out.push('<h'+lv+'>'+helpInline(m[2])+'</h'+lv+'>');i++;continue}
+  if(m=ln.match(/^video:\s*(\S+)/i)){out.push(helpVideo(m[1]));i++;continue}
+  if(/^!\[[^\]]*\]\([^)]+\)\s*$/.test(ln)){out.push('<figure style="margin:0">'+helpInline(ln.trim())+'</figure>');i++;continue}
+  if(/^---+\s*$/.test(ln)){out.push('<hr>');i++;continue}
+  if(/^>/.test(ln)){const q=[];while(i<L.length&&/^>/.test(L[i])){q.push(L[i].replace(/^>\s?/,''));i++}
+   let t=q.join(' ').trim(),k='',mm=t.match(/^(Tip|Note|Warning):\s*/i);if(mm){k=mm[1].toLowerCase();t=t.slice(mm[0].length)}
+   out.push('<div class="hcall '+(k==='warning'?'warn':k||'')+'">'+(k?'<b>'+k[0].toUpperCase()+k.slice(1)+':</b> ':'')+helpInline(t)+'</div>');continue}
+  if(/^\s*[-*]\s+/.test(ln)||/^\s*\d+[.)]\s+/.test(ln)){const ol=/^\s*\d/.test(ln),it=[];
+   while(i<L.length&&L[i].trim()&&(ol?/^\s*\d+[.)]\s+/.test(L[i]):/^\s*[-*]\s+/.test(L[i]))){it.push(L[i].replace(/^\s*(?:[-*]|\d+[.)])\s+/,''));i++;
+    while(i<L.length&&/^\s{2,}\S/.test(L[i])&&!blk(L[i].trim())){it[it.length-1]+=' '+L[i].trim();i++}}
+   out.push((ol?'<ol>':'<ul>')+it.map(x=>'<li>'+helpInline(x)+'</li>').join('')+(ol?'</ol>':'</ul>'));continue}
+  const p=[];while(i<L.length&&L[i].trim()&&!blk(L[i])){p.push(L[i].trim());i++}
+  if(!p.length){p.push(ln.trim());i++}
+  out.push('<p>'+helpInline(p.join(' '))+'</p>')}
+ return out.join('')}
+/* search: forgiving about plurals, word endings, small typos and the other ways people say a thing */
+const HSTOP=new Set('a an the how do does did i my me to can could of in on for is it its and or with what why when where which would should am are be this that there we you your our'.split(' '));
+const hst=w=>{const r=w.replace(/(ing|ed|es|s|e)$/,'');return r.length>=3?r:w};
+const htok=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w&&!HSTOP.has(w)).map(hst);
+const hnear=(a,b)=>{if(a===b)return true;if(a.length<5||b.length<5||Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;
+ while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}
+ return d+(a.length-i)+(b.length-j)<=1};
+const hidx=new WeakMap();
+function helpIdx(a){let x=hidx.get(a);if(!x){x={t:htok(a.title),k:htok(a.keywords),s:htok(a.summary),b:new Set(htok(a.body)),kp:String(a.keywords||'').toLowerCase(),tp:String(a.title||'').toLowerCase()};hidx.set(a,x)}return x}
+function helpFind(q){const qt=htok(q);if(!qt.length||!helpD)return[];const ph=String(q).toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim(),res=[];
+ helpD.articles.forEach(a=>{const x=helpIdx(a);let sc=0,hit=0;
+  qt.forEach(t=>{let b=0;if(x.t.includes(t))b=10;else if(x.k.includes(t))b=8;else if(x.t.some(w=>hnear(w,t)))b=6;else if(x.k.some(w=>hnear(w,t)))b=5;else if(x.s.includes(t))b=4;else if(x.b.has(t))b=1;if(b){hit++;sc+=b}});
+  if(!hit)return;if(ph.length>3&&(x.kp.includes(ph)||x.tp.includes(ph)))sc+=12;sc+=hit/qt.length*5;res.push([sc,a])});
+ res.sort((p,q)=>q[0]-p[0]||p[1].order-q[1].order);const top=res.length?res[0][0]:0;
+ return res.filter(r=>top<3||r[0]>=Math.max(3,top*.35)).slice(0,8).map(r=>r[1])}
+/* screens */
+const helpMins=a=>Math.max(1,Math.round(String(a.body||'').split(/\s+/).length/200));
+const helpBack=l=>'<button type="button" class="lnk hback" data-act="helpback">‹ '+esc(l)+'</button>';
+const helpItem=a=>'<a class="hitem" href="#help/'+encodeURIComponent(a.slug)+'"><span><b>'+esc(a.title)+'</b>'+(a.summary?'<small>'+esc(a.summary)+'</small>':'')+'</span><span class="hch" aria-hidden="true">›</span></a>';
+function helpFbForm(ctx,ph,pre){return '<div class="fld"><textarea id="helptxt" rows="3" maxlength="1000" placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'" style="width:100%;box-sizing:border-box">'+esc(pre||'')+'</textarea></div><button class="btn pri" data-act="helpsend" data-ctx="'+esc(ctx)+'">Send</button>'}
+function helpSend(ctx,t,ta){if(!cloud.user)return toast('Sign in to send feedback');
+ const tag=ctx==='ask'?'[help ask] ':'[help no] '+ctx+': ';
+ db.feedback(tag+t).then(()=>{toast('Thanks. Joe will see this.');const w=$('#helpvote')||$('#helpask');if(w)w.innerHTML='<span class="hint">Thanks, that was sent.</span>'}).catch(fail)}
+function helpVote(sl,y){if(cloud.user&&cloud.sb)db.feedback('[help yes] '+sl).catch(()=>{})}
+function helpHomeBody(){const q=helpQ.trim();
+ if(q){const r=helpFind(q);
+  if(r.length)return '<div class="hlbl">'+r.length+' RESULT'+(r.length===1?'':'S')+'</div><div class="hlist">'+r.map(helpItem).join('')+'</div>';
+  return '<div class="card" style="margin-top:14px"><b>We could not find “'+esc(q)+'”.</b><p class="hint" style="margin:6px 0 10px">Try different words, or tell Joe what you were looking for so a guide can be written.</p><div id="helpask"><button class="btn pri" data-act="helpask" data-pre="'+esc('I searched Help for “'+q+'” and could not find it.')+'">Tell Joe</button></div></div>'}
+ const pop=helpD.articles.filter(a=>a.popular).sort((a,b)=>a.order-b.order).slice(0,4),tp=helpD.topics.filter(t=>helpD.articles.some(a=>a.topic===t.id));
+ return (pop.length?'<div class="hlbl">POPULAR</div><div class="hlist">'+pop.map(helpItem).join('')+'</div>':'')+(tp.length?'<div class="hlbl">BROWSE BY TOPIC</div><div class="htopics">'+tp.map(t=>{const n=helpD.articles.filter(a=>a.topic===t.id).length;return '<a class="htopic" href="#help/topic/'+encodeURIComponent(t.id)+'"><b>'+esc(t.title)+'</b><small>'+n+' article'+(n===1?'':'s')+'</small></a>'}).join('')+'</div>':'')}
+function vHelp(){if(!helpAt||Date.now()-helpAt>300000)loadHelp();
+ const sh=x=>'<div class="inner help">'+x+'</div>';
+ if(!helpD)return sh(helpBack('Back')+'<h2>Help Center</h2>'+(helpErr?'<div class="card"><b>'+esc(helpErr)+'.</b><p class="hint" style="margin:6px 0 10px">Check your connection and try again.</p><button class="btn pri" data-act="helpretry">Try again</button></div>':'<p class="hint">Loading help…</p>'));
+ const r=helpRoute();let note='';
+ if(r.t==='art'){const a=helpArt(r.slug);
+  if(a){const tp=helpD.topics.find(t=>t.id===a.topic),rel=helpIn(a.topic).filter(x=>x.slug!==a.slug).slice(0,3);
+   return sh(helpBack(tp?tp.title:'Help Center')+'<h2>'+esc(a.title)+'</h2><div class="hint" style="margin:-6px 0 14px">'+(tp?esc(tp.title)+' · ':'')+helpMins(a)+' min read</div><div class="hbody">'+helpMd(a.body)+'</div>'
+    +'<div class="hvote" id="helpvote"><b>Did this help?</b><button class="btn" data-act="helpyes" data-slug="'+esc(a.slug)+'">Yes</button><button class="btn" data-act="helpnot" data-slug="'+esc(a.slug)+'">Not really</button></div>'
+    +(rel.length?'<div class="hlbl">MORE IN '+esc((tp?tp.title:'THIS TOPIC').toUpperCase())+'</div><div class="hlist">'+rel.map(helpItem).join('')+'</div>':''))}
+  note='<div class="card" style="margin-bottom:12px"><b>We could not find that guide.</b><p class="hint" style="margin:4px 0 0">It may have been renamed. Try searching.</p></div>'}
+ if(r.t==='topic'){const t=helpD.topics.find(x=>x.id===r.id),l=t?helpIn(t.id):[];
+  if(t)return sh(helpBack('Help Center')+'<h2>'+esc(t.title)+'</h2>'+(t.blurb?'<p class="hint" style="margin:-4px 0 14px">'+esc(t.blurb)+'</p>':'')+(l.length?'<div class="hlist">'+l.map(helpItem).join('')+'</div>':'<p class="hint">No guides here yet.</p>')+'<div id="helpask" class="hint" style="margin-top:18px">Cannot find it? <button type="button" class="lnk" data-act="helpask" data-pre="">Tell Joe</button></div>');
+  note='<div class="card" style="margin-bottom:12px"><b>We could not find that topic.</b></div>'}
+ return sh(helpBack('Back')+'<h2>How can we help?</h2>'+note+'<input id="hq" class="hsearch" type="search" placeholder="Search help, like “add a friend”" value="'+esc(helpQ)+'" autocomplete="off" aria-label="Search help"><div id="hbody">'+helpHomeBody()+'</div>')}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='hq'){helpQ=e.target.value;const b=$('#hbody');if(b)b.innerHTML=helpHomeBody()}});
+function helpCard(){if(S.helpHide)return '';if(!helpD&&!helpAt)loadHelp();return '<section class="card sec helpcard"><h3 class="ct">New here? Start here</h3><p class="hint" style="margin:0 0 10px">A two minute tour of Readers: your shelf, your clubs, and how spoilers stay out.</p><div class="btnrow" style="margin:0"><button class="btn pri" data-act="helpstart">Open the guide</button><button class="btn" data-act="helpno">Not now</button></div></section>'}
+const helpRow=()=>'<section class="card sec"><h3 class="ct">Help Center</h3><p class="hint" style="margin:0 0 10px">Guides for every part of Readers.</p><button class="btn pri" data-act="gohelp">Open Help Center</button></section>';
 
 /* ---------- notifications ---------- */
 function notifItems(){const n=S.notif,out=[];

@@ -1,0 +1,77 @@
+{
+ "built": "2026-11-30T16:57:06Z",
+ "topics": [
+  {
+   "id": "getting-started",
+   "title": "Getting started",
+   "blurb": "Your first few minutes in Readers."
+  },
+  {
+   "id": "shelf",
+   "title": "My Shelf",
+   "blurb": "Add books, track chapters, rate and finish."
+  },
+  {
+   "id": "clubs",
+   "title": "Book clubs",
+   "blurb": "Read together without spoilers."
+  },
+  {
+   "id": "challenges",
+   "title": "Challenges",
+   "blurb": "Weekly, monthly and yearly reading targets."
+  },
+  {
+   "id": "friends",
+   "title": "Friends",
+   "blurb": "Connect with other readers."
+  },
+  {
+   "id": "account",
+   "title": "Account",
+   "blurb": "Sign in, back up, and privacy."
+  }
+ ],
+ "articles": [
+  {
+   "slug": "add-a-friend",
+   "title": "Add a friend (invite by link, code or search)",
+   "topic": "friends",
+   "order": 1.0,
+   "popular": true,
+   "summary": "Connect with someone so you can see what they loved and read together",
+   "keywords": "add a friend, invite, invite a friend, connect, find a friend, friend code, friend request, share link, qr code",
+   "body": "> Note: This is a placeholder. Joe is still writing the guides.\n\nThere are two ways to connect with someone.\n\n## Send them your link\n\nOpen **Profile**, then the Friends card, and share your friend link or code. When they open it and sign in, you are connected once you accept.\n\n## Find them yourself\n\nIn **Friends**, use Find a friend. Search by name or @username, or paste their friend code."
+  },
+  {
+   "slug": "pick-the-next-book",
+   "title": "Pick the next book for your club",
+   "topic": "clubs",
+   "order": 3.0,
+   "popular": true,
+   "summary": "How a club chooses what to read next",
+   "keywords": "next book, choose a book, vote, nominate, suggest, new book, no book chosen, start a pick",
+   "body": "> Note: This is a placeholder. Joe is still writing the guides.\n\nWhen your club finishes a book, anyone in the club can put up something they would like to read together.\n\n## Put up a book\n\nOpen your club and choose **Put up a book**. Search by title or author.\n\n## Preview before you decide\n\nTap any suggestion to see the book's details first. If it piques your interest, say so. If not, wait for the next one.\n\n> Tip: Only the person who started the club can rename it."
+  },
+  {
+   "slug": "set-a-challenge",
+   "title": "Set a reading challenge",
+   "topic": "challenges",
+   "order": 1.0,
+   "popular": false,
+   "summary": "Weekly, monthly or yearly reading targets",
+   "keywords": "goal, reading goal, target, weekly, monthly, yearly, books per year, streak",
+   "body": "> Note: This is a placeholder. Joe is still writing the guides.\n\nA challenge is a target for a week, a month or a year. Your yearly reading goal is already one of them.\n\n## Add one\n\nOpen **Profile**, then **Challenges**, and choose **Add a challenge**. Pick a preset, set the number, and choose the window.\n\n> Tip: Nothing counts down and nothing turns red. A window that ends short just tells you what you read."
+  },
+  {
+   "slug": "start-here",
+   "title": "Start here: a two minute tour of Readers",
+   "topic": "getting-started",
+   "order": 1.0,
+   "popular": true,
+   "summary": "What Readers is for and where to tap first",
+   "keywords": "welcome, new, first time, how does this work, tour, begin, getting started",
+   "body": "> Note: This is a placeholder. Joe is still writing the guides.\n\nReaders keeps track of what you read and lets you talk about a book with friends without spoiling it for anyone.\n\n## The big idea\n\nEverything in a book club is gated by chapter. You only see what other people have said about chapters you have already read.\n\n## Where to tap first\n\n1. Open **My Shelf** and add a book you are reading.\n2. Set the chapter you are on as you read.\n3. Open **Clubs** to start a club or join one with a code.\n\n> Tip: The ? at the top of every page opens this Help Center."
+  }
+ ]
+}
