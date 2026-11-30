@@ -1181,6 +1181,27 @@ dialog{margin:auto}
 .hvote>b{flex:1 1 100%}
 .hvote .fld{width:100%}
 .helpcard{margin-bottom:14px}
+body[data-skin=cotton]{--page-bg:#F5EFE1;--page-text:#2A241A;--page-sub:#5E5444;--page-green:#2F5D46;--page-mint:#2F5D46;--page-orange:#A9471F;--page-shelf:linear-gradient(#C9B48A,#A58B5B);--tab-on:#2F5D46;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .38 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:220px 220px}
+body[data-skin=cotton] .acct.in,body[data-skin=cotton] .btn.pri{color:#fff}
+body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=custom] .chip[aria-pressed=true],body[data-skin=custom] .rel .tg-new,body[data-skin=custom] .rnew,body[data-skin=custom] #bell .bn,body[data-skin=custom] .seg button.on,body[data-skin=custom] .dmseg span.on,body[data-skin=custom] .dmbtn,body[data-skin=custom] .check .ckb{color:var(--on-acc)}
+.tpb{max-width:440px}
+.tph{font:700 11px 'DM Sans',sans-serif;letter-spacing:.09em;color:var(--page-sub);margin:14px 0 4px}
+.tpprev{border:1px solid;border-radius:14px;padding:12px}
+.tpl{font:700 10.5px 'DM Sans',sans-serif;letter-spacing:.09em}
+.tpcard{border-radius:11px;padding:11px;margin-top:7px;display:flex;flex-direction:column;gap:2px;border:1px solid rgba(128,128,128,.25)}
+.tpcard b{font:700 15px 'Space Grotesk',system-ui,sans-serif}.tpcard span{font-size:12px}
+.tpbar{display:block;height:5px;border-radius:3px;background:rgba(128,128,128,.3);margin:8px 0;overflow:hidden}.tpbar u{display:block;width:58%;height:100%}
+.tpbtn{font-style:normal;font-weight:700;font-size:13px;border-radius:10px;padding:10px 16px;align-self:flex-start}
+.tprow{display:flex;flex-wrap:wrap;align-items:center;gap:0}
+.tpsw{width:44px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+.tpsw i{width:34px;height:34px;border-radius:50%;display:block;box-sizing:border-box;border:1px solid rgba(127,127,127,.55)}
+.tpsw[aria-pressed=true] i{border:3px solid var(--page-text)}
+.tpsw:focus-visible,.tpany:focus-within{outline:2px solid var(--tab-on,var(--page-orange));outline-offset:1px}
+.tpany{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;font-size:12.5px;font-weight:700;color:var(--page-sub);border-radius:10px}
+.tpany input{width:34px;height:34px;padding:0;border:1px solid rgba(127,127,127,.55);border-radius:50%;background:none;cursor:pointer}
+.tpck{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tpck b.fx{color:var(--page-sub);font-weight:600}
+.tpnote{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surf);border:1px solid var(--line);font-size:13.5px;line-height:1.45}
 </style>
 </head>
 <body data-theme="light">
@@ -1464,7 +1485,7 @@ function seed(){
 }
 let S=store.get('readers.v1',null);
 if(!S||!Array.isArray(S.books))S=cloud.on?blank():seed();
-function normalize(){S.onbHide=!!S.onbHide;S.helpHide=!!S.helpHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true,chall:true},S.notif||{});S.ch=Array.isArray(S.ch)?S.ch.filter(c=>c&&c.kind&&c.win):[];S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
+function normalize(){S.onbHide=!!S.onbHide;S.themeCustom=(S.themeCustom&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.bg)&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.acc))?{bg:S.themeCustom.bg,acc:S.themeCustom.acc}:null;S.helpHide=!!S.helpHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true,chall:true},S.notif||{});S.ch=Array.isArray(S.ch)?S.ch.filter(c=>c&&c.kind&&c.win):[];S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
  S.books=S.books.filter(b=>b&&b.t&&String(b.t).trim());
  S.books.forEach(b=>{if(b.fin!=null&&typeof b.fin!=='string')b.fin=String(b.fin);b.tags=b.tags||[];b.custom=b.custom||[];if(!Array.isArray(b.notes)){b.notes=b.note?[{id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t:b.note,ts:new Date().toISOString()}]:[]}delete b.note;b.cats=b.cats||{};b.method=b.method||'';if(b.started===undefined)b.started=null})}
 normalize();
@@ -1637,7 +1658,7 @@ let page=/^#help/.test(location.hash)?'help':'home',helpFrom='home';
 const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),chall:()=>vChall(),profile:()=>vProfile(),help:()=>vHelp(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
 const WIDE={shelf:1,discover:1,clubs:1,stats:1};
 const NOSRCH=new Set(['profile','help']);
-function render(){renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=page==='help'?'':gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&!NOSRCH.has(page))?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers</button></div></div>`}
+function render(){if(document.body.dataset.tk==='custom'){if(S.themeCustom)applyCustom();else theme('light')}renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=page==='help'?'':gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&!NOSRCH.has(page))?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers</button></div></div>`}
  main.innerHTML='<div class="page">'+gs+body+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&!NOSRCH.has(page))wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
 const phone=()=>matchMedia('(max-width:700px),(hover:none) and (max-width:900px)').matches;
 function go(p){if(p==='help'&&page!=='help')helpFrom=page;if(p!=='help'&&/^#help/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(p==='help'&&x.dataset.p==='profile')||(phone()&&(p==='stats'||p==='notes'||p==='friends'||p==='chall')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
@@ -2050,6 +2071,10 @@ document.addEventListener('click',e=>{
  else if(a==='frem'){db.unfriend(id).then(async()=>{if(fid===id)fid=null;await loadFriends();render()}).catch(fail)}
  else if(a==='gofriends'){closeMenu();fid=null;go('friends')}
  else if(a==='gohelp'){closeMenu();helpTo('help')}
+ else if(a==='themecustom'){if(S.themeCustom&&curTheme()!=='custom'){theme('custom');themeOpen=false;refreshMenu()}else{closeMenu();openThemePicker()}}
+ else if(a==='tpbg'){tp.bg=el.dataset.c;tpDraw()}
+ else if(a==='tpacc'){tp.acc=el.dataset.c;tpDraw()}
+ else if(a==='tpsave'){S.themeCustom={bg:tp.bg,acc:tp.acc};save();theme('custom');fm.close();render();toast('Theme saved')}
  else if(a==='helpback'){const r=helpRoute();if(r.t==='home')go(helpFrom&&helpFrom!=='help'?helpFrom:'home');else if(r.t==='art'){const x=helpArt(r.slug);helpTo(x&&x.topic?'help/topic/'+x.topic:'help')}else helpTo('help')}
  else if(a==='helpstart'){const f=helpFirst();S.helpHide=true;save();helpTo('help/'+(f?f.slug:'start-here'))}
  else if(a==='helpno'){S.helpHide=true;save();render()}
@@ -2279,6 +2304,10 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-30d',date:'November 30, 2026',title:'Themes',items:[
+  ['New','Cotton paper, a new theme: a warm cream page with a fine paper grain. Find it in the account menu under Theme.'],
+  ['New','Make your own theme. Pick any background and any accent color. Words, buttons and progress bars are checked automatically, and if a pick would be hard to read, Readers changes the color a little and tells you.'],
+  ['New','Your own theme is saved to your account, so it comes back when you sign in somewhere else.']]},
  {id:'2026-11-30c',date:'November 30, 2026',title:'Help Center',items:[
   ['New','A Help Center is now built in. Tap the ? at the top of any page, or open Help Center on your Profile, to find guides on every part of Readers.'],
   ['New','Search understands the way people actually say things. Searching for add a friend finds the invite guide.'],
@@ -2424,13 +2453,14 @@ const THEMES=[
  {k:'dark',n:'Dark',d:'Deep green, high contrast',t:'dark',s:'',sw:['#10201B','#A6E3CF']},
  {k:'night',n:'Night reader',d:'Warm and dim, easy on tired eyes',t:'dark',s:'night',sw:['#1B1612','#E0B070']},
  {k:'sepia',n:'Sepia paper',d:'Soft tan, like an old paperback',t:'light',s:'sepia',sw:['#EBDCBC','#5E6B3C']},
+ {k:'cotton',n:'Cotton paper',d:'Cream stock with a fine grain',t:'light',s:'cotton',sw:['#F5EFE1','#2F5D46']},
  {k:'christmas',n:'Christmas',d:'Evergreen, red and gold',t:'dark',s:'christmas',sw:['#0F2A1F','#B3262E']}];
 const curTheme=()=>document.body.dataset.tk||'light';
 function menuHTML(){const cur=curTheme(),u=cloud.user;
  const top=u?`<div class="am-who"><b>${esc(S.profile.name||'Reader')}</b><small>${esc(u.email||'')}</small></div><button class="am-i" role="menuitem" data-act="gopro">Profile and settings</button><button class="am-i am-r" role="menuitem" data-act="gofriends">Friends${friendBadge()?'<span class="rnew">'+friendBadge()+'</span>':''}</button>`
   :cloud.on?`<button class="am-i am-b" role="menuitem" data-act="signin">Sign in</button><button class="am-i" role="menuitem" data-act="signup">Create account</button>`:'';
- const ct=THEMES.find(x=>x.k===cur)||THEMES[0],CHV=`<svg class="chv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
- const th=`<button class="am-i am-t am-th" role="menuitem" aria-expanded="${themeOpen}" data-act="themeopen"><span class="sw" style="background:linear-gradient(135deg,${ct.sw[0]} 50%,${ct.sw[1]} 50%)"></span><span class="tn"><b>Theme</b><small>${ct.n}</small></span>${CHV}</button>`+(!themeOpen?'':THEMES.map(x=>`<button class="am-i am-t" role="menuitemradio" aria-checked="${x.k===cur}" data-act="theme" data-k="${x.k}"><span class="sw" style="background:linear-gradient(135deg,${x.sw[0]} 50%,${x.sw[1]} 50%)"></span><span class="tn"><b>${x.n}</b><small>${x.d}</small></span>${x.k===cur?'<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`).join('')+'');
+ const cu0=S.themeCustom,ct=cur==='custom'&&cu0?{n:'Your theme',sw:[cu0.bg,cu0.acc]}:(THEMES.find(x=>x.k===cur)||THEMES[0]),CHV=`<svg class="chv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+ const th=`<button class="am-i am-t am-th" role="menuitem" aria-expanded="${themeOpen}" data-act="themeopen"><span class="sw" style="background:linear-gradient(135deg,${ct.sw[0]} 50%,${ct.sw[1]} 50%)"></span><span class="tn"><b>Theme</b><small>${ct.n}</small></span>${CHV}</button>`+(!themeOpen?'':THEMES.map(x=>`<button class="am-i am-t" role="menuitemradio" aria-checked="${x.k===cur}" data-act="theme" data-k="${x.k}"><span class="sw" style="background:linear-gradient(135deg,${x.sw[0]} 50%,${x.sw[1]} 50%)"></span><span class="tn"><b>${x.n}</b><small>${x.d}</small></span>${x.k===cur?'<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`).join('')+customRow(cur));
  const hlp='<button class="am-i" role="menuitem" data-act="gohelp">Help Center</button>';
  const rel=`<button class="am-i am-r" role="menuitem" data-act="gonotes">Release notes${hasNew()?'<span class="rnew">New</span>':''}</button>`;
  const inst=standalone()?'':'<button class="am-i" role="menuitem" data-act="installapp">Install app</button>';
@@ -2663,7 +2693,56 @@ function chRen(id){const c=chGet(id);if(!c)return;
   f=>{chPut(id,x=>{x.name=(f.get('n')||'').trim()});chOpen(id);render()},'Save')}
 
 /* ---------- theme ---------- */
-function theme(k){const T=THEMES.find(x=>x.k===k)||THEMES[0];document.body.dataset.theme=T.t;document.body.dataset.skin=T.s;document.body.dataset.tk=T.k;logo.src=T.t==='dark'?D:L;store.set('readers.theme',T.k)}
+/* custom theme: the person picks a background and an accent, the app does the rest */
+const cHex=h=>{h=String(h).replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const cToHex=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const cLum=h=>{const[r,g,b]=cHex(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const cCr=(a,b)=>{const x=cLum(a),y=cLum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const cMix=(a,b,t)=>{const p=cHex(a),q=cHex(b);return cToHex(p.map((v,i)=>v+(q[i]-v)*t))};
+const cHsl=([r,g,b])=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b);let h=0,s=0,l=(M+m)/2;if(M!==m){const d=M-m;s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]};
+const cFromHsl=([h,s,l])=>{const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return cToHex([f(0)*255,f(8)*255,f(4)*255])};
+const C_INK='#1E1B16',C_PAP='#F6F0E2';
+function themeBuild(bg0,acc0){
+ let bg=bg0,[bh,bs,bl]=cHsl(cHex(bg)),n=0,bgMoved=false;
+ const best=b=>Math.max(cCr(b,C_INK),cCr(b,C_PAP)),dir=cLum(bg)>=.19?1:-1;
+ while(best(bg)<7&&n<60){bl=Math.max(0,Math.min(1,bl+dir*.02));bg=cFromHsl([bh,bs,bl]);n++;bgMoved=true}
+ const dark=cLum(bg)<.19,text=cCr(bg,C_INK)>=cCr(bg,C_PAP)?C_INK:C_PAP;
+ let sub=cMix(text,bg,.35);if(cCr(sub,bg)<4.5)sub=cMix(text,bg,.2);if(cCr(sub,bg)<4.5)sub=text;
+ const surf=cMix(bg,text,dark?.08:.045);
+ let [h,s,l]=cHsl(cHex(acc0)),a=acc0,m=0,accMoved=false;const step=dark?.02:-.02;
+ while((cCr(a,bg)<4.5||cCr(a,surf)<4.5)&&m<70){l=Math.max(0,Math.min(1,l+step));a=cFromHsl([h,s,l]);m++;accMoved=true}
+ let lab=cCr(a,'#FFFFFF')>=cCr(a,C_INK)?'#FFFFFF':C_INK,k=0,labMoved=false;
+ while(cCr(a,lab)<4.5&&k<70){l=Math.max(0,Math.min(1,l+(lab==='#FFFFFF'?-.02:.02)));a=cFromHsl([h,s,l]);k++;labMoved=true;lab=cCr(a,'#FFFFFF')>=cCr(a,C_INK)?'#FFFFFF':C_INK}
+ return{bg,text,sub,surf,acc:a,lab,dark,bgMoved,accMoved:accMoved||labMoved}}
+
+const CUSTV=['--page-bg','--page-text','--page-sub','--page-green','--page-mint','--page-orange','--tab-on','--surf','--on-acc','--page-shelf'];
+let custKey='';
+function applyCustom(){const c=S.themeCustom;if(!c)return;const k=c.bg+c.acc,st=document.body.style;if(k===custKey&&st.getPropertyValue('--page-bg'))return;custKey=k;
+ const r=themeBuild(c.bg,c.acc),V={'--page-bg':r.bg,'--page-text':r.text,'--page-sub':r.sub,'--page-green':r.acc,'--page-mint':r.acc,'--page-orange':r.acc,'--tab-on':r.acc,'--surf':r.surf,'--on-acc':r.lab,'--page-shelf':'linear-gradient('+cMix(r.bg,r.text,.18)+','+cMix(r.bg,r.text,.32)+')'};
+ Object.keys(V).forEach(v=>st.setProperty(v,V[v]));document.body.dataset.theme=r.dark?'dark':'light';logo.src=r.dark?D:L}
+function clearCustom(){CUSTV.forEach(v=>document.body.style.removeProperty(v));custKey=''}
+function theme(k){if(k==='custom'&&!S.themeCustom)k='light';const T=THEMES.find(x=>x.k===k)||THEMES[0];
+ if(k==='custom'){document.body.dataset.skin='custom';document.body.dataset.tk='custom';applyCustom()}
+ else{clearCustom();document.body.dataset.theme=T.t;document.body.dataset.skin=T.s;document.body.dataset.tk=T.k;logo.src=T.t==='dark'?D:L}
+ store.set('readers.theme',k==='custom'?'custom':T.k)}
+function customRow(cur){const cu=S.themeCustom,on=cur==='custom';
+ return `<button class="am-i am-t" role="menuitemradio" aria-checked="${on}" data-act="themecustom"><span class="sw" style="background:${cu?`linear-gradient(135deg,${cu.bg} 50%,${cu.acc} 50%)`:'conic-gradient(#E4572E,#F2C14E,#2A9D8F,#2A5FA8,#E4572E)'}"></span><span class="tn"><b>${cu?'Your theme':'Make your own'}</b><small>${on?'Tap to change it':cu?'Your saved colors':'Pick a background and an accent'}</small></span>${on?'<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`}
+const TBG=['#F4EEDD','#FFFFFF','#EBDCBC','#FFF8B8','#1B1612','#0F2A1F','#2A2F6B','#000000'],TAC=['#0F6E56','#B3262E','#2A5FA8','#C2185B','#E0B070','#FFE98A','#7B4AA8','#111111'];
+let tp={bg:'#F4EEDD',acc:'#0F6E56'};
+const tpSw=(arr,act,cur)=>arr.map(c=>`<button type="button" class="tpsw" data-act="${act}" data-c="${c}" aria-label="${c}" aria-pressed="${c.toLowerCase()===cur.toLowerCase()}"><i style="background:${c}"></i></button>`).join('');
+function openThemePicker(){const c=S.themeCustom;tp={bg:c?c.bg:'#F4EEDD',acc:c?c.acc:'#0F6E56'};
+ fm.innerHTML=`<div class="fmbody tpb"><h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:0 0 12px">Make your own theme</h4><div id="tpv"></div><div class="tph">BACKGROUND</div><div class="tprow">${tpSw(TBG,'tpbg',tp.bg)}<label class="tpany">Any<input type="color" data-tp="bg" value="${tp.bg}" aria-label="Pick any background color"></label></div><div class="tph">ACCENT</div><div class="tprow">${tpSw(TAC,'tpacc',tp.acc)}<label class="tpany">Any<input type="color" data-tp="acc" value="${tp.acc}" aria-label="Pick any accent color"></label></div><div id="tpc"></div><div class="acts" style="margin-top:16px"><button class="btn pri" type="button" data-act="tpsave">Save theme</button><button class="btn" type="button" data-act="close-dlg">Cancel</button></div></div>`;
+ tpDraw();fm.showModal()}
+function tpDraw(){const r=themeBuild(tp.bg,tp.acc);
+ $('#tpv',fm).innerHTML=`<div class="tpprev" style="background:${r.bg};border-color:${cMix(r.bg,r.text,.25)}"><div class="tpl" style="color:${r.sub}">CURRENTLY READING</div><div class="tpcard" style="background:${r.surf}"><b style="color:${r.text}">Piranesi</b><span style="color:${r.sub}">Susanna Clarke, chapter 7 of 12</span><i class="tpbar"><u style="background:${r.acc}"></u></i><em class="tpbtn" style="background:${r.acc};color:${r.lab}">Finished chapter</em></div></div>`;
+ const row=(t,f)=>`<div class="tpck"><span>${t}</span><b class="${f?'fx':'ok'}">${f?'Fixed for you':'Good'}</b></div>`;
+ $('#tpc',fm).innerHTML=`<div class="tph">IS IT EASY TO READ?</div><p class="hint" style="margin:0 0 4px">We check three things so your theme never ends up hard to read.</p>${row('Words on the page',r.bgMoved)}${row('Buttons and progress bars',r.accMoved)}${row('Words inside buttons',r.accMoved)}`
+  +(r.bgMoved||r.accMoved?`<div class="tpnote">${r.bgMoved?'We changed your background color a little so the words on it are easy to read. ':''}${r.accMoved?'We changed your accent color a little. Your pick was too close to the background, so buttons would have been hard to see.':''}</div>`:'');
+ fm.querySelectorAll('[data-act=tpbg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===tp.bg.toLowerCase()));
+ fm.querySelectorAll('[data-act=tpacc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===tp.acc.toLowerCase()));
+ fm.querySelectorAll('[data-tp]').forEach(i=>{if(document.activeElement!==i)i.value=tp[i.dataset.tp]})}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.tp&&/^#[0-9a-f]{6}$/i.test(t.value)){tp[t.dataset.tp]=t.value;tpDraw()}});
+
 theme(store.get('readers.theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 
 /* ---------- first paint: the cloud path renders from onSession, every other path renders here ---------- */
