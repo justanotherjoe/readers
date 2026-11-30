@@ -262,7 +262,8 @@ function seed(){
 let S=store.get('readers.v1',null);
 if(!S||!Array.isArray(S.books))S=cloud.on?blank():seed();
 function normalize(){S.onbHide=!!S.onbHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true},S.notif||{});S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
- S.books.forEach(b=>{b.tags=b.tags||[];b.custom=b.custom||[];if(!Array.isArray(b.notes)){b.notes=b.note?[{id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t:b.note,ts:new Date().toISOString()}]:[]}delete b.note;b.cats=b.cats||{};b.method=b.method||'';if(b.started===undefined)b.started=null})}
+ S.books=S.books.filter(b=>b&&b.t&&String(b.t).trim());
+ S.books.forEach(b=>{if(b.fin!=null&&typeof b.fin!=='string')b.fin=String(b.fin);b.tags=b.tags||[];b.custom=b.custom||[];if(!Array.isArray(b.notes)){b.notes=b.note?[{id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t:b.note,ts:new Date().toISOString()}]:[]}delete b.note;b.cats=b.cats||{};b.method=b.method||'';if(b.started===undefined)b.started=null})}
 normalize();
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>store.set('readers.v1',S),150);cloudSoon()};
 addEventListener('pagehide',()=>{store.set('readers.v1',S);if(cloud.user&&cloud.synced)cloudFlush()});
@@ -274,7 +275,7 @@ const progress=b=>b.shelf==='finished'?100:(b.pages&&b.pg!=null)?Math.min(100,Ma
 const setCh=(b,v)=>{const n=b.chapters.length;b.cur=Math.max(0,Math.min(n,+v||0));b.pr=Math.round(b.cur/n*100);if(b.pages)b.pg=Math.round(b.cur/n*b.pages)};
 const setPg=(b,v)=>{if(!b.pages)return;b.pg=Math.max(0,Math.min(b.pages,Math.round(+v||0)));b.pr=Math.round(b.pg/b.pages*100);if(b.chapters)b.cur=Math.min(b.chapters.length,Math.floor(b.pg/b.pages*b.chapters.length))};
 const pgMode=()=>S.track==='pages';
-const byFin=(a,b)=>(b.fin||'').localeCompare(a.fin||'');
+const byFin=(a,b)=>String(b.fin||'').localeCompare(a.fin||'');
 const finYear=()=>onShelf('finished').filter(b=>b.fin&&b.fin.startsWith(YEAR));
 const col=b=>C[(b.t.length+b.a.length)%C.length];
 const cvAttrs=o=>`data-cv data-t="${esc(o.t)}" data-a="${esc(o.a)}"${o.img?` data-img="${esc(o.img)}"`:''}`;
@@ -421,7 +422,8 @@ const main=$('#main'),logo=$('#logo'),tg=$('#tg'),dq=$('#dq'),bd=$('#bd'),fm=$('
 let page='home';
 const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),profile:()=>vProfile(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
 const WIDE={shelf:1,discover:1,clubs:1,stats:1};
-function render(){renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&page!=='profile')?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';main.innerHTML='<div class="page">'+gs+(g||VIEWS[page]())+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&page!=='profile')wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
+function render(){renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&page!=='profile')?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers</button></div></div>`}
+ main.innerHTML='<div class="page">'+gs+body+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&page!=='profile')wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
 const phone=()=>matchMedia('(max-width:700px),(hover:none) and (max-width:900px)').matches;
 function go(p){page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(phone()&&(p==='stats'||p==='notes'||p==='friends')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
 $$('.book').forEach(b=>b.onclick=()=>{
@@ -875,6 +877,7 @@ document.addEventListener('click',e=>{
  else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='readers-backup.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
  else if(a==='clearcovers'){Object.keys(covers).forEach(k=>{if(!covers[k])delete covers[k]});saveCovers();toast('Missing covers will be retried');render()}
  else if(a==='sample'){const add=seed().books.filter(x=>!bk(x.id));S.books.push(...add);normalize();save();toast(add.length?'Added '+add.length+' sample books':'Sample books are already in your library');render()}
+ else if(a==='reload')location.reload();
  else if(a==='reset'){if(resetArm){S=seed();normalize();save();resetArm=0;toast('Demo data restored');render()}else{resetArm=1;el.textContent='Click again to confirm';setTimeout(()=>{resetArm=0;if(el.isConnected)el.textContent='Reset demo data'},3000)}}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.p2==='notif'){S.notif[t.dataset.k]=t.checked;save();render();return}
@@ -920,9 +923,9 @@ async function loadClubs(){if(!cloud.user)return;const rows=await db.clubs(),me=
   return{id:r.id,name:r.name,code:r.code,owner:r.owner,pickId:r.pick_id||null,past:(r.club_picks||[]).filter(x=>x.finished_at).sort((x,y)=>y.finished_at.localeCompare(x.finished_at)),noms:r.club_noms||[],bookId:r.book_title?key(r.book_title,r.book_author):null,bt:r.book_title,ba:r.book_author,pages:r.pages,chapters:r.chapters,sched:r.sched||[],myCh:mine?mine.ch:0,myName:mine?mine.name:'',
    members:(r.club_members||[]).filter(m=>m.user_id!==me).map(m=>({n:m.name,ch:m.ch,uid:m.user_id})),
    posts:(r.club_posts||[]).map(p=>({id:p.id,ch:p.ch,who:p.name,uid:p.user_id,text:p.text,ts:p.created_at}))}});
- cloud.clubs.forEach(c=>{let b=bk(c.bookId);if(!b){b=addBook({t:c.bt,a:c.ba,pages:c.pages},'reading');b.cur=c.myCh;b.started=TODAY}
+ cloud.clubs.forEach(c=>{if(!c.bookId||!c.bt)return;let b=bk(c.bookId);if(!b){b=addBook({t:c.bt,a:c.ba,pages:c.pages},'reading');b.cur=c.myCh;b.started=TODAY}
   if(b.shelf==='want')setShelf(b,'reading');
-  b.chapters=c.chapters;b.cur=Math.min(b.cur||0,c.chapters.length)})}
+  const ch=Array.isArray(c.chapters)?c.chapters:[];b.chapters=ch;b.cur=Math.min(b.cur||0,ch.length)})}
 async function cloudFlush(){if(!cloud.user||!cloud.synced)return;
  try{await db.putData({...S,clubs:[]});try{await syncProfile()}catch(x){}let moved=false;
   for(const c of cloud.clubs){const b=bk(c.bookId);if(b&&(b.cur!==c.myCh||c.myName!==S.profile.name)){await db.progress(c.id,b.cur,S.profile.name);if(b.cur!==c.myCh)moved=true;c.myCh=b.cur;c.myName=S.profile.name}}
@@ -1033,6 +1036,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-29c',date:'November 29, 2026',title:'Fixed: My Shelf would not open',items:[
+  ['Fixed','If one of your clubs had finished its book, opening My Shelf could leave you looking at the Home page instead. Clubs between books were adding an empty, untitled book to your shelf, which stopped the page from building. The empty book is removed automatically next time you open Readers.'],
+  ['Fixed','If a page ever fails to open now, Readers says so and offers a reload, instead of quietly leaving the previous page on screen.']]},
  {id:'2026-11-29b',date:'November 29, 2026',title:'Clubs keep going after the book',items:[
   ['New','A club no longer ends with its book. When everyone has reached the end, whoever started the club can close the book, and the club moves on to choosing what to read next.'],
   ['New','Put books on the table for your club, tap one from your own Want to Read shelf, or add any book by hand. Everyone in the club sees what has been suggested and who suggested it.'],
