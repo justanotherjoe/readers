@@ -1202,6 +1202,8 @@ body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=c
 .tpck{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .tpck b.fx{color:var(--page-sub);font-weight:600}
 .tpnote{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surf);border:1px solid var(--line);font-size:13.5px;line-height:1.45}
+
+.fbi{margin-top:12px}.fbi.dn{opacity:.6}.fbh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.fbh small{color:var(--page-sub);font-size:13px;margin-left:auto}.fbt2{font-size:12px;font-weight:700;letter-spacing:.3px;padding:2px 8px;border-radius:20px;background:var(--surf);border:1px solid var(--line);color:var(--page-sub)}.fbx{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 </style>
 </head>
 <body data-theme="light">
@@ -1229,7 +1231,7 @@ const key=(t,a)=>(t+'|'+a).toLowerCase().replace(/\s+/g,' ').trim();
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ---------- cloud (Supabase). Leave both blank to run in local demo mode ---------- */
 const SB_URL='https://mltikckphcxkbtgmgjvw.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1sdGlrY2twaGN4a2J0Z21nanZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2NTY1NzEsImV4cCI6MjExMTIzMjU3MX0.8nwf4Bf881Wv-JTX2--PTR1iqJdt2C7NQEKhdCBNp1M';
-const cloud={on:!!(SB_URL&&SB_KEY&&window.supabase),sb:null,user:null,clubs:[],friends:[],recs:[],invs:[],fcode:'',synced:false,ready:false,err:''};
+const cloud={on:!!(SB_URL&&SB_KEY&&window.supabase),sb:null,user:null,clubs:[],friends:[],recs:[],invs:[],fcode:'',synced:false,ready:false,err:'',admin:false,inbox:[]};
 if(cloud.on)cloud.sb=window.supabase.createClient(SB_URL,SB_KEY);
 let pushT;
 const blank=()=>({v:1,goal:24,custom:[],dismissed:[],books:[],clubs:[],sort:'recent',profile:{name:'Reader',since:new Date().getFullYear(),vis:'friends',priv:{},imported:0}});
@@ -1298,6 +1300,9 @@ const db={
   const{error}=await cloud.sb.from('club_members').delete().eq('club_id',c.id).eq('user_id',cloud.user.id);if(error)throw error},
  async post(p){const{data,error}=await cloud.sb.from('club_posts').insert(p).select().single();if(error)throw error;return data},
  async progress(id,ch,name){const{error}=await cloud.sb.from('club_members').update({ch,name}).eq('club_id',id).eq('user_id',cloud.user.id);if(error)throw error},
+ async isAdmin(){const{data,error}=await cloud.sb.rpc('is_admin');return error?false:!!data},
+ async inbox(){const{data,error}=await cloud.sb.rpc('admin_feedback');if(error)throw error;return data||[]},
+ async inboxDone(id,v){const{error}=await cloud.sb.rpc('admin_feedback_done',{fid:id,v});if(error)throw error},
  async feedback(text){const{error}=await cloud.sb.from('feedback').insert({text,page});if(error)throw error},
  async putProfile(name,shared,disc,un){const{error}=await cloud.sb.from('profiles').upsert({user_id:cloud.user.id,name,shared,discoverable:!!disc,username:un||null,updated_at:new Date().toISOString()});if(error)throw error},
  async find(q){const{data,error}=await cloud.sb.rpc('find_readers',{p_q:q});if(error)throw error;return data||[]},
@@ -1655,13 +1660,13 @@ function why(c,b,sh){
 /* ---------- navigation ---------- */
 const main=$('#main'),logo=$('#logo'),tg=$('#tg'),dq=$('#dq'),bd=$('#bd'),fm=$('#fm');
 let page=/^#help/.test(location.hash)?'help':'home',helpFrom='home';
-const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),chall:()=>vChall(),profile:()=>vProfile(),help:()=>vHelp(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
+const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),chall:()=>vChall(),profile:()=>vProfile(),help:()=>vHelp(),inbox:()=>vInbox(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
 const WIDE={shelf:1,discover:1,clubs:1,stats:1};
-const NOSRCH=new Set(['profile','help']);
+const NOSRCH=new Set(['profile','help','inbox']);
 function render(){if(document.body.dataset.tk==='custom'){if(S.themeCustom)applyCustom();else theme('light')}renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=page==='help'?'':gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&!NOSRCH.has(page))?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers</button></div></div>`}
  main.innerHTML='<div class="page">'+gs+body+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&!NOSRCH.has(page))wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
 const phone=()=>matchMedia('(max-width:700px),(hover:none) and (max-width:900px)').matches;
-function go(p){if(p==='help'&&page!=='help')helpFrom=page;if(p!=='help'&&/^#help/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(p==='help'&&x.dataset.p==='profile')||(phone()&&(p==='stats'||p==='notes'||p==='friends'||p==='chall')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
+function go(p){if(p==='help'&&page!=='help')helpFrom=page;if(p!=='help'&&/^#help/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(p==='help'&&x.dataset.p==='profile')||(phone()&&(p==='stats'||p==='notes'||p==='friends'||p==='chall'||p==='inbox')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
 $$('.book').forEach(b=>b.onclick=()=>{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return go(b.dataset.p);
  $$('.book').forEach(x=>x.classList.remove('active'));b.classList.add('opening');
@@ -1987,14 +1992,14 @@ function vStats(){
 function accountCard(){if(!cloud.on)return '';
  if(!cloud.user)return `<section class="card sec"><h3 class="ct">Account</h3><p class="hint" style="margin:0 0 10px">You are using demo data stored on this device. Create an account to save your shelves online and join real book clubs.</p><div class="btnrow" style="margin:0"><button class="btn pri" data-act="signup">Create account</button><button class="btn" data-act="signin">Sign in</button></div></section>`;
  return `<section class="card sec"><h3 class="ct">Account</h3><p class="hint" style="margin:0 0 10px">Signed in as ${esc(cloud.user.email)}. Your shelves, ratings, notes and clubs are saved to your account.${cloud.err?' <b>Sync problem: '+esc(cloud.err)+'</b>':''}</p><div class="btnrow" style="margin:0"><button class="btn" data-act="signout">Sign out</button></div></section>
- <section class="card sec"><h3 class="ct">Send feedback</h3><div class="fld"><textarea id="fbtext" rows="3" maxlength="2000" placeholder="What is confusing, broken or missing?" aria-label="Feedback" style="width:100%;box-sizing:border-box"></textarea></div><button class="btn pri" data-act="sendfb">Send</button></section>`}
+ <section class="card sec"><h3 class="ct">Send feedback</h3><div class="fld"><textarea id="fbtext" rows="3" maxlength="2000" placeholder="What is confusing, broken or missing?" aria-label="Feedback" style="width:100%;box-sizing:border-box"></textarea></div><p class="hint" style="margin:8px 0 0">This goes straight to Joe, the person building Readers. Only Joe can read it. Other testers never see it.</p><button class="btn pri" data-act="sendfb" style="margin-top:10px">Send</button></section>`}
 
 function friendsCard(){if(!cloud.user)return '';const fr=cloud.friends||[],ok=fr.filter(f=>f.status==='accepted').length,inc=fr.filter(f=>f.status==='pending'&&f.incoming).length;
  return `<section class="card sec"><h3 class="ct">Friends</h3><p class="hint" style="margin:0 0 10px">${ok} friend${ok===1?'':'s'}${inc?', '+inc+' request'+(inc===1?'':'s')+' waiting':''}. Add friends to see the books they loved in Discover.</p><button class="btn pri" data-act="gofriends">Open Friends</button></section>`}
 function vProfile(){const p=S.profile,sh=[...Object.keys(SH),...S.custom.map(c=>'c:'+c)],nm=k=>k.startsWith('c:')?k.slice(2):SH[k];
  const vis=(v,f)=>['public','friends','private'].map(o=>`<option value="${o}"${v===o?' selected':''}>${o[0].toUpperCase()+o.slice(1)}</option>`).join('');
  return `<div class="mobonly" style="margin:0 0 14px"><button class="btn" data-go="stats" style="width:100%">See your reading stats</button></div><div class="profhead"><span class="av big">${esc(initials(p.name||'R'))}</span><div><h2 style="text-align:left;margin:0">${esc(p.name)}</h2><p style="margin:2px 0 0;text-align:left">Reading since ${p.since}. ${S.books.length} books in your library${p.imported?`, ${p.imported} imported from Goodreads`:''}.</p></div></div>
- ${helpRow()}${accountCard()}${friendsCard()}${challCard()}${notifCard()}<section class="card sec"><h3 class="ct">Profile</h3><div class="fld"><label>Display name<input data-p="name" value="${esc(p.name)}" maxlength="40"></label></div><div class="fld"><label>Profile visibility<select data-p="vis">${vis(p.vis)}</select></label></div></section>
+ ${helpRow()}${inboxCard()}${accountCard()}${friendsCard()}${challCard()}${notifCard()}<section class="card sec"><h3 class="ct">Profile</h3><div class="fld"><label>Display name<input data-p="name" value="${esc(p.name)}" maxlength="40"></label></div><div class="fld"><label>Profile visibility<select data-p="vis">${vis(p.vis)}</select></label></div></section>
  <section class="card sec"><h3 class="ct">Shelf privacy</h3>${sh.map(k=>`<div class="prow"><span>${esc(nm(k))}</span><select data-p="priv" data-k="${esc(k)}" aria-label="${esc(nm(k))} visibility">${vis(p.priv[k]||p.vis)}</select></div>`).join('')}</section>
  <section class="card sec"><h3 class="ct">Bring your books</h3><p class="hint" style="margin:0 0 10px">In Goodreads, open My Books, choose Import and export, then Export Library. Drop the CSV here. Books already in your library are skipped.</p><div class="btnrow" style="margin:0"><label class="btn pri filebtn">Import Goodreads CSV<input type="file" accept=".csv,text/csv" data-import="csv" hidden></label></div></section>
  <section class="card sec"><h3 class="ct">Your data</h3><p class="hint" style="margin:0 0 10px">${cloud.on?'Your library is saved to your account. You can also export a backup any time.':'Everything is stored on this device. Export a backup any time.'}</p><div class="btnrow" style="margin:0"><button class="btn" data-act="export">Export backup</button><label class="btn filebtn">Restore backup<input type="file" accept=".json,application/json" data-import="json" hidden></label><button class="btn" data-act="clearcovers">Refresh covers</button>${cloud.on?'<button class="btn" data-act="sample">Add sample books</button>':'<button class="btn danger" data-act="reset">Reset demo data</button>'}</div></section>`}
@@ -2140,6 +2145,10 @@ document.addEventListener('click',e=>{
  else if(a==='close-demo'){demoStop();dq.close()}
  else if(a==='signin'||a==='signup'){e.preventDefault();closeMenu();openAuth(a==='signup'?'up':'in')}
  else if(a==='signout'){closeMenu();cloudFlush().finally(async()=>{try{await cloud.sb.auth.signOut()}catch(x){}onSession(null)})}
+ else if(a==='goinbox'){go('inbox');loadInbox()}
+ else if(a==='inboxrefresh'){loadInbox()}
+ else if(a==='inboxall'){inboxAll=!inboxAll;render()}
+ else if(a==='inboxdone'){inboxDone(el.dataset.fid,el.dataset.v==='1')}
  else if(a==='sendfb'){const ta=$('#fbtext');const t=ta.value.trim();if(!t)return ta.focus();db.feedback(t).then(()=>{ta.value='';toast('Thanks for the feedback')}).catch(fail)}
  else if(a==='goal'){S.goal=Math.max(1,Math.min(200,S.goal+(+el.dataset.d)));save();render()}
  else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='readers-backup.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
@@ -2176,14 +2185,14 @@ async function authSubmit(mode,email,pw,name){const a=cloud.sb.auth;
  if(mode==='up'){const{data,error}=await a.signUp({email,password:pw,options:{data:{name}}});if(error)throw error;if(!data.session)return 'confirm'}
  else{const{error}=await a.signInWithPassword({email,password:pw});if(error)throw error}}
 async function onSession(sess){
- if(!sess){cloud.user=null;cloud.clubs=[];cloud.friends=[];cloud.recs=[];cloud.fcode='';profSig='';cloud.synced=false;S=cloud.on?blank():seed();normalize();store.set('readers.v1',S);cid=null;render();return}
+ if(!sess){cloud.user=null;cloud.clubs=[];cloud.friends=[];cloud.recs=[];cloud.fcode='';cloud.admin=false;cloud.inbox=[];profSig='';cloud.synced=false;S=cloud.on?blank():seed();normalize();store.set('readers.v1',S);cid=null;render();return}
  if(cloud.user&&cloud.user.id===sess.user.id)return;
  cloud.ready=true;cloud.user=sess.user;cloud.synced=false;
  try{const d=await db.getData(),md=sess.user.user_metadata||{};
   if(d&&Array.isArray(d.books))S=d;else {S=blank();S.profile.name=md.name||(sess.user.email||'Reader').split('@')[0]}
   S.clubs=[];normalize();store.set('readers.v1',S);
   if(!d)await db.putData(S);
-  cloud.synced=true;try{await loadClubs()}catch(x){cloud.err=(x&&x.message)||'Could not load your clubs'}try{await syncProfile()}catch(x){}try{await loadFriends()}catch(x){}cloudSoon();if(cloud.err)toast('Could not load your clubs: '+cloud.err)}
+  cloud.synced=true;try{await loadClubs()}catch(x){cloud.err=(x&&x.message)||'Could not load your clubs'}try{await syncProfile()}catch(x){}try{await loadFriends()}catch(x){}try{cloud.admin=await db.isAdmin();if(cloud.admin)await loadInbox(true)}catch(x){}cloudSoon();if(cloud.err)toast('Could not load your clubs: '+cloud.err)}
  catch(e){cloud.err=(e&&e.message)||'Could not load your account';toast('Could not load your account: '+cloud.err)}
  render();await runPendingJoin();await runPendingFriend()}
 async function loadClubs(){if(!cloud.user)return;const rows=await db.clubs(),me=cloud.user.id;
@@ -2304,6 +2313,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-30e',date:'November 30, 2026',title:'Feedback',items:[
+  ['Improved','The feedback boxes now say where your message goes. It is sent straight to Joe, who builds Readers, and no one else can read it.']]},
  {id:'2026-11-30d',date:'November 30, 2026',title:'Themes',items:[
   ['New','Cotton paper, a new theme: a warm cream page with a fine paper grain. Find it in the account menu under Theme.'],
   ['New','Make your own theme. Pick any background and any accent color. Words, buttons and progress bars are checked automatically, and if a pick would be hard to read, Readers changes the color a little and tells you.'],
@@ -2546,7 +2557,7 @@ function helpFind(q){const qt=htok(q);if(!qt.length||!helpD)return[];const ph=St
 const helpMins=a=>Math.max(1,Math.round(String(a.body||'').split(/\s+/).length/200));
 const helpBack=l=>'<button type="button" class="lnk hback" data-act="helpback">‹ '+esc(l)+'</button>';
 const helpItem=a=>'<a class="hitem" href="#help/'+encodeURIComponent(a.slug)+'"><span><b>'+esc(a.title)+'</b>'+(a.summary?'<small>'+esc(a.summary)+'</small>':'')+'</span><span class="hch" aria-hidden="true">›</span></a>';
-function helpFbForm(ctx,ph,pre){return '<div class="fld"><textarea id="helptxt" rows="3" maxlength="1000" placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'" style="width:100%;box-sizing:border-box">'+esc(pre||'')+'</textarea></div><button class="btn pri" data-act="helpsend" data-ctx="'+esc(ctx)+'">Send</button>'}
+function helpFbForm(ctx,ph,pre){return '<div class="fld"><textarea id="helptxt" rows="3" maxlength="1000" placeholder="'+esc(ph)+'" aria-label="'+esc(ph)+'" style="width:100%;box-sizing:border-box">'+esc(pre||'')+'</textarea></div><p class="hint" style="margin:0 0 8px">This goes straight to Joe, who builds Readers. Only Joe can read it.</p><button class="btn pri" data-act="helpsend" data-ctx="'+esc(ctx)+'">Send</button>'}
 function helpSend(ctx,t,ta){if(!cloud.user)return toast('Sign in to send feedback');
  const tag=ctx==='ask'?'[help ask] ':'[help no] '+ctx+': ';
  db.feedback(tag+t).then(()=>{toast('Thanks. Joe will see this.');const w=$('#helpvote')||$('#helpask');if(w)w.innerHTML='<span class="hint">Thanks, that was sent.</span>'}).catch(fail)}
@@ -2574,6 +2585,24 @@ function vHelp(){if(!helpAt||Date.now()-helpAt>300000)loadHelp();
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='hq'){helpQ=e.target.value;const b=$('#hbody');if(b)b.innerHTML=helpHomeBody()}});
 function helpCard(){if(S.helpHide)return '';if(!helpD&&!helpAt)loadHelp();return '<section class="card sec helpcard"><h3 class="ct">New here? Start here</h3><p class="hint" style="margin:0 0 10px">A two minute tour of Readers: your shelf, your clubs, and how spoilers stay out.</p><div class="btnrow" style="margin:0"><button class="btn pri" data-act="helpstart">Open the guide</button><button class="btn" data-act="helpno">Not now</button></div></section>'}
 const helpRow=()=>'<section class="card sec"><h3 class="ct">Help Center</h3><p class="hint" style="margin:0 0 10px">Guides for every part of Readers.</p><button class="btn pri" data-act="gohelp">Open Help Center</button></section>';
+
+/* ---------- feedback inbox (admin only, enforced by the database) ---------- */
+let inboxAll=false,inboxBusy=false;
+async function loadInbox(quiet){if(!cloud.user||!cloud.admin)return;inboxBusy=true;if(!quiet&&page==='inbox')render();
+ try{cloud.inbox=await db.inbox()}catch(e){if(!quiet)fail(e)}inboxBusy=false;if(page==='inbox'||page==='profile')render()}
+async function inboxDone(id,v){const it=(cloud.inbox||[]).find(x=>x.id===id);if(it)it.done=v;render();
+ try{await db.inboxDone(id,v)}catch(e){if(it)it.done=!v;render();fail(e)}}
+const inboxCard=()=>{if(!cloud.admin)return '';const n=(cloud.inbox||[]).filter(x=>!x.done).length;
+ return '<section class="card sec"><h3 class="ct">Feedback inbox</h3><p class="hint" style="margin:0 0 10px">'+(n?n+' open message'+(n===1?'':'s')+' from testers. Only you can see this.':'No open messages. Only you can see this.')+'</p><button class="btn pri" data-act="goinbox">Open inbox</button></section>'};
+function inboxTag(t){const m=/^\[help (ask|no|yes)\]\s*/.exec(t);if(!m)return{lab:'Feedback box',txt:t};
+ const lab=m[1]==='ask'?'Help Center question':m[1]==='no'?'Guide did not help':'Guide helped';return{lab,txt:t.slice(m[0].length)}}
+function vInbox(){
+ if(!cloud.admin)return '<div class="inner"><div class="card"><p style="margin:0">This page is not available.</p></div></div>';
+ const all=cloud.inbox||[],open=all.filter(x=>!x.done),list=inboxAll?all:open;
+ const when=d=>new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ return '<div class="inner"><div class="pagehead"><div><h2>Feedback inbox</h2><p>'+(open.length?open.length+' open':'All caught up')+(all.length>open.length?' · '+(all.length-open.length)+' done':'')+'. Only you can see this page.</p></div><div class="btnrow" style="margin:0"><button class="btn" data-act="inboxrefresh">'+(inboxBusy?'Loading':'Refresh')+'</button><button class="btn" data-act="inboxall" aria-pressed="'+inboxAll+'">'+(inboxAll?'Hide done':'Show done')+'</button></div></div>'
+ +(list.length?list.map(x=>{const t=inboxTag(x.text||'');return '<section class="card fbi'+(x.done?' dn':'')+'"><div class="fbh"><b>'+esc(x.name||'Unknown')+'</b><span class="fbt2">'+esc(t.lab)+'</span><small>'+esc(x.page||'')+' · '+esc(when(x.created_at))+'</small></div><p class="fbx">'+esc(t.txt)+'</p><button class="btn" data-act="inboxdone" data-fid="'+esc(x.id)+'" data-v="'+(x.done?0:1)+'">'+(x.done?'Reopen':'Mark done')+'</button></section>'}).join(''):'<div class="card"><p style="margin:0">'+(all.length?'Nothing open. Tap Show done to see earlier messages.':'No feedback yet. Messages from testers will show up here.')+'</p></div>')
+ +'<p style="margin:14px 0 0"><button class="lnk" data-go="profile">Back to Profile</button></p></div>'}
 
 /* ---------- notifications ---------- */
 function notifItems(){const n=S.notif,out=[];

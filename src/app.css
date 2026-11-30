@@ -610,4 +610,6 @@ body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=c
 .tpck{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .tpck b.fx{color:var(--page-sub);font-weight:600}
 .tpnote{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surf);border:1px solid var(--line);font-size:13.5px;line-height:1.45}
+
+.fbi{margin-top:12px}.fbi.dn{opacity:.6}.fbh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.fbh small{color:var(--page-sub);font-size:13px;margin-left:auto}.fbt2{font-size:12px;font-weight:700;letter-spacing:.3px;padding:2px 8px;border-radius:20px;background:var(--surf);border:1px solid var(--line);color:var(--page-sub)}.fbx{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 </style>
