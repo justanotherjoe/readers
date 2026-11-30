@@ -22,7 +22,11 @@ with sync_playwright() as p:
         print('  past list:', pg.locator('.pastr').count())
         if lab=='mobile': pg.screenshot(path='/tmp/pick_between.png', full_page=True)
         # nominate from shelf
-        pg.locator('.sug').first.click();pg.wait_for_timeout(500)
+        # A suggestion now opens the info overlay first, so the book can be
+        # read about before it goes on the table.
+        pg.locator('.sug').first.click();pg.wait_for_timeout(400)
+        print('  overlay before nominating:', pg.locator('dialog[open] #pvdesc').count()>0)
+        pg.locator('dialog[open] [data-act=nomgo]').click();pg.wait_for_timeout(500)
         print('  nominations after tap:', pg.locator('.nomr').count())
         # start it
         pg.locator('[data-act=startpick]').first.click();pg.wait_for_timeout(300)

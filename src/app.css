@@ -505,4 +505,14 @@ dialog{margin:auto}
 .pastr b{display:block;font-size:15px;font-weight:600}
 .pastr small{display:block;font-size:12px;color:var(--page-sub);margin-top:2px}
 @media (max-width:420px){.nomr .btn{flex:1 1 100%}}
+
+/* nomination and past-read rows became buttons so a book can be read about
+   before it is chosen; strip the default button chrome back off */
+.nomt,.pastr{background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.nomt{padding:0}
+.nomt:hover b,.pastr:hover b{color:var(--page-green)}
+.nomt:focus-visible,.pastr:focus-visible,.sug:focus-visible{outline:2px solid var(--page-green);outline-offset:2px}
+.pastr{display:block;width:100%;padding:9px 0;border-bottom:1px solid var(--line)}
+.pastr:last-child{border-bottom:0}
+.dq .acts{flex-wrap:wrap}
 </style>
