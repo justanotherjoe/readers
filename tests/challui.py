@@ -1,0 +1,58 @@
+import sys
+from playwright.sync_api import sync_playwright
+W=int(sys.argv[1]) if len(sys.argv)>1 else 390
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path='/usr/bin/google-chrome')
+    pg=b.new_page(viewport={'width':W,'height':844})
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('file:///tmp/test_local.html');pg.wait_for_timeout(700)
+    print(f'--- {W}px ---')
+    # a finished book this month so progress is non-zero
+    pg.evaluate("""()=>{const w=chWin('month');const b=S.books.find(x=>x.shelf!=='finished');
+      b.shelf='finished';b.fin=w.a;b.wasWant=true;b.pages=320;b.tags=['fantasy'];save();go('profile')}""")
+    pg.wait_for_timeout(400)
+    print('  entry on You:', pg.locator('[data-go="chall"]').count())
+    pg.locator('[data-go="chall"]').first.click();pg.wait_for_timeout(500)
+    print('  goal listed as a challenge:', 'YOUR READING GOAL' in pg.inner_text('main'))
+    print('  rows:', pg.locator('.chr').count())
+    pg.locator('[data-act="chadd"]').click();pg.wait_for_timeout(400)
+    print('  add dialog, window tabs:', pg.locator('dialog[open] [data-act="chaw"]').count(), '| presets:', pg.locator('dialog[open] [data-act="chmake"]').count())
+    # weekly presets should differ from monthly
+    month_add=pg.locator('dialog[open] [data-act="chmake"]').first.inner_text()
+    pg.locator('dialog[open] [data-act="chaw"][data-v="week"]').click();pg.wait_for_timeout(300)
+    week_add=pg.locator('dialog[open] [data-act="chmake"]').first.inner_text()
+    print(f'  monthly default "{month_add}" vs weekly "{week_add}":', month_add!=week_add)
+    pg.locator('dialog[open] [data-act="chaw"][data-v="month"]').click();pg.wait_for_timeout(300)
+    pg.locator('dialog[open] [data-act="chmake"][data-k="want"]').click();pg.wait_for_timeout(600)
+    print('  added:', pg.locator('.chr').count(), 'rows')
+    t=pg.inner_text('main')
+    print('  no deficit language:', not any(x in t for x in ['behind','overdue','Failed','failed']))
+    print('  leaked NaN/null:', [x for x in ['NaN','undefined'] if x in t] or 'none')
+    # open the detail
+    pg.locator('.chr').nth(1).click();pg.wait_for_timeout(500)
+    print('  detail open:', pg.locator('dialog[open] .chbig').count()>0)
+    print('  record rows:', pg.locator('dialog[open] .chrr').count())
+    before=pg.evaluate("()=>S.ch[0].n")
+    pg.locator('dialog[open] [data-act="chn"][data-d="1"]').click();pg.wait_for_timeout(400)
+    print(f'  stepper {before} ->', pg.evaluate("()=>S.ch[0].n"))
+    pg.locator('dialog[open] [data-act="chwin"][data-v="week"]').click();pg.wait_for_timeout(400)
+    print('  window now:', pg.evaluate("()=>S.ch[0].win"), '| retargeted to', pg.evaluate("()=>S.ch[0].n"))
+    pg.locator('dialog[open] [data-act="chhome"]').click();pg.wait_for_timeout(400)
+    print('  home toggle off:', pg.evaluate("()=>S.ch[0].home")==False)
+    pg.locator('dialog[open] [data-act="chren"]').click();pg.wait_for_timeout(300)
+    pg.fill('dialog[open] input[name="n"]','Backlog winter')
+    pg.locator('dialog[open] button[type="submit"]').click();pg.wait_for_timeout(500)
+    print('  renamed:', 'Backlog winter' in pg.inner_text('main'))
+    # home block respects the toggle, then returns when switched back
+    pg.locator('dialog[open] [data-act="close-dlg"]').last.click();pg.wait_for_timeout(300)
+    pg.evaluate("()=>{S.ch[0].home=true;save();go('home')}");pg.wait_for_timeout(400)
+    print('  home block shows:', 'CHALLENGES' in pg.inner_text('main'))
+    print('  goal bar still on home:', 'in 2026' in pg.inner_text('main'))
+    # end it
+    pg.evaluate("()=>go('chall')");pg.wait_for_timeout(300)
+    pg.locator('.chr').nth(1).click();pg.wait_for_timeout(400)
+    pg.locator('dialog[open] [data-act="chend"]').click();pg.wait_for_timeout(300)
+    pg.locator('dialog[open] button[type="submit"]').click();pg.wait_for_timeout(500)
+    print('  ended, rows back to:', pg.locator('.chr').count())
+    print('  errors:', errs)
+    b.close()

@@ -1,5 +1,6 @@
 
-const YEAR=new Date().getFullYear(),TODAY=new Date().toISOString().slice(0,10);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const YEAR=new Date().getFullYear(),TODAY=iso(new Date());
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key=(t,a)=>(t+'|'+a).toLowerCase().replace(/\s+/g,' ').trim();
@@ -182,7 +183,7 @@ const CATID=Object.fromEntries(CAT.map(c=>[c.id,c]));
 
 /* ---------- data store: one source of truth, saved to localStorage ---------- */
 const B=(t,a,shelf,o={})=>({id:key(t,a),t,a,shelf,tags:[],pages:0,rating:null,pr:0,fin:null,custom:[],notes:[],cats:{},method:'',started:null,img:null,...o});
-const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
 const STAR='M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21l1.2-6.9-5-4.9 6.9-1z';
 const PEP='M5.5 9.5C8 6.8 13 7.2 15.6 10.6c2.4 3.2 4.2 6.6 5.6 10.2-5.4-.6-10.6-2.8-13.6-7C5.9 11.4 5 10.4 5.5 9.5z';
 const PSTEM='M6.4 8.6C5.4 6.2 6.2 4.2 8.6 3c.3 1.2.1 2.3-.8 3.2';
@@ -262,7 +263,7 @@ function seed(){
 }
 let S=store.get('readers.v1',null);
 if(!S||!Array.isArray(S.books))S=cloud.on?blank():seed();
-function normalize(){S.onbHide=!!S.onbHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true},S.notif||{});S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
+function normalize(){S.onbHide=!!S.onbHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true,chall:true},S.notif||{});S.ch=Array.isArray(S.ch)?S.ch.filter(c=>c&&c.kind&&c.win):[];S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
  S.books=S.books.filter(b=>b&&b.t&&String(b.t).trim());
  S.books.forEach(b=>{if(b.fin!=null&&typeof b.fin!=='string')b.fin=String(b.fin);b.tags=b.tags||[];b.custom=b.custom||[];if(!Array.isArray(b.notes)){b.notes=b.note?[{id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t:b.note,ts:new Date().toISOString()}]:[]}delete b.note;b.cats=b.cats||{};b.method=b.method||'';if(b.started===undefined)b.started=null})}
 normalize();
@@ -285,7 +286,7 @@ const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'sh
 const ago=ts=>{const m=(Date.now()-new Date(ts))/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 const initials=n=>n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
 function addBook(o,shelf='want',extra={}){const id=key(o.t,o.a);let b=bk(id);if(b)return b;b=B(o.t,o.a,shelf,{tags:o.tags||[],pages:o.pages||0,img:o.img||null,...extra});S.books.unshift(b);save();return b}
-function setShelf(b,s){b.shelf=s;if((s==='reading'||s==='finished'||s==='dnf')&&!b.started&&s==='reading')b.started=TODAY;if(s==='finished'){b.fin=b.fin||TODAY;if(b.chapters)b.cur=b.chapters.length;b.pr=100}save()}
+function setShelf(b,s){if(b.shelf==='want'&&s!=='want')b.wasWant=true;b.shelf=s;if((s==='reading'||s==='finished'||s==='dnf')&&!b.started&&s==='reading')b.started=TODAY;if(s==='finished'){b.fin=b.fin||TODAY;if(b.chapters)b.cur=b.chapters.length;b.pr=100}save()}
 function place(b,val){if(val.startsWith('c:')){const n=val.slice(2);if(!b.custom.includes(n))b.custom.push(n);save()}else setShelf(b,val)}
 
 /* ---------- covers: queued, cached on this device, loaded only when visible ---------- */
@@ -432,12 +433,12 @@ function why(c,b,sh){
 /* ---------- navigation ---------- */
 const main=$('#main'),logo=$('#logo'),tg=$('#tg'),dq=$('#dq'),bd=$('#bd'),fm=$('#fm');
 let page='home';
-const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),profile:()=>vProfile(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
+const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),chall:()=>vChall(),profile:()=>vProfile(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
 const WIDE={shelf:1,discover:1,clubs:1,stats:1};
 function render(){renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&page!=='profile')?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers</button></div></div>`}
  main.innerHTML='<div class="page">'+gs+body+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&page!=='profile')wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
 const phone=()=>matchMedia('(max-width:700px),(hover:none) and (max-width:900px)').matches;
-function go(p){page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(phone()&&(p==='stats'||p==='notes'||p==='friends')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
+function go(p){page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(phone()&&(p==='stats'||p==='notes'||p==='friends'||p==='chall')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
 $$('.book').forEach(b=>b.onclick=()=>{
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return go(b.dataset.p);
  $$('.book').forEach(x=>x.classList.remove('active'));b.classList.add('opening');
@@ -458,7 +459,7 @@ function recCard(r,actions=true){const c=r.c;return `<article class="rc"><button
 const meter=(n,of)=>`<div class="meter"><div class="bar"><i style="width:${Math.min(100,n/of*100)}%"></i></div><small>${n} of ${of} books logged</small></div>`;
 
 /* ---------- HOME ---------- */
-const HBLK=[['now','Currently reading','Pinned to the top'],['goal','Reading goal','Your books-per-year bar'],['recs','Picked for you','Your recommendations'],['clubs','Your clubs','Where everyone is in the book'],['invites','Club invites','Only shows when you have one'],['act','Friend activity','What friends have been reading'],['check','Setup checklist','Hides itself once finished']];
+const HBLK=[['now','Currently reading','Pinned to the top'],['goal','Reading goal','Your books-per-year bar'],['chall','Challenges','Shows once you set one'],['recs','Picked for you','Your recommendations'],['clubs','Your clubs','Where everyone is in the book'],['invites','Club invites','Only shows when you have one'],['act','Friend activity','What friends have been reading'],['check','Setup checklist','Hides itself once finished']];
 const MAINB=['now','goal','recs'];
 const hOrd=()=>{const all=HBLK.map(x=>x[0]),u=S.home.ord.filter(k=>all.includes(k));return u.concat(all.filter(k=>!u.includes(k)))};
 const hOn=k=>k==='now'||!S.home.off[k];
@@ -509,7 +510,7 @@ function vHome(){
  const rail=(!roomy&&done>=GOAL_UNLOCK&&recs.length)?`<section class="rrail"><div class="rh"><b>PICKED FOR YOU</b><button class="lnk" data-act="openq">See all</button></div><div class="rr">${recs.slice(0,6).map(x=>`<button type="button" class="ri" data-act="prev" data-id="${esc(x.c.id)}"><span class="cvr" ${cvAttrs(x.c)} style="background-color:${col(x.c)}"></span><b>${esc(x.c.t)}</b></button>`).join('')}</div></section>`:'';
  const rc=rail||(done<GOAL_UNLOCK?`<section class="recs locked"><div class="rl"><h3><span class="lk">${LOCK}</span>Recommendations unlock at ${GOAL_UNLOCK} books</h3><p>Readers learns your taste from the books you finish and rate. ${GOAL_UNLOCK-done===1?'Just 1 more to go.':(GOAL_UNLOCK-done)+' more to go.'} Nothing here is sponsored.</p>${meter(done,GOAL_UNLOCK).replace('books logged','finished books')}</div><div class="btnrow" style="margin:0"><button class="btn pri" data-go="shelf">Add books</button></div></section>`
  :`<section class="recs"><div><h3>Your recommendations are ready</h3><p>${Math.min(6,recs.length)} books picked from the ${done} you have finished. Go through them one at a time.</p></div><div style="display:flex;align-items:center;gap:18px"><div class="stack">${recs.slice(0,4).map(x=>`<div ${cvAttrs(x.c)}></div>`).join('')}</div><button class="btn pri" data-act="openq">See recommendations</button></div></section>`);
- const B={now:hero,goal,recs:rc,clubs:clubsStrip(),invites:invitesCard(),check:checklist(),act:actCard()};
+ const B={now:hero,goal,chall:challStrip(),recs:rc,clubs:clubsStrip(),invites:invitesCard(),check:checklist(),act:actCard()};
  const ord=hOrd().filter(k=>hOn(k)&&B[k]);
  const wrap=k=>`<div class="hblk" style="order:${ord.indexOf(k)}">${B[k]}</div>`;
  const main=ord.filter(k=>MAINB.includes(k)).map(wrap).join('');
@@ -770,7 +771,7 @@ function friendsCard(){if(!cloud.user)return '';const fr=cloud.friends||[],ok=fr
 function vProfile(){const p=S.profile,sh=[...Object.keys(SH),...S.custom.map(c=>'c:'+c)],nm=k=>k.startsWith('c:')?k.slice(2):SH[k];
  const vis=(v,f)=>['public','friends','private'].map(o=>`<option value="${o}"${v===o?' selected':''}>${o[0].toUpperCase()+o.slice(1)}</option>`).join('');
  return `<div class="mobonly" style="margin:0 0 14px"><button class="btn" data-go="stats" style="width:100%">See your reading stats</button></div><div class="profhead"><span class="av big">${esc(initials(p.name||'R'))}</span><div><h2 style="text-align:left;margin:0">${esc(p.name)}</h2><p style="margin:2px 0 0;text-align:left">Reading since ${p.since}. ${S.books.length} books in your library${p.imported?`, ${p.imported} imported from Goodreads`:''}.</p></div></div>
- ${accountCard()}${friendsCard()}${notifCard()}<section class="card sec"><h3 class="ct">Profile</h3><div class="fld"><label>Display name<input data-p="name" value="${esc(p.name)}" maxlength="40"></label></div><div class="fld"><label>Profile visibility<select data-p="vis">${vis(p.vis)}</select></label></div></section>
+ ${accountCard()}${friendsCard()}${challCard()}${notifCard()}<section class="card sec"><h3 class="ct">Profile</h3><div class="fld"><label>Display name<input data-p="name" value="${esc(p.name)}" maxlength="40"></label></div><div class="fld"><label>Profile visibility<select data-p="vis">${vis(p.vis)}</select></label></div></section>
  <section class="card sec"><h3 class="ct">Shelf privacy</h3>${sh.map(k=>`<div class="prow"><span>${esc(nm(k))}</span><select data-p="priv" data-k="${esc(k)}" aria-label="${esc(nm(k))} visibility">${vis(p.priv[k]||p.vis)}</select></div>`).join('')}</section>
  <section class="card sec"><h3 class="ct">Bring your books</h3><p class="hint" style="margin:0 0 10px">In Goodreads, open My Books, choose Import and export, then Export Library. Drop the CSV here. Books already in your library are skipped.</p><div class="btnrow" style="margin:0"><label class="btn pri filebtn">Import Goodreads CSV<input type="file" accept=".csv,text/csv" data-import="csv" hidden></label></div></section>
  <section class="card sec"><h3 class="ct">Your data</h3><p class="hint" style="margin:0 0 10px">${cloud.on?'Your library is saved to your account. You can also export a backup any time.':'Everything is stored on this device. Export a backup any time.'}</p><div class="btnrow" style="margin:0"><button class="btn" data-act="export">Export backup</button><label class="btn filebtn">Restore backup<input type="file" accept=".json,application/json" data-import="json" hidden></label><button class="btn" data-act="clearcovers">Refresh covers</button>${cloud.on?'<button class="btn" data-act="sample">Add sample books</button>':'<button class="btn danger" data-act="reset">Reset demo data</button>'}</div></section>`}
@@ -861,6 +862,16 @@ document.addEventListener('click',e=>{
   const old=S.profile.username;S.profile.username=v;profSig='';syncProfile().then(()=>{save();toast(v?'Username saved':'Username removed')}).catch(x=>{S.profile.username=old;profSig='';toast(/duplicate|unique/i.test((x&&x.message)||'')?'That username is taken':((x&&x.message)||'Could not save'))})}
  else if(a==='club'){cid=id;cch=null;render()}
  else if(a==='csnav'){csNav(+el.dataset.d)}
+ else if(a==='chadd')chAdd()
+ else if(a==='chaw'){if(bd._chre)bd._chre(el.dataset.v)}
+ else if(a==='chmake')chMake(el.dataset.k,el.dataset.w)
+ else if(a==='chopen')chOpen(el.dataset.id)
+ else if(a==='chn')chStep(el.dataset.id,el.dataset.d)
+ else if(a==='chwin'){chPut(el.dataset.id,c=>{c.win=el.dataset.v;c.n=CHD[c.win][c.kind]||c.n});chOpen(el.dataset.id);render()}
+ else if(a==='chhome'){chPut(el.dataset.id,c=>{c.home=c.home===false});chOpen(el.dataset.id);render()}
+ else if(a==='chren')chRen(el.dataset.id)
+ else if(a==='chend')chEnd(el.dataset.id)
+ else if(a==='gochall'){closeNotif();go('chall')}
  else if(a==='renclub')renameClub(el.dataset.id)
  else if(a==='peekbook')clubPeek(el)
  else if(a==='nomgo'){if(bd.open)bd.close();addNom(el.dataset.c,el.dataset.t,el.dataset.a||'',+el.dataset.pg||0)}
@@ -1057,6 +1068,12 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-11-30b',date:'November 30, 2026',title:'Challenges',items:[
+  ['New','Set yourself a target for a week, a month or a year. Finish a number of books, clear books off Want to Read, read across different genres, or count pages so long books get their due.'],
+  ['New','Your reading goal is now one of your challenges. Nothing moved and nothing changed on Home, it simply appears in the list alongside anything else you set.'],
+  ['New','Change the number or the window on any challenge whenever you like, rename it, or end it. Nothing counts down, nothing turns red, and a window that ends short just tells you what you read.'],
+  ['New','Challenges show on Home once you set one, and you can move or hide the block from Customize Home like everything else.'],
+  ['Fixed','Books finished in the evening were being dated as the next day, because the date was worked out in UTC rather than your own time zone. On 31 December that pushed a book into the wrong year and out of your reading goal.']]},
  {id:'2026-11-30',date:'November 30, 2026',title:'Clubs between books, and a closer look at any book',items:[
   ['New','Tap any book your club is considering to see what it is about before you commit. Description, rating, page count and places to find it, then put it on the table or start it from the same panel.'],
   ['New','Books your club has already read together open the same way, so you can look one up later.'],
@@ -1219,7 +1236,10 @@ function renderAcct(){let tools=$('#tools');
 
 
 /* ---------- notifications ---------- */
-function notifItems(){const n=S.notif,out=[];if(!cloud.user)return out;
+function notifItems(){const n=S.notif,out=[];
+ if(n.chall)chAll().filter(chMet).forEach(c=>{const w=chWin(c.win),k='ch:'+c.id+':'+w.key;
+  out.push({k,t:'chall',unseen:!S.nseen.includes(k),html:`You met <b>${esc(chTitle(c))}</b> for ${esc(w.lbl.toLowerCase())}`,acts:`<button class="btn" data-act="gochall">See challenges</button>`})});
+ if(!cloud.user)return out;
  if(n.friends)(cloud.friends||[]).filter(f=>f.status==='pending'&&f.incoming).forEach(f=>out.push({k:'f'+f.id,t:'friend',unseen:1,html:`<b>${esc(f.name)}</b> wants to connect`,acts:`<button class="btn pri" data-act="facc" data-id="${esc(f.id)}">Accept</button><button class="btn" data-act="fdec" data-id="${esc(f.id)}">Decline</button>`}));
  if(n.invites){const mine=new Set((cloud.clubs||[]).map(c=>c.code));(cloud.invs||[]).filter(i=>!mine.has(i.code)).forEach(i=>out.push({k:'i'+i.id,t:'invite',unseen:1,html:`<b>${esc(i.from_name)}</b> invited you to <b>${esc(i.club_name)}</b>`,acts:`<button class="btn pri" data-act="joininv" data-id="${esc(i.id)}" data-code="${esc(i.code)}">Join</button><button class="btn" data-act="dropinv" data-id="${esc(i.id)}">Dismiss</button>`}))}
  if(n.recs)(cloud.recs||[]).slice(0,5).forEach(r=>out.push({k:'r'+r.id,t:'rec',unseen:!S.nseen.includes(r.id),html:`<b>${esc(r.from_name)}</b> recommended <i>${esc(r.title)}</i>`,acts:`<button class="btn" data-act="nview">See in Discover</button>`}));
@@ -1230,10 +1250,107 @@ function notifHTML(){const it=notifItems();return `<div class="am-lbl">Notificat
 function closeNotif(){const m=$('#notifmenu');if(m)m.remove()}
 function bellMenu(){if($('#notifmenu'))return closeNotif();closeMenu();
  const m=document.createElement('div');m.id='notifmenu';m.setAttribute('role','dialog');m.setAttribute('aria-label','Notifications');m.innerHTML=notifHTML();$('header').appendChild(m);
- const ids=(cloud.recs||[]).map(r=>r.id).filter(x=>!S.nseen.includes(x));if(ids.length){S.nseen=S.nseen.concat(ids).slice(-200);save()}}
+ const ids=notifItems().map(i=>i.k).filter(x=>x&&!S.nseen.includes(x));if(ids.length){S.nseen=S.nseen.concat(ids).slice(-200);save()}}
 function refreshNotif(){const m=$('#notifmenu');if(m)m.innerHTML=notifHTML()}
+function challCard(){const l=chList(),met=chAll().filter(chMet).length;
+ return `<section class="card sec"><h3 class="ct">Challenges</h3><p class="hint" style="margin:0 0 10px">${l.length?l.length+' running'+(met?', '+met+' met right now':'')+'.':'Set yourself a weekly, monthly or yearly target. Your reading goal is already one.'}</p><button class="btn pri" data-go="chall">Open Challenges</button></section>`}
 function notifCard(){if(!cloud.user)return '';const N=S.notif,row=(k,l,d)=>`<label class="pick"><input type="checkbox" data-p2="notif" data-k="${k}"${N[k]?' checked':''}><span>${l}<small class="hint" style="display:block;font-weight:400">${d}</small></span></label>`;
- return `<section class="card sec"><h3 class="ct">Home layout</h3><p class="hint" style="margin:0 0 10px">Choose the card size and what Home shows first.</p><button class="btn" data-go="custom">Customize Home</button></section><section class="card sec" id="notifset"><h3 class="ct">Notifications</h3><p class="hint" style="margin:0 0 6px">Choose what shows in the bell and on your Home page. Turning one off only hides it.</p>${row('friends','Friend requests','When someone wants to connect.')}${row('invites','Club invites','When a friend invites you to a club.')}${row('recs','Book recommendations','When a friend sends you a book.')}${row('club','Club activity','When friends are ahead of you in a club.')}</section>`}
+ return `<section class="card sec"><h3 class="ct">Home layout</h3><p class="hint" style="margin:0 0 10px">Choose the card size and what Home shows first.</p><button class="btn" data-go="custom">Customize Home</button></section><section class="card sec" id="notifset"><h3 class="ct">Notifications</h3><p class="hint" style="margin:0 0 6px">Choose what shows in the bell and on your Home page. Turning one off only hides it.</p>${row('friends','Friend requests','When someone wants to connect.')}${row('invites','Club invites','When a friend invites you to a club.')}${row('recs','Book recommendations','When a friend sends you a book.')}${row('chall','Challenges met','When you reach one of your targets.')}${row('club','Club activity','When friends are ahead of you in a club.')}</section>`}
+
+
+/* ---------- CHALLENGES ----------
+   Targets the reader sets for a week, a month or a year. Progress is never
+   stored: it is recomputed from finish dates, pages and tags on every render,
+   so correcting a finish date silently corrects the history too. The yearly
+   reading goal is one of these, synthesised from S.goal, so nothing migrates
+   and the goal bar on Home keeps working exactly as it did. */
+const CHW=[['week','Week'],['month','Month'],['year','Year']];
+/* off 0 is the window we are in, -1 the one before it. Weeks start Monday. */
+function chWin(w,off){off=off||0;const d=new Date(TODAY+'T12:00:00');
+ if(w==='week'){const a=new Date(d);a.setDate(a.getDate()-((a.getDay()+6)%7)+off*7);const b=new Date(a);b.setDate(b.getDate()+6);
+  return{a:iso(a),b:iso(b),lbl:off===0?'This week':'Week of '+fmtDate(iso(a)),key:'w'+iso(a)}}
+ if(w==='month'){const a=new Date(d.getFullYear(),d.getMonth()+off,1),b=new Date(d.getFullYear(),d.getMonth()+off+1,0);
+  return{a:iso(a),b:iso(b),lbl:a.toLocaleDateString(undefined,{month:'long'}),key:'m'+iso(a)}}
+ const y=d.getFullYear()+off;return{a:y+'-01-01',b:y+'-12-31',lbl:String(y),key:'y'+y}}
+/* Sensible starting target for each kind in each window. A month of four books
+   is reasonable; a week of four is not, which is why these differ. */
+const CHD={week:{books:1,want:1,genres:2,pages:300},month:{books:4,want:3,genres:3,pages:1200},year:{books:24,want:12,genres:6,pages:15000}};
+const CHKIND=[['books','Finish books','Counts anything you mark finished.'],
+ ['want','Clear off '+'Want to Read','Only books that were already waiting on your shelf.'],
+ ['genres','Different genres','Uses the tags on the books you finish.'],
+ ['pages','Read pages','Rewards the long books a plain count penalises.']];
+const chTitle=c=>c.name?c.name:(c.kind==='books'?c.n+' book'+(c.n===1?'':'s')
+ :c.kind==='want'?'Clear '+(c.n===1?'one':c.n)+' off '+SH.want
+ :c.kind==='genres'?c.n+' different genre'+(c.n===1?'':'s')
+ :num(c.n)+' pages');
+function chHave(c,off){const w=chWin(c.win,off);
+ const fin=S.books.filter(b=>b.shelf==='finished'&&b.fin&&b.fin>=w.a&&b.fin<=w.b);
+ if(c.kind==='want')return fin.filter(b=>b.wasWant).length;
+ if(c.kind==='pages')return fin.reduce((a,b)=>a+nn(b.pages),0);
+ if(c.kind==='genres')return new Set(fin.flatMap(b=>(b.tags||[]).map(t=>String(t).toLowerCase()).filter(Boolean))).size;
+ return fin.length}
+const GOALCH=()=>({id:'goal',kind:'books',win:'year',n:Math.max(1,nn(S.goal)||24),goal:true});
+const chList=()=>Array.isArray(S.ch)?S.ch:[];
+const chAll=()=>[GOALCH()].concat(chList());
+const chGet=id=>chAll().find(c=>c.id===id);
+const chMet=c=>chHave(c)>=Math.max(1,nn(c.n));
+const chSoFar=(c,h)=>c.kind==='pages'?num(h)+' of '+num(c.n)+' so far':h+' of '+c.n+' so far';
+function chBar(c){const need=Math.max(1,nn(c.n)),have=chHave(c);
+ if(need<=6&&c.kind!=='pages')return '<span class="chpips">'+Array.from({length:need},(x,i)=>'<span'+(i<have?' class="on"':'')+'></span>').join('')+'</span>';
+ return '<span class="chbar"><i style="width:'+Math.min(100,have/need*100)+'%"></i></span>'}
+function chRow(c){const have=chHave(c),met=chMet(c),w=chWin(c.win);
+ return `<button type="button" class="chr" data-act="chopen" data-id="${esc(c.id)}">
+ <span class="chw">${esc(w.lbl.toUpperCase())}${c.goal?' · YOUR READING GOAL':''}</span>
+ <span class="cht">${esc(chTitle(c))}</span>${chBar(c)}
+ <span class="chs${met?' met':''}">${met?'Met':esc(chSoFar(c,have))}</span></button>`}
+/* Home block. Empty until the reader adds one, so nobody's Home changes on
+   upgrade. */
+function challStrip(){const l=chList().filter(c=>c.home!==false);if(!l.length)return '';
+ return `<section class="chblk"><div class="chh"><b>CHALLENGES</b><button class="lnk" data-go="chall">See all</button></div>${l.slice(0,2).map(chRow).join('')}</section>`}
+function vChall(){const all=chAll();
+ return `<div class="inner" style="max-width:760px">
+ <div class="pagehead"><div><h2>Challenges</h2><p>Small targets you set yourself. Change one whenever, drop it with no fuss.</p></div></div>
+ <div class="chlist">${all.map(chRow).join('')}</div>
+ <div class="btnrow"><button class="btn pri" data-act="chadd">Add a challenge</button>${chList().length?'<button class="btn" data-go="home">Back to Home</button>':''}</div>
+ <p class="hint" style="margin:18px 0 0">Nothing here counts down or turns red. A window that ends short just says what you read.</p></div>`}
+function chAdd(){let w='month';
+ const body=()=>`<div class="dq2"><h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:0 0 4px">Add a challenge</h4>
+ <p class="hint" style="margin:0 0 14px">Pick one, then change the number or the window whenever you like.</p>
+ <div class="seg" role="group" aria-label="How long">${CHW.map(([k,l])=>`<button type="button" class="${w===k?'on':''}" data-act="chaw" data-v="${k}" aria-pressed="${w===k}">${l}</button>`).join('')}</div>
+ <div class="noms" style="margin-top:14px">${CHKIND.map(([k,l,d])=>`<div class="nomr"><span class="nomt" style="cursor:default"><b>${esc(l==='Finish books'&&CHD[w][k]===1?'Finish a book':l)}</b><small>${esc(d)}</small></span>
+  <button class="btn pri" data-act="chmake" data-k="${k}" data-w="${w}">Add ${k==='pages'?num(CHD[w][k]):CHD[w][k]}</button></div>`).join('')}</div>
+ <div class="acts" style="margin-top:16px"><button class="btn" data-act="close-dlg">Back</button></div></div>`;
+ bd.dataset.id='';bd.innerHTML=body();if(!bd.open)bd.showModal();
+ bd.dataset.chw=w;bd._chre=v=>{w=v;bd.innerHTML=body();bd.dataset.chw=w}}
+function chMake(k,w){const n=CHD[w]&&CHD[w][k]?CHD[w][k]:1;
+ S.ch=chList().concat([{id:'c'+Date.now().toString(36),kind:k,win:w,n,home:true,name:''}]);
+ save();if(bd.open)bd.close();toast('Challenge added');page='chall';render()}
+function chOpen(id){const c=chGet(id);if(!c)return;
+ const have=chHave(c),met=chMet(c),w=chWin(c.win),step=c.kind==='pages'?100:1;
+ const past=[1,2,3].map(i=>({w:chWin(c.win,-i),h:chHave(c,-i)}));
+ bd.dataset.id='';
+ bd.innerHTML=`<div class="dq2"><span class="chw">${esc(w.lbl.toUpperCase())}${c.goal?' · YOUR READING GOAL':''}</span>
+ <h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:6px 0 14px">${esc(chTitle(c))}</h4>
+ <div class="chbig"><b>${c.kind==='pages'?num(have):have}</b><span>of ${c.kind==='pages'?num(c.n):c.n} ${met?'· met':''}</span></div>
+ ${chBar(c)}
+ <div class="chset">
+  <div class="chsr"><span>How many</span><span class="stp"><button type="button" data-act="chn" data-id="${esc(c.id)}" data-d="-${step}" aria-label="Fewer">−</button><b>${c.kind==='pages'?num(c.n):c.n}</b><button type="button" data-act="chn" data-id="${esc(c.id)}" data-d="${step}" aria-label="More">+</button></span></div>
+  ${c.goal?'':`<div class="chsr"><span>How long</span><span class="seg sm" role="group" aria-label="How long">${CHW.map(([k,l])=>`<button type="button" class="${c.win===k?'on':''}" data-act="chwin" data-id="${esc(c.id)}" data-v="${k}" aria-pressed="${c.win===k}">${l}</button>`).join('')}</span></div>
+  <div class="chsr"><span>Show on Home</span><button type="button" class="tgl${c.home!==false?' on':''}" data-act="chhome" data-id="${esc(c.id)}" role="switch" aria-checked="${c.home!==false}" aria-label="Show on Home"><i></i></button></div>`}
+ </div>
+ <div class="chrec"><b>Your record</b>${past.map(x=>`<div class="chrr"><span>${esc(x.w.lbl)}</span>${x.h>=c.n?'<em class="met">Met</em>':`<em>${c.kind==='pages'?num(x.h):x.h} read</em>`}</div>`).join('')}</div>
+ <div class="acts" style="margin-top:16px">${c.goal?'':`<button class="btn" data-act="chren" data-id="${esc(c.id)}">Rename</button><button class="btn" data-act="chend" data-id="${esc(c.id)}">End it</button>`}<button class="btn" data-act="close-dlg">Back</button></div></div>`;
+ if(!bd.open)bd.showModal()}
+function chPut(id,f){if(id==='goal'){const g=GOALCH();f(g);S.goal=Math.max(1,nn(g.n));save();return}
+ const c=chList().find(x=>x.id===id);if(!c)return;f(c);save()}
+function chStep(id,d){chPut(id,c=>{const lo=c.kind==='pages'?100:1,hi=c.kind==='pages'?100000:365;
+ c.n=Math.max(lo,Math.min(hi,nn(c.n)+nn(d)))});chOpen(id);render()}
+function chEnd(id){const c=chGet(id);if(!c||c.goal)return;
+ openForm('End this challenge?',`<p style="margin:0">${esc(chTitle(c))} stops here. The books you read still count everywhere else.</p>`,
+  ()=>{S.ch=chList().filter(x=>x.id!==id);save();if(bd.open)bd.close();toast('Challenge ended');render()},'End it')}
+function chRen(id){const c=chGet(id);if(!c)return;
+ openForm('Name this challenge',`<div class="fld"><label>Name<input name="n" value="${esc(chTitle(c))}" maxlength="60"></label></div><p class="hint" style="margin:0">Leave it empty to go back to the standard name.</p>`,
+  f=>{chPut(id,x=>{x.name=(f.get('n')||'').trim()});chOpen(id);render()},'Save')}
 
 /* ---------- theme ---------- */
 function theme(k){const T=THEMES.find(x=>x.k===k)||THEMES[0];document.body.dataset.theme=T.t;document.body.dataset.skin=T.s;document.body.dataset.tk=T.k;logo.src=T.t==='dark'?D:L;store.set('readers.theme',T.k)}
