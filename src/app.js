@@ -485,12 +485,13 @@ function heroRoomy(r){const n=r.chapters&&r.chapters.length,c=r.cur;
    :`<div class="chap">${progress(r)}% read</div><div class="bar" style="max-width:420px;margin:12px 0"><i style="width:${progress(r)}%;background:var(--page-orange);display:block;height:100%"></i></div>`)+
   `<div class="btnrow">${pgMode()&&r.pages?(r.pg>=r.pages?`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`:''):n&&c<n?`<button class="btn pri" data-act="nextch" data-id="${esc(r.id)}">Finished this chapter</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`}<button class="btn" data-act="note" data-id="${esc(r.id)}">Add a note</button><button class="btn" data-act="book" data-id="${esc(r.id)}">Details</button></div></div></section>`}
 function alsoRows(rest){if(!rest.length)return '';
- const row=b=>`<button type="button" class="alr" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${progress(b)}% \u00b7 ${clubOf(b)?esc(clubOf(b).name):'on your own'}</small></span><span class="chev" aria-hidden="true">\u203a</span></button>`;
+ const row=b=>{const n=b.chapters&&b.chapters.length,c=b.cur,fin=n&&c<n&&!(pgMode()&&b.pages),sub=fin?'Chapter '+(c+1)+' of '+n:progress(b)+'%';
+  return `<div class="alr"><button type="button" class="alm" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${sub} \u00b7 ${clubOf(b)?esc(clubOf(b).name):'on your own'}</small></span>${fin?'':'<span class="chev" aria-hidden="true">\u203a</span>'}</button>${fin?`<button type="button" class="btn alf" data-act="nextch" data-id="${esc(b.id)}">Finished chapter</button>`:''}</div>`};
  const club=rest.filter(clubOf),solo=rest.filter(b=>!clubOf(b));
  if(club.length&&solo.length)return `<div class="alsor"><p class="grp">WITH A CLUB</p>${club.slice(0,3).map(row).join('')}<p class="grp">ON YOUR OWN</p>${solo.slice(0,3).map(row).join('')}</div>`;
  return `<div class="alsor">${rest.slice(0,3).map(row).join('')}</div>`}
 function clubsStrip(){const cs=CLS();if(!cs.length)return '';
- return `<div class="cstrip">${cs.slice(0,3).map(c=>{const b=bk(c.bookId),n=b&&b.chapters?b.chapters.length:0;return `<button type="button" class="alr" data-act="goclub" data-id="${esc(c.id)}"><span class="cbar"></span><span class="alt"><b>${esc(c.name)}</b><small>${b?esc(b.t)+(n?' · chapter '+Math.min(nn(b.cur)+1,n)+' of '+n:''):'No book chosen yet'}</small></span><span class="chev" aria-hidden="true">\u203a</span></button>`}).join('')}</div>`}
+ return `<div class="cstrip"><p class="grp">YOUR CLUBS</p>${cs.slice(0,3).map(c=>{const b=bk(c.bookId),n=b&&b.chapters?b.chapters.length:0;return `<button type="button" class="alr" data-act="goclub" data-id="${esc(c.id)}"><span class="cbar"></span><span class="alt"><b>${esc(c.name)}</b><small>${b?esc(b.t)+(n?' · chapter '+Math.min(nn(b.cur)+1,n)+' of '+n:''):'No book chosen yet'}</small></span><span class="chev" aria-hidden="true">\u203a</span></button>`}).join('')}</div>`}
 function vCustom(){const ord=hOrd();
  const seg=['roomy','Roomy','compact','Compact','lines','Lines'];
  return `<div class="inner"><button class="lnk" data-go="profile" style="margin-bottom:10px">\u2190 Profile</button>
@@ -506,7 +507,7 @@ function vCustom(){const ord=hOrd();
 function vHome(){
  const rd=onShelf('reading'),r=rd.find(b=>b.chapters)||rd[0],rest=rd.filter(b=>b!==r);
  const roomy=S.home.d==='roomy';
- const hero=r?(roomy?heroRoomy(r):heroCmp(r))+alsoRows(rest)
+ const hero=r?(roomy?heroRoomy(r)+alsoRows(rest):(rest.length?'<div class="nowwrap">'+heroCmp(r)+alsoRows(rest)+'</div>':heroCmp(r)))
   :`<section class="card"><h3 style="margin:0 0 6px;font:700 22px Space Grotesk,system-ui,sans-serif">Nothing in progress</h3><p style="margin:0 0 14px">Pick something from Want to Read and start a new chapter.</p><button class="btn pri" data-go="shelf">Open My Shelf</button></section>`;
  const fy=finYear().length,done=onShelf('finished').length,recs=topPicks();
  const goal=roomy?`<section class="goalbar"><div><b>${fy} of ${S.goal}</b> books finished in ${YEAR}</div><div class="bar"><i style="width:${Math.min(100,fy/S.goal*100)}%;background:var(--page-green);display:block;height:100%"></i></div><button class="lnk" data-go="stats">See stats</button></section>`:`<section class="goalbar slim"><div class="gt"><b>${fy} of ${S.goal}</b> in ${YEAR}</div><div class="bar"><i style="width:${Math.min(100,fy/S.goal*100)}%;background:var(--page-green);display:block;height:100%"></i></div><button class="lnk" data-go="stats">Stats</button></section>`;
@@ -1359,7 +1360,7 @@ function vHelp(){if(!helpAt||Date.now()-helpAt>300000)loadHelp();
   note='<div class="card" style="margin-bottom:12px"><b>We could not find that topic.</b></div>'}
  return sh(helpBack('Back')+'<h2>How can we help?</h2>'+note+'<input id="hq" class="hsearch" type="search" placeholder="Search help, like “add a friend”" value="'+esc(helpQ)+'" autocomplete="off" aria-label="Search help"><div id="hbody">'+helpHomeBody()+'</div>')}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='hq'){helpQ=e.target.value;const b=$('#hbody');if(b)b.innerHTML=helpHomeBody()}});
-function helpCard(){if(S.helpHide)return '';if(!helpD&&!helpAt)loadHelp();return '<section class="card sec helpcard"><h3 class="ct">New here? Start here</h3><p class="hint" style="margin:0 0 10px">A two minute tour of Readers: your shelf, your clubs, and how spoilers stay out.</p><div class="btnrow" style="margin:0"><button class="btn pri" data-act="helpstart">Open the guide</button><button class="btn" data-act="helpno">Not now</button></div></section>'}
+function helpCard(){if(S.helpHide)return '';if(!helpD&&!helpAt)loadHelp();return '<section class="helpcard helpbar"><span class="hbt"><b>New here?</b> Take the two minute tour</span><button type="button" class="hbo" data-act="helpstart">Open</button><button type="button" class="hbx" data-act="helpno" aria-label="Dismiss the tour">\u00d7</button></section>'}
 const helpRow=()=>'<section class="card sec"><h3 class="ct">Help Center</h3><p class="hint" style="margin:0 0 10px">Guides for every part of Readers.</p><button class="btn pri" data-act="gohelp">Open Help Center</button></section>';
 
 /* ---------- feedback inbox (admin only, enforced by the database) ---------- */
