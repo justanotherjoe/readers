@@ -617,4 +617,7 @@ body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=c
 .nowwrap{border:1px solid var(--line);border-radius:18px;background:var(--surf);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}.nowwrap .now{border:0;border-radius:0;background:none;box-shadow:none;margin:0}.nowwrap .alsor{gap:0;margin:0}.nowwrap .alsor .grp{margin:8px 14px 2px}.nowwrap .alr{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:9px 12px}
 .alr{display:flex;align-items:center;gap:8px}.alr>.alm{display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}.alr .alt{min-width:0}.alr .alt b,.alr .alt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alr .alf{flex:none;padding:0 12px;min-height:44px;font-size:13px;white-space:nowrap}
 .cstrip .grp{margin:10px 2px 2px;font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}.cstrip{gap:7px}
+.rdbox .rdadd{display:inline-flex;align-items:center;cursor:pointer}
+.cact .btn{white-space:nowrap}
+.cact{flex-wrap:wrap}.cact .rdgo{flex:1 1 100%}
 </style>

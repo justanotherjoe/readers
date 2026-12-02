@@ -1,0 +1,40 @@
+from playwright.sync_api import sync_playwright
+ok=lambda m,c:print(('PASS ' if c else 'FAIL ')+m)
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    c=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True)
+    pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('http://localhost:8765/index.html');pg.wait_for_timeout(1000)
+    info=pg.evaluate("(()=>{const b=S.books.find(b=>b.shelf==='reading'&&b.chapters&&b.chapters.length);return b?[b.id,b.t,b.cur,b.chapters.length]:null})()")
+    print('book',info);bid,t,cur0,n=info
+    pg.evaluate("openBook(%r)"%bid);pg.wait_for_timeout(400)
+    ok('detail shows add epub',pg.locator('.rdbox .rdadd').count()==1)
+    pg.locator('input[data-rdfile]').set_input_files('/home/claude/rtest/test.epub');pg.wait_for_timeout(3500)
+    ok('reader overlay opened',pg.locator('#rdov iframe').count()==1)
+    fr=pg.frame_locator('#rdov iframe')
+    ok('reader shows book title',t in fr.locator('#tt').inner_text())
+    ok('reader menu visible',fr.locator('#bfo').is_visible())
+    pg.screenshot(path='/tmp/t_rd_open.png')
+    # go to end of first section and finish
+    f=[x for x in pg.frames if 'reader.html' in x.url][0]
+    for i in range(12):
+        f.evaluate("window.__rt.rend.next()");pg.wait_for_timeout(450)
+        if f.evaluate("(()=>{const d=window.__rt.rend.location.start.displayed;return d.page===d.total})()"):break
+    pg.wait_for_timeout(1500)
+    ok('finished chapter prompt shows',fr.locator('#end.on').count()==1)
+    fr.locator('#fin').click();pg.wait_for_timeout(600)
+    cur1=pg.evaluate("bk(%r).cur"%bid)
+    ok('Finished chapter advanced the app by one',cur1==cur0+1)
+    fr.locator('#bk').click();pg.wait_for_timeout(500)
+    ok('back closes reader',pg.locator('#rdov').count()==0)
+    pg.evaluate("go('home');render()");pg.wait_for_timeout(500)
+    ok('home shows Continue reading',pg.locator('[data-act=rdopen]').count()>=1)
+    pg.screenshot(path='/tmp/t_rd_home.png')
+    pg.locator('[data-act=rdopen]').first.click();pg.wait_for_timeout(2500)
+    ok('continue reopens reader',pg.locator('#rdov iframe').count()==1)
+    f=[x for x in pg.frames if 'reader.html' in x.url][0];f.evaluate("document.querySelector('#bk').click()");pg.wait_for_timeout(400)
+    pg.evaluate("openBook(%r)"%bid);pg.wait_for_timeout(300)
+    pg.locator('[data-act=rdrm]').click();pg.wait_for_timeout(500)
+    ok('remove epub brings add button back',pg.locator('.rdbox .rdadd').count()==1)
+    ok('no sideways scroll',pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    print('errors:',[e for e in errs if 'googleapis' not in e][:3]);b.close()

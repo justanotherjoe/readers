@@ -1209,6 +1209,9 @@ body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=c
 .nowwrap{border:1px solid var(--line);border-radius:18px;background:var(--surf);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}.nowwrap .now{border:0;border-radius:0;background:none;box-shadow:none;margin:0}.nowwrap .alsor{gap:0;margin:0}.nowwrap .alsor .grp{margin:8px 14px 2px}.nowwrap .alr{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:9px 12px}
 .alr{display:flex;align-items:center;gap:8px}.alr>.alm{display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}.alr .alt{min-width:0}.alr .alt b,.alr .alt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alr .alf{flex:none;padding:0 12px;min-height:44px;font-size:13px;white-space:nowrap}
 .cstrip .grp{margin:10px 2px 2px;font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--page-sub)}.cstrip{gap:7px}
+.rdbox .rdadd{display:inline-flex;align-items:center;cursor:pointer}
+.cact .btn{white-space:nowrap}
+.cact{flex-wrap:wrap}.cact .rdgo{flex:1 1 100%}
 </style>
 </head>
 <body data-theme="light">
@@ -1699,6 +1702,33 @@ const hOn=k=>k==='now'||!S.home.off[k];
 const clubOf=b=>b?CLS().find(c=>c.bookId===b.id):null;
 const CLICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c0-2.8 2.4-4.6 5.5-4.6s5.5 1.8 5.5 4.6"/><circle cx="17.2" cy="9.2" r="2.2"/><path d="M15 14.6c2.6-.3 5 1.3 5 4.4"/></svg>';
 function clubChip(b){const c=clubOf(b);return c?`<span class="cchip"><span class="ci">${CLICON}</span>${esc(c.name)}</span>`:''}
+/* ---------- epub reader: opens reader.html over the app, the book file stays on this phone ---------- */
+const RDHAS=new Set(),RDOK=typeof indexedDB!=='undefined';
+function rdDb(){return new Promise((res,rej)=>{const r=indexedDB.open('readers-epubs',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function rdLoad(){if(!RDOK)return;try{const d=await rdDb();const q=d.transaction('f').objectStore('f').getAllKeys();q.onsuccess=()=>{RDHAS.clear();(q.result||[]).forEach(k=>RDHAS.add(k));if(RDHAS.size)render()}}catch(e){}}
+async function rdPut(id,file){const buf=await file.arrayBuffer();const d=await rdDb();await new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put({data:buf,title:file.name.replace(/\.epub$/i,''),size:file.size,added:Date.now()},id);t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});RDHAS.add(id)}
+async function rdDel(id){try{const d=await rdDb();await new Promise(res=>{const t=d.transaction('f','readwrite');t.objectStore('f').delete(id);t.oncomplete=res;t.onerror=res})}catch(e){}RDHAS.delete(id)}
+const rdCan=b=>!!b&&RDHAS.has(b.id);
+const rdCanFin=b=>!!(b&&b.chapters&&b.chapters.length&&b.cur<b.chapters.length&&!(pgMode()&&b.pages));
+function rdOpen(id){const b=bk(id);if(!b||!rdCan(b)||document.getElementById('rdov'))return;if(bd.open)bd.close();
+ const ov=document.createElement('div');ov.id='rdov';ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#F5EFE1';
+ const f=document.createElement('iframe');f.title='Reader';f.style.cssText='border:0;width:100%;height:100%;display:block';
+ f.src='reader.html?id='+encodeURIComponent(id)+'&title='+encodeURIComponent(b.t)+'&fin='+(rdCanFin(b)?1:0);
+ ov.appendChild(f);document.body.appendChild(ov);document.documentElement.style.overflow='hidden'}
+function rdClose(){const o=document.getElementById('rdov');if(o)o.remove();document.documentElement.style.overflow='';render()}
+function rdFinish(id){const b=bk(id);if(!b||!rdCanFin(b))return;if(clubOf(b))clubNext(id);else{setCh(b,b.cur+1);save();render()}
+ const f=document.querySelector('#rdov iframe');if(f&&f.contentWindow)f.contentWindow.postMessage({t:'rd-canfin',v:rdCanFin(b)},location.origin)}
+async function rdAttach(id,file){if(!/\.epub$/i.test(file.name)&&file.type!=='application/epub+zip')return toast('Only epub files for now');
+ if(file.size>150*1024*1024)return toast('That file is over 150 MB');
+ try{await rdPut(id,file)}catch(e){return toast('Not enough space on this phone to save that book')}
+ rdOpen(id)}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const m=e.data;
+ if(m.t==='rd-close')rdClose();else if(m.t==='rd-finish')rdFinish(m.id);
+ else if(m.t==='rd-bad'){rdClose();rdDel(m.id).then(()=>{toast('That epub would not open. Copy protected books cannot be read here.');render()})}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rdfile){const f=t.files&&t.files[0];t.value='';if(f)rdAttach(t.dataset.rdfile,f)}});
+function rdBlock(b){if(!RDOK||b.shelf==='finished')return '';
+ return rdCan(b)?`<div class="fld rdbox"><span class="lbl2">Read in Readers</span><div class="btnrow"><button type="button" class="btn pri" data-act="rdopen" data-id="${esc(b.id)}">Read in Readers</button><button type="button" class="btn" data-act="rdrm" data-id="${esc(b.id)}">Remove epub</button></div><p class="hint" style="margin:6px 0 0">The book file stays on this phone. Readers only saves your progress.</p></div>`
+ :`<div class="fld rdbox"><span class="lbl2">Read in Readers</span><label class="btn rdadd">Add an epub from this phone<input type="file" accept=".epub,application/epub+zip" data-rdfile="${esc(b.id)}" hidden></label><p class="hint" style="margin:6px 0 0">Optional. Choose an epub you own. It stays on this phone and never uploads. Copy protected books will not open.</p></div>`}
 function heroCmp(r){const n=r.chapters&&r.chapters.length,c=r.cur,line=S.home.d==='lines';
  const ticks=n&&!line?`<div class="ticks sm">${r.chapters.map((_,i)=>`<span class="${i<c?'done':i===c?'cur':''}"></span>`).join('')}</div>`
   :`<div class="bar sm"><i style="width:${progress(r)}%"></i></div>`;
@@ -1706,13 +1736,13 @@ function heroCmp(r){const n=r.chapters&&r.chapters.length,c=r.cur,line=S.home.d=
  let sub=pgMode()&&r.pages?`Page ${r.pg||0} of ${r.pages}`:n?`Chapter ${Math.min(c+1,n)} of ${n}`:`${progress(r)}% read`;
  if(line&&cb)sub+=' \u00b7 '+esc(cb.name);
  const act=pgMode()&&r.pages?(r.pg>=r.pages?['finish','Mark as finished']:null):n&&c<n?['nextch','Finished chapter']:['finish','Mark as finished'];
- return `<section class="now cmp${line?' line':''}"><div class="cv" ${cvAttrs(r)}></div><div class="nb"><div class="lbl">Currently reading</div><h2>${esc(r.t)}</h2><p class="by">${esc(r.a)} · ${sub}</p>${clubChip(r)}${ticks}<div class="cact">${act?`<button class="btn pri" data-act="${act[0]}" data-id="${esc(r.id)}">${esc(act[1])}</button>`:''}<button class="btn mor" data-act="book" data-id="${esc(r.id)}" aria-label="More for ${esc(r.t)}">\u22ef</button></div></div></section>`}
+ return `<section class="now cmp${line?' line':''}"><div class="cv" ${cvAttrs(r)}></div><div class="nb"><div class="lbl">Currently reading</div><h2>${esc(r.t)}</h2><p class="by">${esc(r.a)} · ${sub}</p>${clubChip(r)}${ticks}<div class="cact">${rdCan(r)?`<button class="btn pri rdgo" data-act="rdopen" data-id="${esc(r.id)}">Continue reading</button>`:''}${act?`<button class="btn${rdCan(r)?'':' pri'}" data-act="${act[0]}" data-id="${esc(r.id)}">${esc(act[1])}</button>`:''}<button class="btn mor" data-act="book" data-id="${esc(r.id)}" aria-label="More for ${esc(r.t)}">\u22ef</button></div></div></section>`}
 function heroRoomy(r){const n=r.chapters&&r.chapters.length,c=r.cur;
  return `<section class="now"><div class="cv" ${cvAttrs(r)}></div><div><div class="lbl">Currently reading</div><h2>${esc(r.t)}</h2><p class="by">${esc(r.a)}</p>${clubChip(r)}`+
   (pgMode()&&r.pages?`<div class="chap">Page ${r.pg||0} of ${r.pages}<small>${progress(r)}% read${n&&c<n?' · chapter '+(c+1)+' of '+n:''}</small></div><div class="bar" style="max-width:420px;margin:12px 0"><i style="width:${progress(r)}%;background:var(--page-orange);display:block;height:100%"></i></div><div class="pgform"><label>Now on page <input type="number" inputmode="numeric" min="0" max="${r.pages}" value="${r.pg||0}" aria-label="Current page"></label><button class="btn pri" data-act="setpg" data-id="${esc(r.id)}">Update page</button></div>`
    :n?`<div class="chap">${c<n?'Chapter '+(c+1)+' of '+n:'Ready to mark as finished'}${r.chapters[c]?'<small>'+esc(r.chapters[c])+'</small>':''}</div><div class="ticks">${r.chapters.map((_,i)=>`<span class="${i<c?'done':i===c?'cur':''}"></span>`).join('')}</div>`
    :`<div class="chap">${progress(r)}% read</div><div class="bar" style="max-width:420px;margin:12px 0"><i style="width:${progress(r)}%;background:var(--page-orange);display:block;height:100%"></i></div>`)+
-  `<div class="btnrow">${pgMode()&&r.pages?(r.pg>=r.pages?`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`:''):n&&c<n?`<button class="btn pri" data-act="nextch" data-id="${esc(r.id)}">Finished this chapter</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`}<button class="btn" data-act="note" data-id="${esc(r.id)}">Add a note</button><button class="btn" data-act="book" data-id="${esc(r.id)}">Details</button></div></div></section>`}
+  `<div class="btnrow">${rdCan(r)?`<button class="btn pri" data-act="rdopen" data-id="${esc(r.id)}">Continue reading</button>`:''}${pgMode()&&r.pages?(r.pg>=r.pages?`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`:''):n&&c<n?`<button class="btn pri" data-act="nextch" data-id="${esc(r.id)}">Finished this chapter</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`}<button class="btn" data-act="note" data-id="${esc(r.id)}">Add a note</button><button class="btn" data-act="book" data-id="${esc(r.id)}">Details</button></div></div></section>`}
 function alsoRows(rest){if(!rest.length)return '';
  const row=b=>{const n=b.chapters&&b.chapters.length,c=b.cur,fin=n&&c<n&&!(pgMode()&&b.pages),sub=fin?'Chapter '+(c+1)+' of '+n:progress(b)+'%';
   return `<div class="alr"><button type="button" class="alm" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${sub} \u00b7 ${clubOf(b)?esc(clubOf(b).name):'on your own'}</small></span>${fin?'':'<span class="chev" aria-hidden="true">\u203a</span>'}</button>${fin?`<button type="button" class="btn alf" data-act="nextch" data-id="${esc(b.id)}">Finished chapter</button>`:''}</div>`};
@@ -1826,7 +1856,7 @@ function notesHTML(b){return b.notes.length?`<ol class="nlist">${b.notes.map(n=>
 function openBook(id,focusNote){const b=bk(id);if(!b)return;const n=b.chapters&&b.chapters.length;
  bd.dataset.id=id;
  bd.innerHTML=`<div class="dq"><div class="big" ${cvAttrs(b)} style="background-color:${col(b)}"></div><div><h4>${esc(b.t)}</h4><div class="sub">${esc(b.a)}${b.pages?' · '+b.pages+' pages':''}</div>${b.tags.length?`<div class="tags" style="margin-top:10px">${b.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div id="bmeta"></div>
- <div class="fld"><label>Shelf<select data-f="shelf">${Object.entries(SH).map(([k,v])=>`<option value="${k}"${b.shelf===k?' selected':''}>${v}</option>`).join('')}</select></label></div>${findLinks(b.t,b.a)}
+ <div class="fld"><label>Shelf<select data-f="shelf">${Object.entries(SH).map(([k,v])=>`<option value="${k}"${b.shelf===k?' selected':''}>${v}</option>`).join('')}</select></label></div>${findLinks(b.t,b.a)}${rdBlock(b)}
  ${b.shelf==='finished'?`<div class="fld"><label>Rating style<select data-f="method"><option value=""${!b.method?' selected':''}>Auto (${isRom(b)?'chili peppers for romance':'stars'})</option><option value="stars"${b.method==='stars'?' selected':''}>Stars</option><option value="chili"${b.method==='chili'?' selected':''}>Chili peppers</option></select></label></div>${raterBlock(b,'overall','Overall')}<details class="rank"><summary>Rank the details</summary>${CATS.map(([c,l])=>raterBlock(b,c,l)).join('')}</details>`:''}
  ${b.shelf!=='want'?`<div class="dates">${b.shelf!=='want'?`<div class="fld"><label>Started on<input type="date" data-f="started" value="${b.started||''}" max="${TODAY}"></label></div>`:''}${b.shelf==='finished'?`<div class="fld"><label>Finished on<input type="date" data-f="fin" value="${b.fin||''}" max="${TODAY}"></label></div>`:''}</div>`:''}
  ${b.shelf==='reading'?`<div class="fld"><span class="lbl2">Track progress by</span><div class="seg" role="group" aria-label="Track progress by"><button type="button" class="${pgMode()?'':'on'}" data-act="track" data-v="chapters" aria-pressed="${!pgMode()}">Chapters</button><button type="button" class="${pgMode()?'on':''}" data-act="track" data-v="pages" aria-pressed="${pgMode()}">Pages</button></div></div>`+(pgMode()?(b.pages?`<div class="fld"><label>Current page <output>${b.pg||0} of ${b.pages}</output><input type="range" min="0" max="${b.pages}" step="1" value="${b.pg||0}" data-f="pg"></label><label class="pgnum">Or type it <input type="number" inputmode="numeric" min="0" max="${b.pages}" value="${b.pg||0}" data-f="pgn"></label><p class="hint" style="margin:6px 0 0">${progress(b)}% read${n?' · about chapter '+Math.min(n,(b.cur||0)+1)+' of '+n:''}</p></div>`:`<div class="fld"><label>Total pages<input type="number" inputmode="numeric" min="1" max="20000" placeholder="e.g. 320" data-f="pages"></label><p class="hint" style="margin:6px 0 0">Add the page count to track by page.</p></div>`):(n?`<div class="fld"><label>Chapters finished <output>${b.cur} of ${n}</output><input type="range" min="0" max="${n}" step="1" value="${b.cur}" data-f="cur"></label>${b.pages?`<p class="hint" style="margin:6px 0 0">About page ${b.pg||0} of ${b.pages} · ${progress(b)}% read</p>`:''}</div>`:`<div class="fld"><label>Progress <output>${b.pr||0}%</output><input type="range" min="0" max="100" step="1" value="${b.pr||0}" data-f="pr"></label></div>`)):''}
@@ -1886,7 +1916,7 @@ function vClubs(){
   <div class="chap">${esc(mile)}<small>${sub}</small></div>
   <div class="ticks" aria-hidden="true">${b.chapters.map((_,i)=>`<span class="${i<me?'done':i===me?'cur':''}"></span>`).join('')}</div>
   <p class="by" style="margin:6px 0 0">You are on chapter ${Math.min(me+1,n||1)} of ${n}</p>${nudgeLine(cl,me)}
-  <div class="btnrow">${me<n?`<button class="btn pri" data-act="clubnext" data-id="${esc(b.id)}">Finished chapter ${me+1}</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(b.id)}">Mark book finished</button>${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="finishpick" data-id="${esc(cl.id)}">Close the book for the club</button>`:''}`}${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="renclub" data-id="${esc(cl.id)}">Rename club</button>`:''}<button class="btn" data-act="delclub" data-id="${cl.id}">Leave club</button></div></section>
+  <div class="btnrow">${rdCan(b)?`<button class="btn pri" data-act="rdopen" data-id="${esc(b.id)}">Read it here</button>`:''}${me<n?`<button class="btn${rdCan(b)?'':' pri'}" data-act="clubnext" data-id="${esc(b.id)}">Finished chapter ${me+1}</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(b.id)}">Mark book finished</button>${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="finishpick" data-id="${esc(cl.id)}">Close the book for the club</button>`:''}`}${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="renclub" data-id="${esc(cl.id)}">Rename club</button>`:''}<button class="btn" data-act="delclub" data-id="${cl.id}">Leave club</button></div></section>
  <section class="card"><h3 class="ct">Members <small>${mem.length}</small></h3>${mem.map(m=>`<div class="mem"><span class="av${m.me?' me':''}">${esc(initials(m.n))}</span><span class="mn">${esc(m.n)}</span><span class="mp">Chapter ${Math.min(nn(m.ch)+1,n||1)}</span><span class="bar"><i style="width:${n?Math.min(100,nn(m.ch)/n*100):0}%"></i></span></div>`).join('')}</section></div>
  <section class="card" style="margin-top:16px"><div class="pagehead" style="margin-bottom:10px"><h3 class="ct" style="margin:0">Discussion</h3><label class="chsel">Chapter <select data-act="chsel">${b.chapters.map((t,i)=>`<option value="${i+1}"${i+1===cch?' selected':''}>${i+1}${i+1>me?' (locked)':''}</option>`).join('')}</select></label></div>
  ${locked?`<div class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Chapter ${cch} is locked</b><br><small>${cloud.user?'Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read the comments.':posts.length+' comment'+(posts.length===1?'':'s')+' waiting. Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read them.'}</small></div></div>`
@@ -2037,6 +2067,8 @@ document.addEventListener('click',e=>{
  const q=e.target.closest('[data-q]');if(q)return queueAct(q.dataset.q);
  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id||(el.closest('#bd')?bd.dataset.id:undefined),b=id&&bk(id);
  if(a==='book')openBook(id);
+ else if(a==='rdopen')rdOpen(id);
+ else if(a==='rdrm'){rdDel(id).then(()=>{toast('Epub removed from this phone');openBook(id)})}
  else if(a==='note')openBook(id,true);
  else if(a==='close-dlg')el.closest('dialog').close();
  else if(a==='rate'&&b){const f=el.dataset.f,k=method(b);let v=+el.dataset.v;
@@ -2319,6 +2351,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-01',date:'December 1, 2026',title:'Read inside Readers (test)',items:[
+  ['New','Testing: open a book on your shelf, choose Add an epub from this phone, and read it right here. Tap the middle of the page to hide the menu, swipe or scroll, and use Focus to lock the screen. The book file stays on your phone and is never uploaded. Finishing a chapter in the reader updates your shelf and your club.']]},
  {id:'2026-11-30e',date:'November 30, 2026',title:'Feedback',items:[
   ['Improved','The feedback boxes now say where your message goes. It is sent straight to Joe, who builds Readers, and no one else can read it.']]},
  {id:'2026-11-30d',date:'November 30, 2026',title:'Themes',items:[
@@ -2783,5 +2817,6 @@ theme(store.get('readers.theme',matchMedia('(prefers-color-scheme: dark)').match
 /* ---------- first paint: the cloud path renders from onSession, every other path renders here ---------- */
 /* Without this the page stays blank whenever window.supabase never arrives: offline, a blocked CDN, or an ad blocker. */
 if(!cloud.on)render();
+rdLoad();
 setTimeout(()=>{if(!main.innerHTML)render()},3000);
 </script></body></html>
