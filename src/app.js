@@ -483,7 +483,9 @@ function rdOpen(id){const b=bk(id);if(!b||!rdCan(b)||document.getElementById('rd
  const f=document.createElement('iframe');f.title='Reader';f.style.cssText='border:0;width:100%;height:100%;display:block';
  f.src='reader.html?id='+encodeURIComponent(id)+'&title='+encodeURIComponent(b.t)+'&fin='+(rdCanFin(b)?1:0);
  ov.appendChild(f);document.body.appendChild(ov);document.documentElement.style.overflow='hidden'}
-function rdClose(){const o=document.getElementById('rdov');if(o)o.remove();document.documentElement.style.overflow='';render()}
+function rdPages(id,n){const b=bk(id);n=Math.round(+n);if(!b||!(n>0)||n>20000||b.pagesMan||b.pages===n)return;const old=b.pages;b.pages=n;b.pagesEpub=true;if(old&&b.pg!=null)b.pg=Math.round(b.pg/old*n);else if(b.pr)b.pg=Math.round(b.pr*n/100);save();RDPG=n}
+let RDPG=0;
+function rdClose(){const o=document.getElementById('rdov');if(o)o.remove();document.documentElement.style.overflow='';render();if(RDPG){toast('Page count set to '+RDPG+' from your epub');RDPG=0}}
 function rdFinish(id){const b=bk(id);if(!b||!rdCanFin(b))return;if(clubOf(b))clubNext(id);else{setCh(b,b.cur+1);save();render()}
  const f=document.querySelector('#rdov iframe');if(f&&f.contentWindow)f.contentWindow.postMessage({t:'rd-canfin',v:rdCanFin(b)},location.origin)}
 async function rdAttach(id,file){if(!/\.epub$/i.test(file.name)&&file.type!=='application/epub+zip')return toast('Only epub files for now');
@@ -491,7 +493,7 @@ async function rdAttach(id,file){if(!/\.epub$/i.test(file.name)&&file.type!=='ap
  try{await rdPut(id,file)}catch(e){return toast('Not enough space on this phone to save that book')}
  rdOpen(id)}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const m=e.data;
- if(m.t==='rd-close')rdClose();else if(m.t==='rd-finish')rdFinish(m.id);
+ if(m.t==='rd-close')rdClose();else if(m.t==='rd-finish')rdFinish(m.id);else if(m.t==='rd-pages')rdPages(m.id,m.n);
  else if(m.t==='rd-bad'){rdClose();rdDel(m.id).then(()=>{toast('That epub would not open. Copy protected books cannot be read here.');render()})}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rdfile){const f=t.files&&t.files[0];t.value='';if(f)rdAttach(t.dataset.rdfile,f)}});
 function rdBlock(b){if(!RDOK||b.shelf==='finished')return '';
@@ -624,7 +626,7 @@ function notesHTML(b){return b.notes.length?`<ol class="nlist">${b.notes.map(n=>
 function openBook(id,focusNote){const b=bk(id);if(!b)return;const n=b.chapters&&b.chapters.length;
  bd.dataset.id=id;
  bd.innerHTML=`<div class="dq"><div class="big" ${cvAttrs(b)} style="background-color:${col(b)}"></div><div><h4>${esc(b.t)}</h4><div class="sub">${esc(b.a)}${b.pages?' · '+b.pages+' pages':''}</div>${b.tags.length?`<div class="tags" style="margin-top:10px">${b.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div id="bmeta"></div>
- <div class="fld"><label>Shelf<select data-f="shelf">${Object.entries(SH).map(([k,v])=>`<option value="${k}"${b.shelf===k?' selected':''}>${v}</option>`).join('')}</select></label></div>${findLinks(b.t,b.a)}${rdBlock(b)}
+ <div class="fld"><label>Shelf<select data-f="shelf">${Object.entries(SH).map(([k,v])=>`<option value="${k}"${b.shelf===k?' selected':''}>${v}</option>`).join('')}</select></label></div>${findLinks(b.t,b.a)}${b.shelf==='reading'&&pgMode()&&!b.pages?'':`<div class="fld"><label>Total pages<input type="number" inputmode="numeric" min="1" max="20000" placeholder="e.g. 320" value="${b.pages||''}" data-f="pages"></label>${b.pagesEpub?'<p class="hint" style="margin:6px 0 0">Counted from your epub. Change it if your edition differs.</p>':''}</div>`}${rdBlock(b)}
  ${b.shelf==='finished'?`<div class="fld"><label>Rating style<select data-f="method"><option value=""${!b.method?' selected':''}>Auto (${isRom(b)?'chili peppers for romance':'stars'})</option><option value="stars"${b.method==='stars'?' selected':''}>Stars</option><option value="chili"${b.method==='chili'?' selected':''}>Chili peppers</option></select></label></div>${raterBlock(b,'overall','Overall')}<details class="rank"><summary>Rank the details</summary>${CATS.map(([c,l])=>raterBlock(b,c,l)).join('')}</details>`:''}
  ${b.shelf!=='want'?`<div class="dates">${b.shelf!=='want'?`<div class="fld"><label>Started on<input type="date" data-f="started" value="${b.started||''}" max="${TODAY}"></label></div>`:''}${b.shelf==='finished'?`<div class="fld"><label>Finished on<input type="date" data-f="fin" value="${b.fin||''}" max="${TODAY}"></label></div>`:''}</div>`:''}
  ${b.shelf==='reading'?`<div class="fld"><span class="lbl2">Track progress by</span><div class="seg" role="group" aria-label="Track progress by"><button type="button" class="${pgMode()?'':'on'}" data-act="track" data-v="chapters" aria-pressed="${!pgMode()}">Chapters</button><button type="button" class="${pgMode()?'on':''}" data-act="track" data-v="pages" aria-pressed="${pgMode()}">Pages</button></div></div>`+(pgMode()?(b.pages?`<div class="fld"><label>Current page <output>${b.pg||0} of ${b.pages}</output><input type="range" min="0" max="${b.pages}" step="1" value="${b.pg||0}" data-f="pg"></label><label class="pgnum">Or type it <input type="number" inputmode="numeric" min="0" max="${b.pages}" value="${b.pg||0}" data-f="pgn"></label><p class="hint" style="margin:6px 0 0">${progress(b)}% read${n?' · about chapter '+Math.min(n,(b.cur||0)+1)+' of '+n:''}</p></div>`:`<div class="fld"><label>Total pages<input type="number" inputmode="numeric" min="1" max="20000" placeholder="e.g. 320" data-f="pages"></label><p class="hint" style="margin:6px 0 0">Add the page count to track by page.</p></div>`):(n?`<div class="fld"><label>Chapters finished <output>${b.cur} of ${n}</output><input type="range" min="0" max="${n}" step="1" value="${b.cur}" data-f="cur"></label>${b.pages?`<p class="hint" style="margin:6px 0 0">About page ${b.pg||0} of ${b.pages} · ${progress(b)}% read</p>`:''}</div>`:`<div class="fld"><label>Progress <output>${b.pr||0}%</output><input type="range" min="0" max="100" step="1" value="${b.pr||0}" data-f="pr"></label></div>`)):''}
@@ -642,7 +644,7 @@ bd.addEventListener('change',e=>{const b=bk(bd.dataset.id),f=e.target.dataset.f;
  else if(f==='cur'){setCh(b,v);save();setTimeout(()=>openBook(b.id),0)}
  else if(f==='pr'){b.pr=+v;save()}
  else if(f==='pg'||f==='pgn'){setPg(b,v);save();setTimeout(()=>openBook(b.id),0)}
- else if(f==='pages'){const n=Math.round(+v);if(n>0){b.pages=n;b.pg=Math.round((b.pr||0)*n/100);save();setTimeout(()=>openBook(b.id),0)}}
+ else if(f==='pages'){const n=Math.round(+v);if(n>0){const old=b.pages;b.pages=n;b.pg=old&&b.pg!=null?Math.round(b.pg/old*n):Math.round((b.pr||0)*n/100);b.pagesMan=true;b.pagesEpub=false;save();setTimeout(()=>openBook(b.id),0)}}
  else if(f==='custom'){const n=e.target.dataset.name;b.custom=e.target.checked?[...new Set([...b.custom,n])]:b.custom.filter(x=>x!==n);save()}});
 bd.addEventListener('close',()=>{render()});
 dq.addEventListener('close',()=>{demoStop();render()});

@@ -31,7 +31,7 @@ Hi, it is Joe. I am testing a way to read a book inside Readers, so your progres
 - Your place in the book is saved on this phone only, so another device starts from the beginning.
 - If your phone clears its browser storage, add the epub again.
 - Only epub files work for now. Copy protected (DRM) books will not open.
-- Page numbers are estimates, because an epub has no fixed pages. They change if you change the text size.
+- Page numbers are estimates based on how much text the book has, so they may not match the printed book. The first time you open a book, Readers fills in its page count from the epub. You can change it any time in the book's details.
 - Use the arrow at the top of the reader to go back. The back gesture on your phone may leave Readers instead.
 - If a book has a different number of chapters in Readers than in the epub, Finished chapter still moves you forward by one.
 
