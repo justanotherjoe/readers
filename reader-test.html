@@ -32,8 +32,8 @@ h1{font-size:28px;margin:0}
 .hid #top{transform:translateY(-110%)}.hid #bot{transform:translateY(110%)}
 .row{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}.row b{color:var(--ink)}
 #backp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:7;display:none;border:0;border-radius:20px;padding:10px 16px;background:#1E1B16;color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}#backp.on{display:block}.seg i.d{background:var(--grn)}.seg i.c{background:var(--org)}
-#view{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:calc(112px + env(safe-area-inset-bottom));padding:0 6px}
-.full #view{top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px)}
+#view{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);padding:0 6px}#top,#bot{box-shadow:0 0 22px rgba(0,0,0,.18)}
+
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-radius:24px 24px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);display:none;max-height:80%;overflow:auto}
 .sheet.on{display:block}.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:8;display:none}.scrim.on{display:block}
 .lab{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--sub);margin:16px 0 8px}
@@ -69,7 +69,7 @@ h1{font-size:28px;margin:0}
 <div class="lab">TEXT SIZE</div><div class="chips"><button class="chip" data-fs="-10">A&minus;</button><button class="chip" disabled id="fsv"></button><button class="chip" data-fs="10">A+</button></div>
 <div class="lab">FONT</div><div class="chips" id="fonts"><button class="chip" data-font="Georgia,serif">Serif</button><button class="chip" data-font="system-ui,sans-serif">Sans</button></div>
 <div class="lab">THEME</div><div class="chips" id="themes"><button class="chip" data-th="paper">Cotton paper</button><button class="chip" data-th="light">Light</button><button class="chip" data-th="sepia">Sepia</button><button class="chip" data-th="night">Night</button></div>
-<div class="lab">VIEW</div><div class="chips"><button class="chip" id="fullb">Hide bars while reading</button></div><div class="chips" style="margin-top:8px"><button class="chip" id="focusb">Focus mode: swipe only, hold middle to unlock</button></div>
+<div class="lab">LAYOUT</div><div class="chips" id="modes"><button class="chip" data-mode="paged">Swipe pages</button><button class="chip" data-mode="scroll">Scroll down</button></div><div class="lab">FOCUS</div><div class="chips"><button class="chip" id="focusb">Lock the screen. Hold the middle to unlock</button></div>
 <div class="sub" style="margin-top:14px">Page numbers are estimates. An epub has no fixed pages, so Readers counts screens at your text size.</div></div>
 <div class="sheet" id="toc"><div class="tabs"><button data-tab="ch">Chapters</button><button data-tab="pg">Pages</button><button data-tab="bm">Bookmarks</button></div><div id="tab"></div></div>
 <div id="end"><h2 id="endh"></h2><div class="sub" style="margin-bottom:16px">Mark it finished and Readers updates your shelf and your club in one tap. (Test page: this only saves here.)</div><button class="btn" style="width:100%;height:52px;margin-bottom:10px" id="fin">Finished chapter</button><button class="btn o" style="width:100%;background:rgba(128,110,70,.15);border-color:transparent;color:var(--ink)" id="keep">Keep reading</button></div>
@@ -97,9 +97,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 (function(){
 const $=s=>document.querySelector(s);
 const PREF='rtest.prefs',POS='rtest.pos.';
-let prefs=Object.assign({fs:110,font:'Georgia,serif',th:'paper',full:false},JSON.parse(localStorage.getItem(PREF)||'{}'));
+let prefs=Object.assign({fs:110,font:'Georgia,serif',th:'paper',mode:'paged'},JSON.parse(localStorage.getItem(PREF)||'{}'));
 let book=null,rend=null,cur=null,spine=[],toc=[],done={},bms=[],bid=null,idx=0,locsReady=false,starts=[];
-let focus=false,lpT=null,swiped=0,backCfi=null,backT=null,tab='ch';
+let prevIdx=null,endTarget=0,focus=false,lpT=null,swiped=0,backCfi=null,backT=null,tab='ch';
 function save(){localStorage.setItem(PREF,JSON.stringify(prefs))}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -112,12 +112,12 @@ function getPos(){return JSON.parse(localStorage.getItem(POS+bid)||'{}')}
 function setPos(o){localStorage.setItem(POS+bid,JSON.stringify(Object.assign(getPos(),o)))}
 /* theme */
 const TH={paper:['#F5EFE1','#1E1B16'],light:['#ffffff','#111111'],sepia:['#EBDCBC','#3B2F1E'],night:['#1B1612','#E8DFCC']};
-function applyTheme(){document.body.className='t-'+prefs.th;$('#rd').classList.toggle('full',prefs.full||focus)}
+function applyTheme(){document.body.className='t-'+prefs.th}
 function styleRend(){if(!rend)return;const t=TH[prefs.th];
-  rend.themes.default({'html,body':{background:t[0]+' !important',color:t[1]+' !important'},'body':{'font-family':prefs.font+' !important','line-height':'1.6 !important','padding':'0 !important','-webkit-user-select':(focus?'none':'auto')+' !important','user-select':(focus?'none':'auto')+' !important','-webkit-touch-callout':(focus?'none':'default')+' !important'},'p':{'line-height':'1.6 !important'},'a':{color:'inherit !important'}});
+  rend.themes.default({'html,body':{background:t[0]+' !important',color:t[1]+' !important'},'body':{'font-family':prefs.font+' !important','line-height':'1.6 !important','padding':(prefs.mode==='scroll'?'0 22px':'0')+' !important','-webkit-user-select':(focus?'none':'auto')+' !important','user-select':(focus?'none':'auto')+' !important','-webkit-touch-callout':(focus?'none':'default')+' !important'},'p':{'line-height':'1.6 !important'},'a':{color:'inherit !important'}});
   rend.themes.fontSize(prefs.fs+'%')}
 function syncSettingsUI(){$('#fsv').textContent=prefs.fs+'%';document.querySelectorAll('#fonts .chip').forEach(b=>b.classList.toggle('s',b.dataset.font===prefs.font));
-  document.querySelectorAll('#themes .chip').forEach(b=>b.classList.toggle('s',b.dataset.th===prefs.th));$('#fullb').classList.toggle('s',prefs.full)}
+  document.querySelectorAll('#themes .chip').forEach(b=>b.classList.toggle('s',b.dataset.th===prefs.th));document.querySelectorAll('#modes .chip').forEach(b=>b.classList.toggle('s',b.dataset.mode===prefs.mode))}
 /* library */
 async function drawLib(){const L=await dbAll();const el=$('#books');el.innerHTML='';
   if(!L.length){el.innerHTML='<div class="sub">No books yet. Add an epub to start.</div>';return}
@@ -137,22 +137,25 @@ function showScr(n){$('#lib').classList.toggle('on',n==='lib');$('#rd').classLis
 async function openBook(b){bid=b.id;showScr('rd');$('#tt').textContent=b.title;
   const pos=getPos();done=pos.done||{};bms=pos.bms||[];locsReady=false;starts=[];cur=null;
   if(rend){try{rend.destroy()}catch(e){}}if(book){try{book.destroy()}catch(e){}}
-  $('#view').innerHTML='';book=ePub(b.data.slice(0));
-  rend=book.renderTo('view',{width:'100%',height:'100%',flow:'paginated',spread:'none',allowScriptedContent:false});
-  styleRend();await book.ready;spine=[];book.spine.each(s=>spine.push(s));
+  book=ePub(b.data.slice(0));await book.ready;spine=[];book.spine.each(s=>spine.push(s));
   const nav=await book.loaded.navigation;toc=nav.toc||[];
-  rend.on('relocated',onReloc);
-  rend.on('click',e=>{if(focus||Date.now()-swiped<400)return;const w=$('#view').clientWidth;const x=e.clientX!=null?e.clientX:0;
+  makeRend(pos.cfi);$('#rd').classList.add('hid');
+  if(!localStorage.getItem('rtest.hint')){localStorage.setItem('rtest.hint','1');toast('Tap the middle of the page for controls')}
+  book.locations.generate(1200).then(()=>{locsReady=true;computeStarts();paint(cur)}).catch(()=>{});
+  syncSettingsUI()}
+function makeRend(cfi){const scroll=prefs.mode==='scroll';
+  if(rend){try{rend.destroy()}catch(e){}}$('#view').innerHTML='';prevIdx=null;
+  rend=book.renderTo('view',scroll?{width:'100%',height:'100%',flow:'scrolled',manager:'continuous',allowScriptedContent:false}:{width:'100%',height:'100%',flow:'paginated',spread:'none',allowScriptedContent:false});
+  styleRend();rend.on('relocated',onReloc);
+  rend.on('click',e=>{if(focus||Date.now()-swiped<400)return;if(scroll){toggleBars();return}const w=$('#view').clientWidth;const x=e.clientX!=null?e.clientX:0;
     if(x<w*0.28)rend.prev();else if(x>w*0.72)rend.next();else toggleBars()});
   let tx=0,ty=0;
   rend.on('touchstart',e=>{const t=e.changedTouches[0];tx=t.screenX;ty=t.screenY;clearTimeout(lpT);if(focus){const w=$('#view').clientWidth;const cx=t.clientX%w;if(cx>w*0.25&&cx<w*0.75)lpT=setTimeout(()=>setFocus(false),650)}});
   rend.on('touchmove',e=>{const t=e.changedTouches[0];if(Math.abs(t.screenX-tx)>12||Math.abs(t.screenY-ty)>12)clearTimeout(lpT)});
-  rend.on('touchend',e=>{clearTimeout(lpT);const t=e.changedTouches[0];const dx=t.screenX-tx,dy=t.screenY-ty;
+  rend.on('touchend',e=>{clearTimeout(lpT);if(scroll)return;const t=e.changedTouches[0];const dx=t.screenX-tx,dy=t.screenY-ty;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();dx<0?rend.next():rend.prev()}});
-  rend.on('keydown',k=>{if(k.key==='ArrowRight')rend.next();if(k.key==='ArrowLeft')rend.prev()});
-  rend.display(pos.cfi||undefined);
-  book.locations.generate(1200).then(()=>{locsReady=true;computeStarts();paint(cur)}).catch(()=>{});
-  syncSettingsUI()}
+  rend.on('keydown',k=>{if(!scroll){if(k.key==='ArrowRight')rend.next();if(k.key==='ArrowLeft')rend.prev()}});
+  rend.display(cfi||undefined)}
 function toggleBars(){if(focus)return;$('#rd').classList.toggle('hid')}
 function si(t){const h=(t.href||'').split('#')[0];return spine.findIndex(s=>h&&(s.href===h||h.endsWith(s.href)||s.href.endsWith(h)))}
 function computeStarts(){starts=[];const L=book.locations._locations||[];if(!L.length)return;
@@ -164,7 +167,8 @@ function curLi(){return locsReady&&cur?book.locations.locationFromCfi(cur.start.
 function onReloc(loc){cur=loc;idx=loc.start.index;const d=loc.start.displayed;
   let pct=0;if(locsReady)pct=Math.round(book.locations.percentageFromCfi(loc.start.cfi)*100);
   setPos({cfi:loc.start.cfi,chIdx:idx,pct:locsReady?pct:(getPos().pct||0)});paint(loc);
-  const end=d.page===d.total&&d.total>0&&!done[idx];
+  if(prefs.mode==='scroll'){if(prevIdx!=null&&idx===prevIdx+1&&!done[prevIdx]&&!focus&&!$('#end').classList.contains('on')){endTarget=prevIdx;showEnd()}prevIdx=idx;return}
+  endTarget=idx;const end=d.page===d.total&&d.total>0&&!done[idx];
   if(end&&!$('#end').classList.contains('on')&&!onReloc.skip&&!focus){setTimeout(()=>{if(cur&&cur.start.index===idx&&cur.start.displayed.page===cur.start.displayed.total&&!done[idx]&&!focus)showEnd()},700)}}
 function paint(loc){if(!loc)return;
   if(!locsReady){$('#pg').innerHTML='<b>Counting pages…</b>';$('#left').textContent='';$('#pl').innerHTML='';return}
@@ -208,9 +212,9 @@ $('#bk').onclick=()=>{if(focus)setFocus(false);closeAll();$('#end').classList.re
 document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{prefs.fs=Math.min(200,Math.max(70,prefs.fs+Number(b.dataset.fs)));save();styleRend();syncSettingsUI()});
 document.querySelectorAll('[data-font]').forEach(b=>b.onclick=()=>{prefs.font=b.dataset.font;save();styleRend();syncSettingsUI()});
 document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{prefs.th=b.dataset.th;save();applyTheme();styleRend();syncSettingsUI()});
-$('#fullb').onclick=()=>{prefs.full=!prefs.full;save();applyTheme();syncSettingsUI();if(rend)setTimeout(()=>rend.resize(),50)};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(prefs.mode===b.dataset.mode)return;prefs.mode=b.dataset.mode;save();const c=cur&&cur.start.cfi;closeAll();makeRend(c);syncSettingsUI();toast(prefs.mode==='scroll'?'Scrolling down. Tap the page for controls.':'Swipe or tap the edges to turn pages')});
 function setFocus(on){focus=on;closeAll();$('#end').classList.remove('on');$('#backp').classList.remove('on');
-  $('#rd').classList.toggle('hid',on);applyTheme();
+  if(on)$('#rd').classList.add('hid');else $('#rd').classList.remove('hid');applyTheme();
   if(rend){styleRend();setTimeout(()=>rend.resize(),60)}
   if(navigator.vibrate)try{navigator.vibrate(on?20:[20,40,20])}catch(e){}
   toast(on?'Focus mode on. Swipe to turn pages. Hold the middle of the page to unlock.':'Unlocked')}
@@ -218,7 +222,7 @@ $('#focusb').onclick=()=>setFocus(true);
 document.addEventListener('keydown',k=>{if(!rend||!$('#rd').classList.contains('on'))return;if(k.key==='Escape'&&focus)setFocus(false);if(k.key==='ArrowRight')rend.next();if(k.key==='ArrowLeft')rend.prev()});
 function showEnd(){$('#endh').textContent='You reached the end of this chapter';$('#end').classList.add('on')}
 $('#keep').onclick=()=>{$('#end').classList.remove('on');onReloc.skip=true;setTimeout(()=>onReloc.skip=false,1500)};
-$('#fin').onclick=()=>{done[idx]=true;setPos({done});$('#end').classList.remove('on');paint(cur);toast('Chapter marked finished');rend.next()};
+$('#fin').onclick=()=>{done[endTarget]=true;setPos({done});$('#end').classList.remove('on');paint(cur);toast('Chapter marked finished');if(prefs.mode!=='scroll')rend.next()};
 applyTheme();drawLib();window.__rt={get rend(){return rend},prefs};
 })();
 
