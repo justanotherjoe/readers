@@ -31,7 +31,7 @@ h1{font-size:28px;margin:0}
 #bot{bottom:0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .hid #top{transform:translateY(-110%)}.hid #bot{transform:translateY(110%)}
 .row{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}.row b{color:var(--ink)}
-.seg{display:flex;gap:3px;margin:8px 0}.seg i{flex:1;height:5px;border-radius:2px;background:var(--line)}.seg i.d{background:var(--grn)}.seg i.c{background:var(--org)}
+.seg{display:flex;gap:3px;margin:2px 0;height:30px;align-items:center;touch-action:none;user-select:none}.seg i{flex:1;height:6px;border-radius:2px;background:var(--line);transition:height .1s}.seg.drag i{height:12px}#backp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:7;display:none;border:0;border-radius:20px;padding:10px 16px;background:#1E1B16;color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}#backp.on{display:block}.seg i.d{background:var(--grn)}.seg i.c{background:var(--org)}
 #view{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:96px;padding:0 6px}
 .full #view{top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px)}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-radius:24px 24px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);display:none;max-height:80%;overflow:auto}
@@ -57,7 +57,7 @@ h1{font-size:28px;margin:0}
 <div id="top"><button id="bk" aria-label="Back to library">&#8592;</button><div class="tt" id="tt"></div><button id="tc" aria-label="Contents">&#9776;</button><button id="ts" aria-label="Text settings" style="font-family:Georgia,serif">Aa</button></div>
 <div id="view"></div>
 <div id="bot"><div class="row"><span id="pg"></span><span id="left"></span></div><div class="seg" id="seg"></div><div class="row"><span id="ch"></span><span id="bp"></span></div></div>
-<div class="scrim" id="scrim"></div>
+<button id="backp">&#8617; Back to where I was</button><div class="scrim" id="scrim"></div>
 <div class="sheet" id="set"><div style="font-size:20px;font-weight:700;margin-bottom:6px">Reading settings</div>
 <div class="lab">TEXT SIZE</div><div class="chips"><button class="chip" data-fs="-10">A&minus;</button><button class="chip" disabled id="fsv"></button><button class="chip" data-fs="10">A+</button></div>
 <div class="lab">FONT</div><div class="chips" id="fonts"><button class="chip" data-font="Georgia,serif">Serif</button><button class="chip" data-font="system-ui,sans-serif">Sans</button></div>
@@ -133,14 +133,18 @@ async function openBook(b){bid=b.id;showScr('rd');$('#tt').textContent=b.title;
   await book.ready;spine=[];book.spine.each(s=>spine.push(s));
   const nav=await book.loaded.navigation;toc=nav.toc||[];
   rend.on('relocated',onReloc);
-  rend.on('click',e=>{const w=$('#view').clientWidth;const x=e.clientX!=null?e.clientX:0;
+  rend.on('click',e=>{if(Date.now()-swiped<400)return;const w=$('#view').clientWidth;const x=e.clientX!=null?e.clientX:0;
     if(x<w*0.28)rend.prev();else if(x>w*0.72)rend.next();else toggleBars()});
+  let tx=0,ty=0;
+  rend.on('touchstart',e=>{const t=e.changedTouches[0];tx=t.screenX;ty=t.screenY});
+  rend.on('touchend',e=>{const t=e.changedTouches[0];const dx=t.screenX-tx,dy=t.screenY-ty;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();dx<0?rend.next():rend.prev()}});
   rend.on('keydown',k=>{if(k.key==='ArrowRight')rend.next();if(k.key==='ArrowLeft')rend.prev()});
   rend.display(pos.cfi||undefined);
   book.locations.generate(1200).then(()=>{locsReady=true;paint(cur)}).catch(()=>{});
   syncSettingsUI()}
 function toggleBars(){$('#rd').classList.toggle('hid')}
-let lastAtEnd=false;
+let lastAtEnd=false,swiped=0,backCfi=null,backT=null;
 function onReloc(loc){cur=loc;idx=loc.start.index;
   const d=loc.start.displayed;lastAtEnd=!!loc.atEnd||(d.page===d.total&&idx===spine.length-1);
   let pct=0;if(locsReady){pct=Math.round(book.locations.percentageFromCfi(loc.start.cfi)*100)}
@@ -173,6 +177,16 @@ $('#keep').onclick=()=>{$('#end').classList.remove('on');done[idx]=done[idx]||fa
 $('#fin').onclick=()=>{done[idx]=true;const p=JSON.parse(localStorage.getItem(POS+bid)||'{}');p.done=done;localStorage.setItem(POS+bid,JSON.stringify(p));$('#end').classList.remove('on');paint(cur);toast('Section '+(idx+1)+' marked finished');rend.next()};
 document.addEventListener('keydown',k=>{if(!rend||!$('#rd').classList.contains('on'))return;if(k.key==='ArrowRight')rend.next();if(k.key==='ArrowLeft')rend.prev()});
 applyTheme();drawLib();window.__rt={get rend(){return rend},prefs};
+
+(function(){const seg=document.querySelector('#seg');let on=false,pick=-1,from=null;
+  function at(e){const r=seg.getBoundingClientRect();const n=spine.length||1;return Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n)))}
+  seg.addEventListener('pointerdown',e=>{if(!spine.length)return;on=true;seg.setPointerCapture(e.pointerId);seg.classList.add('drag');from=cur&&cur.start.cfi;pick=at(e);document.querySelector('#ch').textContent='Jump to section '+(pick+1)});
+  seg.addEventListener('pointermove',e=>{if(!on)return;pick=at(e);document.querySelector('#ch').textContent='Jump to section '+(pick+1)});
+  function end(){if(!on)return;on=false;seg.classList.remove('drag');
+    if(pick>=0&&pick!==idx){backCfi=from;rend.display(spine[pick].href);const b=document.querySelector('#backp');b.classList.add('on');clearTimeout(backT);backT=setTimeout(()=>b.classList.remove('on'),9000)}else paint(cur)}
+  seg.addEventListener('pointerup',end);seg.addEventListener('pointercancel',end);
+  document.querySelector('#backp').onclick=()=>{if(backCfi)rend.display(backCfi);document.querySelector('#backp').classList.remove('on')};
+})();
 })();
 
 </script>
