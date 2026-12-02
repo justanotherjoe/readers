@@ -1360,7 +1360,7 @@ function vHelp(){if(!helpAt||Date.now()-helpAt>300000)loadHelp();
   note='<div class="card" style="margin-bottom:12px"><b>We could not find that topic.</b></div>'}
  return sh(helpBack('Back')+'<h2>How can we help?</h2>'+note+'<input id="hq" class="hsearch" type="search" placeholder="Search help, like “add a friend”" value="'+esc(helpQ)+'" autocomplete="off" aria-label="Search help"><div id="hbody">'+helpHomeBody()+'</div>')}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='hq'){helpQ=e.target.value;const b=$('#hbody');if(b)b.innerHTML=helpHomeBody()}});
-function helpCard(){if(S.helpHide)return '';if(!helpD&&!helpAt)loadHelp();return '<section class="helpcard helpbar"><span class="hbt"><b>New here?</b> Take the two minute tour</span><button type="button" class="hbo" data-act="helpstart">Open</button><button type="button" class="hbx" data-act="helpno" aria-label="Dismiss the tour">\u00d7</button></section>'}
+function helpCard(){if(S.helpHide)return '';if(!helpD&&!helpAt)loadHelp();return '<section class="helpcard helpbar"><span class="hbt"><b>New here?</b> Take the quick tour</span><button type="button" class="hbo" data-act="helpstart">Open</button><button type="button" class="hbx" data-act="helpno" aria-label="Dismiss the tour">\u00d7</button></section>'}
 const helpRow=()=>'<section class="card sec"><h3 class="ct">Help Center</h3><p class="hint" style="margin:0 0 10px">Guides for every part of Readers.</p><button class="btn pri" data-act="gohelp">Open Help Center</button></section>';
 
 /* ---------- feedback inbox (admin only, enforced by the database) ---------- */
