@@ -27,6 +27,7 @@ Hi, it is Joe. I am testing a way to read a book inside Readers, so your progres
 
 ## Good to know
 
+- As you read, your page and percent on the book card update on their own. Your chapter only moves forward when you tap **Finished chapter**, so your club stays spoiler free.
 - Your book file stays on your phone. It is never uploaded, and no one else can see it.
 - Your place in the book is saved on this phone only, so another device starts from the beginning.
 - If your phone clears its browser storage, add the epub again.

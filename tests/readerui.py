@@ -28,6 +28,8 @@ with sync_playwright() as p:
     cur1=pg.evaluate("bk(%r).cur"%bid)
     ok('Finished chapter advanced the app by one',cur1==cur0+1)
     fr.locator('#bk').click();pg.wait_for_timeout(500)
+    pr=pg.evaluate("(()=>{const b=bk('"+bid+"');return [b.pg,b.pages,b.pr]})()")
+    ok('book card follows reading position %s'%pr,pr[2]>0 and pr[0]>0 and pr[0]==min(pr[1],int(pr[2]/100*pr[1])+1) or abs(pr[0]-pr[2]/100*pr[1])<=1.5)
     pgs=pg.evaluate("bk('"+bid+"').pages")
     ok('epub set the page count (218 to %s)'%pgs,pgs!=218 and pgs>0)
     ok('book remembers pages came from epub',pg.evaluate("bk('"+bid+"').pagesEpub===true"))

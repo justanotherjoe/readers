@@ -1718,6 +1718,9 @@ function rdOpen(id){const b=bk(id);if(!b||!rdCan(b)||document.getElementById('rd
  ov.appendChild(f);document.body.appendChild(ov);document.documentElement.style.overflow='hidden'}
 function rdPages(id,n){const b=bk(id);n=Math.round(+n);if(!b||!(n>0)||n>20000||b.pagesMan||b.pages===n)return;const old=b.pages;b.pages=n;b.pagesEpub=true;if(old&&b.pg!=null)b.pg=Math.round(b.pg/old*n);else if(b.pr)b.pg=Math.round(b.pr*n/100);save();RDPG=n}
 let RDPG=0;
+function rdProg(id,p){const b=bk(id);p=+p;if(!b||!(p>=0&&p<=1)||b.shelf==='finished'||b.shelf==='dnf')return;
+ if(b.shelf==='want'&&p>0.01)setShelf(b,'reading');
+ b.pr=Math.round(p*100);if(b.pages)b.pg=Math.min(b.pages,Math.floor(p*b.pages)+1);save()}
 function rdClose(){const o=document.getElementById('rdov');if(o)o.remove();document.documentElement.style.overflow='';render();if(RDPG){toast('Page count set to '+RDPG+' from your epub');RDPG=0}}
 function rdFinish(id){const b=bk(id);if(!b||!rdCanFin(b))return;if(clubOf(b))clubNext(id);else{setCh(b,b.cur+1);save();render()}
  const f=document.querySelector('#rdov iframe');if(f&&f.contentWindow)f.contentWindow.postMessage({t:'rd-canfin',v:rdCanFin(b)},location.origin)}
@@ -1726,7 +1729,7 @@ async function rdAttach(id,file){if(!/\.epub$/i.test(file.name)&&file.type!=='ap
  try{await rdPut(id,file)}catch(e){return toast('Not enough space on this phone to save that book')}
  rdOpen(id)}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;const m=e.data;
- if(m.t==='rd-close')rdClose();else if(m.t==='rd-finish')rdFinish(m.id);else if(m.t==='rd-pages')rdPages(m.id,m.n);
+ if(m.t==='rd-close')rdClose();else if(m.t==='rd-finish')rdFinish(m.id);else if(m.t==='rd-pages')rdPages(m.id,m.n);else if(m.t==='rd-prog')rdProg(m.id,m.p);
  else if(m.t==='rd-bad'){rdClose();rdDel(m.id).then(()=>{toast('That epub would not open. Copy protected books cannot be read here.');render()})}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.rdfile){const f=t.files&&t.files[0];t.value='';if(f)rdAttach(t.dataset.rdfile,f)}});
 function rdBlock(b){if(!RDOK||b.shelf==='finished')return '';
