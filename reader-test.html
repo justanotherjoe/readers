@@ -43,7 +43,7 @@ h1{font-size:28px;margin:0}
 .toc .dn .dot{background:var(--grn);border-color:var(--grn);color:#fff}.toc .cu .dot{border:2.5px solid var(--org)}
 #end{position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:10;background:var(--bg);border-radius:24px;padding:22px;box-shadow:0 10px 36px rgba(0,0,0,.35);display:none}
 #end.on{display:block}#end h2{margin:0 0 6px;font-size:22px}
-#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#1E1B16;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none}
+#toast{width:max-content;max-width:86vw;text-align:center;position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#1E1B16;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none}
 </style></head><body>
 <div class="scr on" id="lib"><div class="pad">
 <h1>Library</h1><div class="sub">Books you can read inside Readers</div>
@@ -62,7 +62,7 @@ h1{font-size:28px;margin:0}
 <div class="lab">TEXT SIZE</div><div class="chips"><button class="chip" data-fs="-10">A&minus;</button><button class="chip" disabled id="fsv"></button><button class="chip" data-fs="10">A+</button></div>
 <div class="lab">FONT</div><div class="chips" id="fonts"><button class="chip" data-font="Georgia,serif">Serif</button><button class="chip" data-font="system-ui,sans-serif">Sans</button></div>
 <div class="lab">THEME</div><div class="chips" id="themes"><button class="chip" data-th="paper">Cotton paper</button><button class="chip" data-th="light">Light</button><button class="chip" data-th="sepia">Sepia</button><button class="chip" data-th="night">Night</button></div>
-<div class="lab">VIEW</div><div class="chips"><button class="chip" id="fullb">Hide bars while reading</button></div>
+<div class="lab">VIEW</div><div class="chips"><button class="chip" id="fullb">Hide bars while reading</button></div><div class="chips" style="margin-top:8px"><button class="chip" id="focusb">Focus mode: swipe only, hold middle to unlock</button></div>
 <div class="sub" style="margin-top:14px">Page numbers are estimates. An epub has no fixed pages, so Readers counts screens at your text size.</div></div>
 <div class="sheet" id="toc"><div style="font-size:20px;font-weight:700;margin-bottom:6px">Contents</div><div class="toc" id="tocl"></div><div class="sub" style="margin-top:12px">Tap a chapter to jump. Jumping ahead does not mark chapters finished.</div></div>
 <div id="end"><h2 id="endh"></h2><div class="sub" style="margin-bottom:16px">Mark it finished and Readers updates your shelf and your club in one tap. (Test page: this only saves here.)</div><button class="btn" style="width:100%;height:52px;margin-bottom:10px" id="fin">Finished chapter</button><button class="btn o" style="width:100%;background:rgba(128,110,70,.15);border-color:transparent;color:var(--ink)" id="keep">Keep reading</button></div>
@@ -100,10 +100,10 @@ async function dbAll(){const d=await idb();return new Promise(r=>{const q=d.tran
 async function dbPut(o){const d=await idb();return new Promise(r=>{const t=d.transaction('books','readwrite');t.objectStore('books').put(o);t.oncomplete=r})}
 async function dbDel(id){const d=await idb();return new Promise(r=>{const t=d.transaction('books','readwrite');t.objectStore('books').delete(id);t.oncomplete=r})}
 function applyTheme(){document.body.className='t-'+(prefs.th==='paper'?'paper':prefs.th)+(prefs.full&&$('#rd').classList.contains('on')?'':'');
-  $('#rd').classList.toggle('full',prefs.full)}
+  $('#rd').classList.toggle('full',prefs.full||focus)}
 const TH={paper:['#F5EFE1','#1E1B16'],light:['#ffffff','#111111'],sepia:['#EBDCBC','#3B2F1E'],night:['#1B1612','#E8DFCC']};
 function styleRend(){if(!rend)return;const t=TH[prefs.th];
-  rend.themes.default({'html,body':{background:t[0]+' !important',color:t[1]+' !important'},'body':{'font-family':prefs.font+' !important','line-height':'1.6 !important','padding':'0 !important'},'p':{'line-height':'1.6 !important'},'a':{color:'inherit !important'}});
+  rend.themes.default({'html,body':{background:t[0]+' !important',color:t[1]+' !important'},'body':{'font-family':prefs.font+' !important','line-height':'1.6 !important','padding':'0 !important','-webkit-user-select':(focus?'none':'auto')+' !important','user-select':(focus?'none':'auto')+' !important','-webkit-touch-callout':(focus?'none':'default')+' !important'},'p':{'line-height':'1.6 !important'},'a':{color:'inherit !important'}});
   rend.themes.fontSize(prefs.fs+'%')}
 function syncSettingsUI(){$('#fsv').textContent=prefs.fs+'%';document.querySelectorAll('#fonts .chip').forEach(b=>b.classList.toggle('s',b.dataset.font===prefs.font));
   document.querySelectorAll('#themes .chip').forEach(b=>b.classList.toggle('s',b.dataset.th===prefs.th));$('#fullb').classList.toggle('s',prefs.full)}
@@ -133,11 +133,12 @@ async function openBook(b){bid=b.id;showScr('rd');$('#tt').textContent=b.title;
   await book.ready;spine=[];book.spine.each(s=>spine.push(s));
   const nav=await book.loaded.navigation;toc=nav.toc||[];
   rend.on('relocated',onReloc);
-  rend.on('click',e=>{if(Date.now()-swiped<400)return;const w=$('#view').clientWidth;const x=e.clientX!=null?e.clientX:0;
+  rend.on('click',e=>{if(focus||Date.now()-swiped<400)return;const w=$('#view').clientWidth;const x=e.clientX!=null?e.clientX:0;
     if(x<w*0.28)rend.prev();else if(x>w*0.72)rend.next();else toggleBars()});
   let tx=0,ty=0;
-  rend.on('touchstart',e=>{const t=e.changedTouches[0];tx=t.screenX;ty=t.screenY});
-  rend.on('touchend',e=>{const t=e.changedTouches[0];const dx=t.screenX-tx,dy=t.screenY-ty;
+  rend.on('touchstart',e=>{const t=e.changedTouches[0];tx=t.screenX;ty=t.screenY;clearTimeout(lpT);if(focus){const w=$('#view').clientWidth;const cx=t.clientX%w;if(cx>w*0.25&&cx<w*0.75)lpT=setTimeout(()=>setFocus(false),650)}});
+  rend.on('touchmove',e=>{const t=e.changedTouches[0];if(Math.abs(t.screenX-tx)>12||Math.abs(t.screenY-ty)>12)clearTimeout(lpT)});
+  rend.on('touchend',e=>{clearTimeout(lpT);const t=e.changedTouches[0];const dx=t.screenX-tx,dy=t.screenY-ty;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();dx<0?rend.next():rend.prev()}});
   rend.on('keydown',k=>{if(k.key==='ArrowRight')rend.next();if(k.key==='ArrowLeft')rend.prev()});
   rend.display(pos.cfi||undefined);
@@ -156,8 +157,16 @@ function drawSeg(loc){const el=$('#seg');if(!locsReady){el.innerHTML='<div class
   let h='<div class="tr"></div><div class="fl" style="width:'+p*100+'%"></div>';
   starts.forEach(s=>{if(s.p>0.001)h+='<div class="tk'+(done[s.i]?' d':'')+'" style="left:'+s.p*100+'%"></div>'});
   h+='<div class="th" style="left:'+p*100+'%"></div>';el.innerHTML=h}
-function toggleBars(){$('#rd').classList.toggle('hid')}
-let lastAtEnd=false,swiped=0,backCfi=null,backT=null;
+
+function setFocus(on){focus=on;closeAll();$('#end').classList.remove('on');$('#backp').classList.remove('on');
+  $('#rd').classList.toggle('hid',on);$('#rd').classList.toggle('full',on||prefs.full);
+  if(rend){styleRend();setTimeout(()=>rend.resize(),60)}
+  if(navigator.vibrate)try{navigator.vibrate(on?20:[20,40,20])}catch(e){}
+  toast(on?'Focus mode on. Swipe to turn pages. Hold the middle of the page to unlock.':'Unlocked');syncSettingsUI()}
+$('#focusb').onclick=()=>setFocus(true);
+document.addEventListener('keydown',k=>{if(k.key==='Escape'&&focus)setFocus(false)});
+function toggleBars(){if(focus)return;$('#rd').classList.toggle('hid')}
+let focus=false,lpT=null,lastAtEnd=false,swiped=0,backCfi=null,backT=null;
 function onReloc(loc){cur=loc;idx=loc.start.index;
   const d=loc.start.displayed;lastAtEnd=!!loc.atEnd||(d.page===d.total&&idx===spine.length-1);
   let pct=0;if(locsReady){pct=Math.round(book.locations.percentageFromCfi(loc.start.cfi)*100)}
@@ -180,7 +189,7 @@ $('#tc').onclick=()=>{const el=$('#tocl');el.innerHTML='';
   items.slice(0,200).forEach(t=>{const si=spine.findIndex(s=>t.href&&(s.href===t.href.split('#')[0]||t.href.split('#')[0].endsWith(s.href)||s.href.endsWith(t.href.split('#')[0])));
     const b=document.createElement('button');b.className=done[si]?'dn':(si===idx?'cu':'');b.innerHTML='<span class="dot">'+(done[si]?'✓':'')+'</span><span>'+esc((t.label||'').trim())+'</span>';
     b.onclick=()=>{closeAll();rend.display(t.href)};el.appendChild(b)});sheet('#toc',true)};
-$('#bk').onclick=()=>{closeAll();$('#end').classList.remove('on');showScr('lib');drawLib()};
+$('#bk').onclick=()=>{if(focus)setFocus(false);closeAll();$('#end').classList.remove('on');showScr('lib');drawLib()};
 document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{prefs.fs=Math.min(200,Math.max(70,prefs.fs+Number(b.dataset.fs)));save();styleRend();syncSettingsUI()});
 document.querySelectorAll('[data-font]').forEach(b=>b.onclick=()=>{prefs.font=b.dataset.font;save();styleRend();syncSettingsUI()});
 document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{prefs.th=b.dataset.th;save();applyTheme();styleRend();syncSettingsUI()});
