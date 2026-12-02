@@ -166,11 +166,11 @@ function onReloc(loc){cur=loc;idx=loc.start.index;
   const end=d.page===d.total&&d.total>0&&!done[idx];
   if(end&&!$('#end').classList.contains('on')&&!onReloc.skip){setTimeout(()=>{if(cur&&cur.start.index===idx&&cur.start.displayed.page===cur.start.displayed.total&&!done[idx])showEnd()},700)}}
 function paint(loc){if(!loc)return;const d=loc.start.displayed;const n=spine.length;
-  $('#pg').innerHTML='<b>Page '+d.page+' of '+d.total+'</b> in this section';
+  if(!locsReady)$('#pg').innerHTML='<b>Counting pages…</b>';
   const wpm=d.total-d.page;$('#left').textContent=wpm>0?'About '+Math.max(1,Math.round(wpm*0.9))+' min left':'Last page';
   drawSeg(loc);
   $('#ch').textContent=chapLabel(loc);
-  if(locsReady){const L=book.locations.length();const cl=book.locations.locationFromCfi(loc.start.cfi);$('#bp').textContent='Book page '+(cl+1)+' of '+L+' · '+Math.round(book.locations.percentageFromCfi(loc.start.cfi)*100)+'%'}else $('#bp').textContent='Counting pages…'}
+  if(locsReady){const L=book.locations.length();const cl=book.locations.locationFromCfi(loc.start.cfi);$('#pg').innerHTML='<b>Page '+(cl+1)+' of '+L+'</b>';$('#bp').textContent=Math.round(book.locations.percentageFromCfi(loc.start.cfi)*100)+'% read'}else $('#bp').textContent=''}
 function sheet(id,on){$(id).classList.toggle('on',on);$('#scrim').classList.toggle('on',on)}
 function closeAll(){['#set','#toc'].forEach(i=>$(i).classList.remove('on'));$('#scrim').classList.remove('on')}
 $('#scrim').onclick=closeAll;
@@ -194,7 +194,7 @@ applyTheme();drawLib();window.__rt={get rend(){return rend},prefs};
 (function(){const seg=document.querySelector('#seg');let on=false,pick=0,from=null;
   const $q=s=>document.querySelector(s);
   function pct(e){const r=seg.getBoundingClientRect();return Math.max(0,Math.min(0.999,(e.clientX-r.left)/r.width))}
-  function show(p){const L=book.locations.length();const c=chapAt(p);$q('#ch').textContent='Chapter '+Math.max(1,c)+' of '+starts.length;$q('#bp').textContent='Jump to page '+(Math.round(p*L)+1)+' of '+L;
+  function show(p){const L=book.locations.length();const c=chapAt(p);$q('#ch').textContent='Chapter '+Math.max(1,c)+' of '+starts.length;$q('#pg').innerHTML='<b>Page '+(Math.round(p*L)+1)+' of '+L+'</b>';$q('#bp').textContent=Math.round(p*100)+'% read';
     const f=seg.querySelector('.fl'),t=seg.querySelector('.th');if(f)f.style.width=p*100+'%';if(t)t.style.left=p*100+'%'}
   seg.addEventListener('pointerdown',e=>{if(!locsReady)return;on=true;seg.setPointerCapture(e.pointerId);seg.classList.add('drag');from=cur&&cur.start.cfi;pick=pct(e);show(pick)});
   seg.addEventListener('pointermove',e=>{if(!on)return;pick=pct(e);show(pick)});
