@@ -1,0 +1,15 @@
+from playwright.sync_api import sync_playwright
+ok=lambda m,c:print(('PASS ' if c else 'FAIL ')+m)
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    pg=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2).new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('http://localhost:8765/index.html');pg.wait_for_timeout(1000)
+    pg.evaluate("go('notes')");pg.wait_for_timeout(400)
+    ok('release note has the link',pg.locator('.rel .rlink').count()==1)
+    pg.screenshot(path='/tmp/t_notes.png')
+    pg.locator('.rel .rlink').click();pg.wait_for_timeout(1200)
+    ok('opens the guide in the Help Center',pg.evaluate("location.hash")=='#help/read-in-readers' and 'tester guide' in pg.inner_text('main').lower())
+    ok('guide shows numbered steps',pg.locator('main ol li').count()>=4)
+    pg.screenshot(path='/tmp/t_guide.png')
+    ok('no sideways scroll',pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    print('errors:',errs[:2]);b.close()

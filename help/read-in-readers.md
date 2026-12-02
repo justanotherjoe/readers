@@ -1,0 +1,47 @@
+---
+title: Try reading inside Readers (tester guide)
+topic: shelf
+order: 20
+summary: How to add an epub and read it right in Readers, and what to tell Joe
+keywords: epub, reader, read a book, book file, test, tester, focus, bookmark, scroll, swipe, finished chapter
+---
+
+> Note: This is an early test. Thank you for trying it and for telling me what feels off.
+
+Hi, it is Joe. I am testing a way to read a book inside Readers, so your progress and your club stay in one place. Here is how to try it.
+
+## Try it
+
+1. Open **My Shelf** and tap a book you are reading.
+2. Tap **Add an epub from this phone** and choose an epub file you already own.
+3. The book opens right away. After that, you will see **Continue reading** on Home and **Read it here** on your club page.
+4. When you reach the end of a chapter, tap **Finished chapter**. Your shelf and your club move forward by one chapter.
+
+## What to try while you read
+
+- **Tap the middle of the page** to hide or show the menu.
+- **Swipe** to turn pages, or open **Text** and pick **Scroll down** if you like to scroll.
+- **Focus** locks the screen so only swiping works. Hold your finger on the middle of the page to unlock.
+- **Bookmark** saves a page. **Chapters** lists chapters, jumps to a page, and shows your bookmarks.
+- **Theme** switches between Cotton paper, Sepia, Night and Light.
+
+## Good to know
+
+- Your book file stays on your phone. It is never uploaded, and no one else can see it.
+- Your place in the book is saved on this phone only, so another device starts from the beginning.
+- If your phone clears its browser storage, add the epub again.
+- Only epub files work for now. Copy protected (DRM) books will not open.
+- Page numbers are estimates, because an epub has no fixed pages. They change if you change the text size.
+- Use the arrow at the top of the reader to go back. The back gesture on your phone may leave Readers instead.
+- If a book has a different number of chapters in Readers than in the epub, Finished chapter still moves you forward by one.
+
+## Tell me what you think
+
+Use the feedback box on your Profile page or at the bottom of this Help Center. It goes straight to me. These things help most:
+
+- Was it easy to add a book and start reading?
+- Did the page numbers and chapter marks look right on your book?
+- Did anything feel slow, cut off, or confusing?
+- What would make you use it for your real reading?
+
+> Tip: A long book is the best test, so pick something you were going to read anyway.

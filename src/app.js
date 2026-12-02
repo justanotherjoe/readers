@@ -1120,7 +1120,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 /* ---------- release notes ---------- */
  const RELEASES=[
  {id:'2026-12-01',date:'December 1, 2026',title:'Read inside Readers (test)',items:[
-  ['New','Testing: open a book on your shelf, choose Add an epub from this phone, and read it right here. Tap the middle of the page to hide the menu, swipe or scroll, and use Focus to lock the screen. The book file stays on your phone and is never uploaded. Finishing a chapter in the reader updates your shelf and your club.']]},
+  ['New','Testing: read an epub right inside Readers. Your book file stays on your phone, and finishing a chapter updates your shelf and your club.',['help/read-in-readers','Read the tester guide']]]},
  {id:'2026-11-30e',date:'November 30, 2026',title:'Feedback',items:[
   ['Improved','The feedback boxes now say where your message goes. It is sent straight to Joe, who builds Readers, and no one else can read it.']]},
  {id:'2026-11-30d',date:'November 30, 2026',title:'Themes',items:[
@@ -1221,7 +1221,7 @@ const hasNew=()=>seenRel()!==RELEASES[0].id;
 function vNotes(){store.set('readers.seen',RELEASES[0].id);document.body.dataset.new='';
  const TAG={New:'tg-new',Improved:'tg-imp',Fixed:'tg-fix'};
  return `<div class="inner" style="max-width:760px"><div class="pagehead"><div><h2>Release notes</h2><p>What is new in Readers. Read at your own pace, newest first.</p></div></div>
- ${RELEASES.map((r,i)=>`<details class="rel"${i<2?' open':''}><summary><span class="rd">${esc(r.date)}</span><span class="rt">${esc(r.title)}</span>${i===0?'<span class="rnew">Latest</span>':''}</summary><ul>${r.items.map(([t,x])=>`<li><span class="tag ${TAG[t]||''}">${esc(t)}</span><span>${esc(x)}</span></li>`).join('')}</ul></details>`).join('')}
+ ${RELEASES.map((r,i)=>`<details class="rel"${i<2?' open':''}><summary><span class="rd">${esc(r.date)}</span><span class="rt">${esc(r.title)}</span>${i===0?'<span class="rnew">Latest</span>':''}</summary><ul>${r.items.map(([t,x,l])=>`<li><span class="tag ${TAG[t]||''}">${esc(t)}</span><span>${esc(x)}${l?` <a class="rlink" href="#${esc(l[0])}">${esc(l[1])}</a>`:''}</span></li>`).join('')}</ul></details>`).join('')}
  <p class="hint" style="margin-top:18px">Something confusing or missing? Tell us in the feedback box on your <button class="lnk" data-go="profile">profile page</button>.</p></div>`}
 
 /* ---------- invites, auto join and the account button ---------- */

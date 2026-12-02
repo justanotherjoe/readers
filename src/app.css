@@ -620,4 +620,5 @@ body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=c
 .rdbox .rdadd{display:inline-flex;align-items:center;cursor:pointer}
 .cact .btn{white-space:nowrap}
 .cact{flex-wrap:wrap}.cact .rdgo{flex:1 1 100%}
+.rel .rlink{color:var(--page-orange);font-weight:600;white-space:nowrap}
 </style>
