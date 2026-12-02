@@ -32,7 +32,7 @@ h1{font-size:28px;margin:0}
 .hid #top{transform:translateY(-110%)}.hid #bot{transform:translateY(110%)}
 .row{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}.row b{color:var(--ink)}
 #backp{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:7;display:none;border:0;border-radius:20px;padding:10px 16px;background:#1E1B16;color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}#backp.on{display:block}.seg i.d{background:var(--grn)}.seg i.c{background:var(--org)}
-#view{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);padding:0 6px}#top,#bot{box-shadow:0 0 22px rgba(0,0,0,.18)}
+#view{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom));padding:0 6px}.hid #view{top:calc(env(safe-area-inset-top) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px)}#top,#bot{box-shadow:0 0 22px rgba(0,0,0,.18)}
 
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:var(--bg);border-radius:24px 24px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);display:none;max-height:80%;overflow:auto}
 .sheet.on{display:block}.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:8;display:none}.scrim.on{display:block}
@@ -44,7 +44,6 @@ h1{font-size:28px;margin:0}
 #end{position:absolute;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:10;background:var(--bg);border-radius:24px;padding:22px;box-shadow:0 10px 36px rgba(0,0,0,.35);display:none}
 #end.on{display:block}#end h2{margin:0 0 6px;font-size:22px}
 #toast{width:max-content;max-width:86vw;text-align:center;position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#1E1B16;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none}
-.pl{position:relative;height:4px;border-radius:2px;background:var(--line);margin:8px 0 2px}.pl .f{position:absolute;left:0;top:0;height:4px;border-radius:2px;background:var(--grn)}.pl .k{position:absolute;top:-3px;width:2px;height:10px;margin-left:-1px;background:var(--org);border-radius:1px}.pl .k.d{background:var(--grn);opacity:.6}
 .tools{display:flex;margin-top:4px}.tools button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--sub);min-height:50px;padding:4px 0}.tools svg{width:24px;height:24px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tools button.on svg{fill:var(--org);stroke:var(--org)}.tools .aa{font:600 20px/24px Georgia,serif;color:var(--ink)}
 .tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:500}.tabs button.s{border:2px solid var(--grn);font-weight:700}
 .big{font-size:32px;font-weight:700;text-align:center;margin:8px 0}.rng{width:100%;accent-color:var(--grn);height:32px}.go{width:100%;height:50px;margin-top:10px}
@@ -62,8 +61,7 @@ h1{font-size:28px;margin:0}
 <div id="rd">
 <div id="top"><button id="bk" aria-label="Back to library">&#8592;</button><div class="tt" id="tt"></div><div style="width:48px"></div></div>
 <div id="view"></div>
-<div id="bot"><div class="row"><button id="pg"></button><span id="left"></span></div><div class="pl" id="pl"></div>
-<div class="tools"><button id="bch"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</button><button id="bbm"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Bookmark</button><button id="bth"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>Theme</button><button id="baa"><span class="aa">Aa</span>Text</button><button id="bfo"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Focus</button></div></div>
+<div id="bot"><div class="row"><button id="pg"></button><span id="left"></span></div><div class="tools"><button id="bch"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</button><button id="bbm"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Bookmark</button><button id="bth"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>Theme</button><button id="baa"><span class="aa">Aa</span>Text</button><button id="bfo"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Focus</button></div></div>
 <button id="backp">&#8617; Back to where I was</button><div class="scrim" id="scrim"></div>
 <div class="sheet" id="set"><div style="font-size:20px;font-weight:700;margin-bottom:6px">Reading settings</div>
 <div class="lab">TEXT SIZE</div><div class="chips"><button class="chip" data-fs="-10">A&minus;</button><button class="chip" disabled id="fsv"></button><button class="chip" data-fs="10">A+</button></div>
@@ -139,8 +137,8 @@ async function openBook(b){bid=b.id;showScr('rd');$('#tt').textContent=b.title;
   if(rend){try{rend.destroy()}catch(e){}}if(book){try{book.destroy()}catch(e){}}
   book=ePub(b.data.slice(0));await book.ready;spine=[];book.spine.each(s=>spine.push(s));
   const nav=await book.loaded.navigation;toc=nav.toc||[];
-  makeRend(pos.cfi);$('#rd').classList.add('hid');
-  if(!localStorage.getItem('rtest.hint')){localStorage.setItem('rtest.hint','1');toast('Tap the middle of the page for controls')}
+  makeRend(pos.cfi);$('#rd').classList.remove('hid');
+  if(!localStorage.getItem('rtest.hint')){localStorage.setItem('rtest.hint','1');toast('Tap the middle of the page to hide the menu')}
   book.locations.generate(1200).then(()=>{locsReady=true;computeStarts();paint(cur)}).catch(()=>{});
   syncSettingsUI()}
 function makeRend(cfi){const scroll=prefs.mode==='scroll';
@@ -156,7 +154,7 @@ function makeRend(cfi){const scroll=prefs.mode==='scroll';
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();dx<0?rend.next():rend.prev()}});
   rend.on('keydown',k=>{if(!scroll){if(k.key==='ArrowRight')rend.next();if(k.key==='ArrowLeft')rend.prev()}});
   rend.display(cfi||undefined)}
-function toggleBars(){if(focus)return;$('#rd').classList.toggle('hid')}
+function toggleBars(){if(focus)return;$('#rd').classList.toggle('hid');setTimeout(()=>rend&&rend.resize(),80)}
 function si(t){const h=(t.href||'').split('#')[0];return spine.findIndex(s=>h&&(s.href===h||h.endsWith(s.href)||s.href.endsWith(h)))}
 function computeStarts(){starts=[];const L=book.locations._locations||[];if(!L.length)return;
   const idxs=(toc.length?toc.map(si):spine.map((s,i)=>i)).filter(i=>i>=0);const seen={};
@@ -171,12 +169,11 @@ function onReloc(loc){cur=loc;idx=loc.start.index;const d=loc.start.displayed;
   endTarget=idx;const end=d.page===d.total&&d.total>0&&!done[idx];
   if(end&&!$('#end').classList.contains('on')&&!onReloc.skip&&!focus){setTimeout(()=>{if(cur&&cur.start.index===idx&&cur.start.displayed.page===cur.start.displayed.total&&!done[idx]&&!focus)showEnd()},700)}}
 function paint(loc){if(!loc)return;
-  if(!locsReady){$('#pg').innerHTML='<b>Counting pages…</b>';$('#left').textContent='';$('#pl').innerHTML='';return}
+  if(!locsReady){$('#pg').innerHTML='<b>Counting pages…</b>';$('#left').textContent='';return}
   const L=book.locations.length(),cl=book.locations.locationFromCfi(loc.start.cfi),p=book.locations.percentageFromCfi(loc.start.cfi);
   const c=chapAt(p),nx=starts[c]?starts[c].p:1,left=Math.max(0,Math.round((nx-p)*L));
   $('#pg').innerHTML='<b style="color:var(--ink)">Page '+(cl+1)+' of '+L+'</b> · '+Math.round(p*100)+'%';
   $('#left').textContent='Chapter '+c+' of '+(starts.length||spine.length)+' · '+(left>0?left+' pg left':'last page');
-  let h='<div class="f" style="width:'+p*100+'%"></div>';starts.forEach(s=>{if(s.p>0.001)h+='<div class="k'+(done[s.i]?' d':'')+'" style="left:'+s.p*100+'%"></div>'});$('#pl').innerHTML=h;
   $('#bbm').classList.toggle('on',bms.some(b=>b.li===cl))}
 /* sheets */
 function sheet(id,on){$(id).classList.toggle('on',on);$('#scrim').classList.toggle('on',on)}
