@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     ok('/topic/getting-started' in pg.evaluate('location.hash'),'back goes to topic: '+pg.evaluate('location.hash'))
     pg.locator('[data-act="helpback"]').click();pg.wait_for_timeout(500)
     ok(pg.evaluate('location.hash')=='#help','back goes to Help home')
-    ok(pg.locator('.htopic').count()==4,'4 topic cards (topics with no guides hidden): %d'%pg.locator('.htopic').count())
+    ok(pg.locator('.htopic').count()==6,'6 topic cards (topics with no guides hidden): %d'%pg.locator('.htopic').count())
     ok(pg.locator('.hlist .hitem').count()>=2,'popular list')
     pg.screenshot(path=f'/tmp/h_helphome_{W}.png')
     def search(q):
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
     pg.goto(U+'#help');pg.wait_for_timeout(700)
     pg.context.set_offline(True)
     pg.evaluate("helpAt=0;loadHelp()");pg.wait_for_timeout(500)
-    ok(pg.evaluate("helpErr")=='' and pg.locator('.htopic').count()==4,'offline refresh keeps the guides on screen')
+    ok(pg.evaluate("helpErr")=='' and pg.locator('.htopic').count()==6,'offline refresh keeps the guides on screen')
     ok(pg.evaluate("!!localStorage.getItem('readers.help')"),'copy saved on the device')
     pg.context.set_offline(False)
     print('  errors:',errs or 'none')

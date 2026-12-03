@@ -1,0 +1,35 @@
+---
+title: Track a book by pages
+topic: shelf
+order: 6
+popular: no
+summary: Switch from chapters to page numbers and set a book's total pages
+keywords: pages, page count, total pages, current page, track by pages, track by chapters, progress, edit pages, wrong page count
+---
+
+You can follow a book by chapters or by pages. Pages are the most exact, and both keep your percentage up to date.
+
+## Switch to pages
+
+1. Open a book from My Shelf or Home.
+2. Under **Track progress by**, choose **Pages**.
+3. Move the slider, or type your page in **Or type it**.
+
+The setting applies to all your books. You can switch back any time.
+
+## Set the total pages
+
+The total is in the book's details under **Total pages**. Type the number from your edition and your place adjusts to match.
+
+> Tip: If your edition has a different page count than the one Readers found, change it. Yours is the one that counts.
+
+## If you read the book in Readers
+
+When you add an epub, Readers counts the pages and sets the total for you. Your page number then moves as you read.
+
+- The page count is an estimate based on how much text the book has, so it may not match the printed book.
+- If you typed a total yourself, Readers never changes it.
+
+## Chapters still work
+
+If you track by chapters, the book's details also show your page and percent, so you can see both at a glance.
