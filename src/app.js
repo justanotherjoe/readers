@@ -93,7 +93,8 @@ const db={
  async friends(){const{data,error}=await cloud.sb.rpc('my_friends');if(error)throw error;return data||[]},
  async reqFriend(code){const{data,error}=await cloud.sb.rpc('request_friend',{p_code:code});if(error)throw error;return data},
  async respond(id,acc){const{error}=await cloud.sb.rpc('respond_friend',{p_id:id,p_accept:acc});if(error)throw error},
- async unfriend(id){const{error}=await cloud.sb.rpc('remove_friend',{p_id:id});if(error)throw error}
+ async unfriend(id){const{error}=await cloud.sb.rpc('remove_friend',{p_id:id});if(error)throw error},
+ async deleteAccount(){const{error}=await cloud.sb.rpc('delete_my_account');if(error)throw error}
 };
 const cloudSoon=()=>{if(!cloud.user||!cloud.synced)return;clearTimeout(pushT);pushT=setTimeout(cloudFlush,1500)};
 const CLS=()=>cloud.user?cloud.clubs:S.clubs;
@@ -801,7 +802,7 @@ function vStats(){
 /* ---------- PROFILE ---------- */
 function accountCard(){if(!cloud.on)return '';
  if(!cloud.user)return `<section class="card sec"><h3 class="ct">Account</h3><p class="hint" style="margin:0 0 10px">You are using demo data stored on this device. Create an account to save your shelves online and join real book clubs.</p><div class="btnrow" style="margin:0"><button class="btn pri" data-act="signup">Create account</button><button class="btn" data-act="signin">Sign in</button></div></section>`;
- return `<section class="card sec"><h3 class="ct">Account</h3><p class="hint" style="margin:0 0 10px">Signed in as ${esc(cloud.user.email)}. Your shelves, ratings, notes and clubs are saved to your account.${cloud.err?' <b>Sync problem: '+esc(cloud.err)+'</b>':''}</p><div class="btnrow" style="margin:0"><button class="btn" data-act="signout">Sign out</button></div></section>
+ return `<section class="card sec"><h3 class="ct">Account</h3><p class="hint" style="margin:0 0 10px">Signed in as ${esc(cloud.user.email)}. Your shelves, ratings, notes and clubs are saved to your account.${cloud.err?' <b>Sync problem: '+esc(cloud.err)+'</b>':''}</p><div class="btnrow" style="margin:0"><button class="btn" data-act="signout">Sign out</button><button class="btn" data-act="delacct">Delete account</button></div></section>
  <section class="card sec"><h3 class="ct">Send feedback</h3><div class="fld"><textarea id="fbtext" rows="3" maxlength="2000" placeholder="What is confusing, broken or missing?" aria-label="Feedback" style="width:100%;box-sizing:border-box"></textarea></div><p class="hint" style="margin:8px 0 0">This goes straight to Joe, the person building Readers. Only Joe can read it. Other testers never see it.</p><button class="btn pri" data-act="sendfb" style="margin-top:10px">Send</button></section>`}
 
 function friendsCard(){if(!cloud.user)return '';const fr=cloud.friends||[],ok=fr.filter(f=>f.status==='accepted').length,inc=fr.filter(f=>f.status==='pending'&&f.incoming).length;
@@ -956,6 +957,7 @@ document.addEventListener('click',e=>{
  else if(a==='dmnav')demoGo(demoSlide+(+el.dataset.d))
  else if(a==='close-demo'){demoStop();dq.close()}
  else if(a==='signin'||a==='signup'){e.preventDefault();closeMenu();openAuth(a==='signup'?'up':'in')}
+ else if(a==='delacct'){openForm('Delete your account?',`<p style="margin:0 0 10px">This permanently deletes your account and everything saved to it: shelves, ratings, notes, friends, club posts and your profile. It cannot be undone.</p><p style="margin:0 0 10px">Clubs you started pass to the longest standing member. If nobody else is in a club, it is deleted too.</p><div class="fld"><label>Type DELETE to confirm<input name="c" required pattern="DELETE" autocomplete="off" autocapitalize="characters" aria-label="Type DELETE to confirm"></label></div>`,()=>{clearTimeout(pushT);cloud.synced=false;db.deleteAccount().then(async()=>{try{await cloud.sb.auth.signOut()}catch(x){}onSession(null);toast('Your account has been deleted')}).catch(x=>{cloud.synced=true;toast('Could not delete your account. Please try again.')})},'Delete my account')}
  else if(a==='signout'){closeMenu();cloudFlush().finally(async()=>{try{await cloud.sb.auth.signOut()}catch(x){}onSession(null)})}
  else if(a==='goinbox'){go('inbox');loadInbox()}
  else if(a==='inboxrefresh'){loadInbox()}
@@ -1125,6 +1127,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-03',date:'December 3, 2026',title:'Delete your account, and snow',items:[
+  ['New','You can now delete your account yourself. Go to Profile, then Delete account. Everything saved to it is removed.'],
+  ['New','The Christmas theme now has falling snow and a Santa hat on the logo.']]},
  {id:'2026-12-01',date:'December 1, 2026',title:'Read inside Readers (test)',items:[
   ['New','Testing: read an epub right inside Readers. Your book file stays on your phone, and finishing a chapter updates your shelf and your club.',['help/read-in-readers','Read the tester guide']]]},
  {id:'2026-11-30e',date:'November 30, 2026',title:'Feedback',items:[
