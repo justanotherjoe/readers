@@ -625,4 +625,9 @@ body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=c
 #snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}#snow i{position:absolute;top:-12px;background:#fff;border-radius:50%;animation:snowfall linear infinite,snowsway ease-in-out infinite alternate}
 @keyframes snowfall{to{top:104%}}@keyframes snowsway{from{margin-left:-14px}to{margin-left:14px}}
 @media (prefers-reduced-motion:reduce){#snow{display:none}}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Newsreader';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/newsreader-latin-500-italic.woff2) format('woff2')}
+.post .pact{display:block;margin-top:2px;opacity:.75}.post .pact .lnk{font-size:inherit}
 </style>

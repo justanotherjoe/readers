@@ -1,0 +1,4 @@
+Fonts bundled with Readers, all licensed under the SIL Open Font License 1.1 (https://openfontlicense.org):
+Space Grotesk (c) 2020 The Space Grotesk Project Authors
+DM Sans (c) 2019 The DM Sans Project Authors
+Newsreader (c) 2020 The Newsreader Project Authors
