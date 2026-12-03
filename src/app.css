@@ -621,4 +621,8 @@ body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=c
 .cact .btn{white-space:nowrap}
 .cact{flex-wrap:wrap}.cact .rdgo{flex:1 1 100%}
 .rel .rlink{color:var(--page-orange);font-weight:600;white-space:nowrap}
+.lgw{position:relative;display:block;line-height:0}.lgw .hat{display:none}body[data-skin=christmas] .lgw .hat{display:block;position:absolute;width:60%;left:-18%;top:-38%;transform:rotate(-14deg);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}#snow i{position:absolute;top:-12px;background:#fff;border-radius:50%;animation:snowfall linear infinite,snowsway ease-in-out infinite alternate}
+@keyframes snowfall{to{top:104%}}@keyframes snowsway{from{margin-left:-14px}to{margin-left:14px}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}}
 </style>

@@ -1564,9 +1564,18 @@ function applyCustom(){const c=S.themeCustom;if(!c)return;const k=c.bg+c.acc,st=
  const r=themeBuild(c.bg,c.acc),V={'--page-bg':r.bg,'--page-text':r.text,'--page-sub':r.sub,'--page-green':r.acc,'--page-mint':r.acc,'--page-orange':r.acc,'--tab-on':r.acc,'--surf':r.surf,'--on-acc':r.lab,'--page-shelf':'linear-gradient('+cMix(r.bg,r.text,.18)+','+cMix(r.bg,r.text,.32)+')'};
  Object.keys(V).forEach(v=>st.setProperty(v,V[v]));document.body.dataset.theme=r.dark?'dark':'light';logo.src=r.dark?D:L}
 function clearCustom(){CUSTV.forEach(v=>document.body.style.removeProperty(v));custKey=''}
+function xmasFx(){
+ if(!document.querySelector('.lgw')){const w=document.createElement('span');w.className='lgw';logo.parentNode.insertBefore(w,logo);w.appendChild(logo);
+  w.insertAdjacentHTML('beforeend','<svg class="hat" viewBox="0 0 100 70" aria-hidden="true"><path d="M8 52C14 22 40 6 74 10c-10 8-8 22 6 34 4 4 8 8 12 14-26 8-58 8-84-6z" fill="#C8202B"/><path d="M52 14c10-2 22 2 28 12 4 6 6 12 6 20-10-4-20-10-26-18-4-6-8-10-8-14z" fill="#A5171F"/><circle cx="78" cy="10" r="9" fill="#fff"/><path d="M2 50c8 10 56 18 92 6l-4-14C60 52 24 46 6 36z" fill="#fff"/></svg>')}
+ let f=document.getElementById('snow');const on=document.body.dataset.skin==='christmas';
+ if(!on){if(f)f.remove();return}
+ if(f)return;f=document.createElement('div');f.id='snow';f.setAttribute('aria-hidden','true');
+ let h='';for(let i=0;i<36;i++){const sz=3+Math.random()*5;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;opacity:${(.4+Math.random()*.5).toFixed(2)};animation-duration:${(9+Math.random()*10).toFixed(1)}s,${(3+Math.random()*3).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s,-${(Math.random()*5).toFixed(1)}s"></i>`}
+ f.innerHTML=h;document.body.appendChild(f)}
 function theme(k){if(k==='custom'&&!S.themeCustom)k='light';const T=THEMES.find(x=>x.k===k)||THEMES[0];
  if(k==='custom'){document.body.dataset.skin='custom';document.body.dataset.tk='custom';applyCustom()}
  else{clearCustom();document.body.dataset.theme=T.t;document.body.dataset.skin=T.s;document.body.dataset.tk=T.k;logo.src=T.t==='dark'?D:L}
+ xmasFx()
  store.set('readers.theme',k==='custom'?'custom':T.k)}
 function customRow(cur){const cu=S.themeCustom,on=cur==='custom';
  return `<button class="am-i am-t" role="menuitemradio" aria-checked="${on}" data-act="themecustom"><span class="sw" style="background:${cu?`linear-gradient(135deg,${cu.bg} 50%,${cu.acc} 50%)`:'conic-gradient(#E4572E,#F2C14E,#2A9D8F,#2A5FA8,#E4572E)'}"></span><span class="tn"><b>${cu?'Your theme':'Make your own'}</b><small>${on?'Tap to change it':cu?'Your saved colors':'Pick a background and an accent'}</small></span>${on?'<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`}
