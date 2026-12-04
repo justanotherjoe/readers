@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T04:24:57Z",
+ "built": "2026-12-04T04:27:56Z",
  "topics": [
   {
    "id": "getting-started",
@@ -62,6 +62,16 @@
    "summary": "Permanently remove your account and everything saved to it",
    "keywords": "delete account, remove account, close account, erase my data, delete my data, leave readers, privacy",
    "body": "You can delete your account yourself, any time. It takes less than a minute.\n\n## Delete it in the app\n\n1. Open **Profile**.\n2. In the Account card, choose **Delete account**.\n3. Type **DELETE** to confirm, then choose **Delete my account**.\n\nYour account is removed right away and you are signed out.\n\n> Warning: This cannot be undone. Export or write down anything you want to keep first.\n\n## What gets deleted\n\n- Your shelves, ratings, notes and reading goal\n- Your profile and your friend connections\n- The comments you wrote in book clubs\n- Any feedback you sent\n\n## What happens to clubs you started\n\n- If other people are in the club, it passes to the member who has been there the longest.\n- If you are the only member, the club is deleted too.\n\n> Note: Epub files you added to read in Readers App only ever lived on your phone. Clearing the site data for Readers App removes them.\n\n## Can't sign in?\n\nEmail the support address on the Readers App website from the address on your account. Ask us to delete it and we will."
+  },
+  {
+   "slug": "edit-or-delete-a-comment",
+   "title": "Edit or delete your club comments, and read past discussions",
+   "topic": "clubs",
+   "order": 6.0,
+   "popular": false,
+   "summary": "Fix or remove your own comments, and look back at the last three books",
+   "keywords": "edit comment, delete comment, remove comment, edited, past book, old comments, previous book, discussion history, club discussion",
+   "body": "You can change or remove anything you post in a club discussion. When your club moves on to a new book, you can still look back at the last few.\n\n## Edit a comment\n\n1. Open your club and find your comment.\n2. Choose **Edit** under it.\n3. Change the text and choose **Save**.\n\nEdited comments show **edited** next to the time, so everyone knows it changed. An edited comment stays in the same chapter it was posted in.\n\n> Tip: Keep edits spoiler free for that chapter. Anyone in the club can still report a comment, edited or not.\n\n## Delete a comment\n\n1. Choose **Delete** under your comment.\n2. Confirm.\n\nThe comment is removed for everyone in the club. This cannot be undone.\n\nYou only see Edit and Delete on your own comments. On other people's comments you see Report and Block instead.\n\n## Read comments from past books\n\nThe discussion only shows comments for the book your club is reading now, so each new book starts fresh. To look back:\n\n1. Open your club's reading page, where you choose the next book.\n2. Find **Read together before**.\n3. Choose **Read comments** under one of the last three books.\n\nComments are grouped by chapter. Past discussions are read only.\n\n> Note: Only the three most recent books show this link."
   },
   {
    "slug": "pick-the-next-book",
