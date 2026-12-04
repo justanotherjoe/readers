@@ -2237,7 +2237,7 @@ document.addEventListener('submit',e=>{const ff=e.target.closest('[data-form="fi
  const af=e.target.closest('[data-form="addfriend"]');if(af){e.preventDefault();const code=new FormData(af).get('code').trim();if(code)sendFriend(code);return}
  const f=e.target.closest('[data-form="post"]');if(!f)return;e.preventDefault();
  const cl=CLS().find(c=>c.id===cid),txt=new FormData(f).get('text').trim();if(!txt||!cl)return;
- if(cloud.user){db.post({club_id:cl.id,name:S.profile.name,ch:cch,text:txt}).then(r=>{cl.posts.push({id:r.id,ch:r.ch,who:r.name,uid:r.user_id,text:r.text,ts:r.created_at});render()}).catch(fail);return}
+ if(cloud.user){db.post({club_id:cl.id,pick_id:cl.pickId||null,name:S.profile.name,ch:cch,text:txt}).then(r=>{cl.posts.push({id:r.id,ch:r.ch,who:r.name,uid:r.user_id,text:r.text,ts:r.created_at});render()}).catch(fail);return}
  cl.posts.push({id:'p'+Date.now(),ch:cch,who:'You',text:txt,ts:new Date().toISOString()});save();render()});
 
 /* ---------- accounts, sync and live clubs ---------- */
