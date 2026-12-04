@@ -1933,7 +1933,7 @@ function vClubs(){
  const mile=nxt?`Chapters ${prev+1} to ${nxt.upto} by ${fmtDate(nxt.due)}`:'You are caught up on every milestone';
  const sub=nxt?`${nxt.upto-me} chapter${nxt.upto-me===1?'':'s'} to go · ${days>0?days+' days left':'due now'}`:'Nice work.';
  const mem=[{n:'You',ch:me,me:1},...cl.members].sort((x,y)=>y.ch-x.ch);
- const posts=cl.posts.filter(p=>p.ch===cch).sort((x,y)=>x.ts.localeCompare(y.ts)),locked=cch>me;
+ const posts=cl.posts.filter(p=>p.ch===cch&&(p.pk||null)===(cl.pickId||null)).sort((x,y)=>x.ts.localeCompare(y.ts)),locked=cch>me;
  return `<div class="inner">${head}${invitesCard()}${clubSwitch(cl)}
  <div class="grid club">
  <section class="card"><div class="lbl">Current pick</div><h3 class="ct">${esc(b.t)}</h3><p class="by" style="margin:0 0 14px">${esc(b.a)}</p>
@@ -2241,7 +2241,7 @@ document.addEventListener('submit',e=>{const ff=e.target.closest('[data-form="fi
  const af=e.target.closest('[data-form="addfriend"]');if(af){e.preventDefault();const code=new FormData(af).get('code').trim();if(code)sendFriend(code);return}
  const f=e.target.closest('[data-form="post"]');if(!f)return;e.preventDefault();
  const cl=CLS().find(c=>c.id===cid),txt=new FormData(f).get('text').trim();if(!txt||!cl)return;
- if(cloud.user){db.post({club_id:cl.id,pick_id:cl.pickId||null,name:S.profile.name,ch:cch,text:txt}).then(r=>{cl.posts.push({id:r.id,ch:r.ch,who:r.name,uid:r.user_id,text:r.text,ts:r.created_at});render()}).catch(fail);return}
+ if(cloud.user){db.post({club_id:cl.id,pick_id:cl.pickId||null,name:S.profile.name,ch:cch,text:txt}).then(r=>{cl.posts.push({id:r.id,pk:r.pick_id||null,ch:r.ch,who:r.name,uid:r.user_id,text:r.text,ts:r.created_at});render()}).catch(fail);return}
  cl.posts.push({id:'p'+Date.now(),ch:cch,who:'You',text:txt,ts:new Date().toISOString()});save();render()});
 
 /* ---------- accounts, sync and live clubs ---------- */
@@ -2270,7 +2270,7 @@ async function loadClubs(){if(!cloud.user)return;const rows=await db.clubs(),me=
  cloud.clubs=rows.map(r=>{const mine=(r.club_members||[]).find(m=>m.user_id===me);
   return{id:r.id,name:r.name,code:r.code,owner:r.owner,pickId:r.pick_id||null,past:(r.club_picks||[]).filter(x=>x.finished_at).sort((x,y)=>y.finished_at.localeCompare(x.finished_at)),noms:r.club_noms||[],bookId:r.book_title?key(r.book_title,r.book_author):null,bt:r.book_title,ba:r.book_author,pages:r.pages,chapters:r.chapters,sched:r.sched||[],myCh:mine?nn(mine.ch):0,myName:mine?mine.name:'',
    members:(r.club_members||[]).filter(m=>m.user_id!==me).map(m=>({n:m.name,ch:nn(m.ch),uid:m.user_id})),
-   posts:(r.club_posts||[]).map(p=>({id:p.id,ch:p.ch,who:p.name,uid:p.user_id,text:p.text,ts:p.created_at,ed:p.edited_at||null}))}});
+   posts:(r.club_posts||[]).map(p=>({id:p.id,ch:p.ch,who:p.name,uid:p.user_id,text:p.text,ts:p.created_at,ed:p.edited_at||null,pk:p.pick_id||null}))}});
  cloud.clubs.forEach(c=>{if(!c.bookId||!c.bt)return;let b=bk(c.bookId);if(!b){b=addBook({t:c.bt,a:c.ba,pages:c.pages},'reading');b.cur=c.myCh;b.started=TODAY}
   if(b.shelf==='want')setShelf(b,'reading');
   const ch=Array.isArray(c.chapters)&&c.chapters.length?c.chapters:null;b.chapters=ch;b.cur=ch?Math.min(nn(b.cur),ch.length):nn(b.cur)})}
