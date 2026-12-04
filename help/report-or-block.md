@@ -16,7 +16,7 @@ Book clubs should feel safe. If a comment does not belong, you have two tools.
 3. Pick what is wrong and add a note if you like.
 4. Choose **Send report**.
 
-Reports go to the person who runs Readers, who can remove the comment. The reader you reported is not told it was you.
+Reports go to the person who runs Readers App, who can remove the comment. The reader you reported is not told it was you.
 
 ## Block a reader
 

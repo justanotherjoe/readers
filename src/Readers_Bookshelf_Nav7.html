@@ -855,7 +855,7 @@ function vHome(){
  return hero+goal+rc}
 let QR=[],qi=0;
 function renderQ(){
- if(qi>=QR.length){dq.innerHTML='<div class="dqend"><h4 style="font:700 26px Space Grotesk,system-ui,sans-serif;margin:0 0 8px">That is your queue for now</h4><p style="color:var(--page-sub)">Finish another book and Readers will build a new one.</p><button class="btn pri" data-act="close-dlg">Done</button></div>';return}
+ if(qi>=QR.length){dq.innerHTML='<div class="dqend"><h4 style="font:700 26px Space Grotesk,system-ui,sans-serif;margin:0 0 8px">That is your queue for now</h4><p style="color:var(--page-sub)">Finish another book and Readers App will build a new one.</p><button class="btn pri" data-act="close-dlg">Done</button></div>';return}
  const x=QR[qi],c=x.c;
  dq.innerHTML=`<div class="dq"><div class="big" ${cvAttrs(c)} style="background-color:${col(c)}"></div><div><div class="count">Recommendation ${qi+1} of ${QR.length}</div><h4>${esc(c.t)}</h4><div style="color:var(--page-sub)">${esc(c.a)}</div><div class="why">${x.why}</div><div class="tags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><div class="acts"><button class="btn pri" data-q="want">Add to Want to Read</button><button class="btn" data-q="read">Already read</button><button class="btn" data-q="no">Not for me</button></div></div></div><div class="dqfoot"><div class="dots">${QR.map((_,i)=>`<i class="${i===qi?'on':''}"></i>`).join('')}</div><div style="display:flex;gap:8px"><button class="btn" data-act="close-dlg">Close</button><button class="btn" data-q="skip">Next</button></div></div>`;lazy(dq)}
 function queueAct(a){const c=QR[qi].c;
@@ -925,7 +925,7 @@ function openForm(title,fields,submit,cta='Save'){
 /* ---------- DISCOVER ---------- */
 let dm='';
 function vDiscover(){const done=onShelf('finished').length;
- if(done<GOAL_UNLOCK)return `<div class="inner"><div class="pagehead"><div><h2>Suggestions unlock at ${GOAL_UNLOCK} books</h2><p>Log ${GOAL_UNLOCK-done} more finished books and Readers will start suggesting what to read next. No ads, no buy buttons.</p></div></div>${meter(done,GOAL_UNLOCK)}<div class="btnrow"><button class="btn pri" data-go="profile">Import from Goodreads</button><button class="btn" data-go="shelf">Add books on My Shelf</button></div></div>`;
+ if(done<GOAL_UNLOCK)return `<div class="inner"><div class="pagehead"><div><h2>Suggestions unlock at ${GOAL_UNLOCK} books</h2><p>Log ${GOAL_UNLOCK-done} more finished books and Readers App will start suggesting what to read next. No ads, no buy buttons.</p></div></div>${meter(done,GOAL_UNLOCK)}<div class="btnrow"><button class="btn pri" data-go="profile">Import from Goodreads</button><button class="btn" data-go="shelf">Add books on My Shelf</button></div></div>`;
  const recs=recommend(dm);
  return `<div class="inner"><div class="pagehead"><div><h2>Picked for you</h2><p>Ranked by how closely each book matches what you rated highly. Nothing here is sponsored.</p></div></div>
  <div class="chips" role="group" aria-label="Filter by mood"><button class="chip" aria-pressed="${!dm}" data-act="mood" data-m="">All moods</button>${MOODS.map(m=>`<button class="chip" aria-pressed="${dm===m}" data-act="mood" data-m="${m}">${m}</button>`).join('')}</div>

@@ -31,8 +31,8 @@ Your account is removed right away and you are signed out.
 - If other people are in the club, it passes to the member who has been there the longest.
 - If you are the only member, the club is deleted too.
 
-> Note: Epub files you added to read in Readers only ever lived on your phone. Clearing the site data for Readers removes them.
+> Note: Epub files you added to read in Readers App only ever lived on your phone. Clearing the site data for Readers App removes them.
 
 ## Can't sign in?
 
-Email the support address on the Readers website from the address on your account. Ask us to delete it and we will.
+Email the support address on the Readers App website from the address on your account. Ask us to delete it and we will.

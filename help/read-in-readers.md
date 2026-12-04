@@ -1,14 +1,14 @@
 ---
-title: Try reading inside Readers (tester guide)
+title: Try reading inside Readers App (tester guide)
 topic: shelf
 order: 20
-summary: How to add an epub and read it right in Readers, and what to tell Joe
+summary: How to add an epub and read it right in Readers App, and what to tell Joe
 keywords: epub, reader, read a book, book file, test, tester, focus, bookmark, scroll, swipe, finished chapter
 ---
 
 > Note: This is an early test. Thank you for trying it and for telling me what feels off.
 
-Hi, it is Joe. I am testing a way to read a book inside Readers, so your progress and your club stay in one place. Here is how to try it.
+Hi, it is Joe. I am testing a way to read a book inside Readers App, so your progress and your club stay in one place. Here is how to try it.
 
 ## Try it
 
@@ -32,9 +32,9 @@ Hi, it is Joe. I am testing a way to read a book inside Readers, so your progres
 - Your place in the book is saved on this phone only, so another device starts from the beginning.
 - If your phone clears its browser storage, add the epub again.
 - Only epub files work for now. Copy protected (DRM) books will not open.
-- Page numbers are estimates based on how much text the book has, so they may not match the printed book. The first time you open a book, Readers fills in its page count from the epub. You can change it any time in the book's details.
-- Use the arrow at the top of the reader to go back. The back gesture on your phone may leave Readers instead.
-- If a book has a different number of chapters in Readers than in the epub, Finished chapter still moves you forward by one.
+- Page numbers are estimates based on how much text the book has, so they may not match the printed book. The first time you open a book, Readers App fills in its page count from the epub. You can change it any time in the book's details.
+- Use the arrow at the top of the reader to go back. The back gesture on your phone may leave Readers App instead.
+- If a book has a different number of chapters in Readers App than in the epub, Finished chapter still moves you forward by one.
 
 ## Tell me what you think
 

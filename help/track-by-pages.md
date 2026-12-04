@@ -21,14 +21,14 @@ The setting applies to all your books. You can switch back any time.
 
 The total is in the book's details under **Total pages**. Type the number from your edition and your place adjusts to match.
 
-> Tip: If your edition has a different page count than the one Readers found, change it. Yours is the one that counts.
+> Tip: If your edition has a different page count than the one Readers App found, change it. Yours is the one that counts.
 
-## If you read the book in Readers
+## If you read the book in Readers App
 
-When you add an epub, Readers counts the pages and sets the total for you. Your page number then moves as you read.
+When you add an epub, Readers App counts the pages and sets the total for you. Your page number then moves as you read.
 
 - The page count is an estimate based on how much text the book has, so it may not match the printed book.
-- If you typed a total yourself, Readers never changes it.
+- If you typed a total yourself, Readers App never changes it.
 
 ## Chapters still work
 

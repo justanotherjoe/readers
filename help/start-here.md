@@ -1,15 +1,15 @@
 ---
-title: Start here: a two minute tour of Readers
+title: Start here: a two minute tour of Readers App
 topic: getting-started
 order: 1
 popular: yes
-summary: What Readers is for and where to tap first
+summary: What Readers App is for and where to tap first
 keywords: welcome, new, first time, how does this work, tour, begin, getting started
 ---
 
 > Note: This is a placeholder. Joe is still writing the guides.
 
-Readers keeps track of what you read and lets you talk about a book with friends without spoiling it for anyone.
+Readers App keeps track of what you read and lets you talk about a book with friends without spoiling it for anyone.
 
 ## The big idea
 

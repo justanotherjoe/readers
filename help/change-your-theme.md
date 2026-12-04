@@ -3,11 +3,11 @@ title: Change your theme
 topic: account
 order: 5
 popular: no
-summary: Pick a look for Readers, including Night reader and Christmas, or make your own
+summary: Pick a look for Readers App, including Night reader and Christmas, or make your own
 keywords: theme, dark mode, night reader, sepia, christmas, snow, colors, make your own, appearance, light mode
 ---
 
-Readers has a few looks to choose from, so it is easy on your eyes at any hour.
+Readers App has a few looks to choose from, so it is easy on your eyes at any hour.
 
 ## Pick a theme
 
@@ -30,4 +30,4 @@ Your choice is remembered on this device.
 
 ## Make your own
 
-Choose **Make your own**, then pick a background and an accent color. Readers checks that the words stay easy to read and nudges your colors a little if they would not be.
+Choose **Make your own**, then pick a background and an accent color. Readers App checks that the words stay easy to read and nudges your colors a little if they would not be.
