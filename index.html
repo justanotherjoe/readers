@@ -633,7 +633,7 @@ dialog::backdrop{background:rgba(10,20,16,.6)}
 .av{width:34px;height:34px;border-radius:50%;background:#7C9A5E;color:#fff;font:600 12px 'DM Sans',sans-serif;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .av.me{background:var(--page-orange)}.av.big{width:72px;height:72px;font-size:24px}
 .chsel{font-size:14px;color:var(--page-sub);display:flex;gap:8px;align-items:center}
-select,input[type=text],input[type=date],input[type=number],input:not([type]),textarea{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;background:var(--page-bg);color:inherit;border:1px solid rgba(127,127,127,.45)}
+select,input[type=text],input[type=date],input[type=number],input[type=email],input[type=password],input:not([type]),textarea{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;background:var(--page-bg);color:inherit;border:1px solid rgba(127,127,127,.45)}
 .post{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(127,127,127,.2)}.post p{margin:4px 0 0;font-size:15px;line-height:1.5;text-align:left;max-width:none}.post small{color:var(--page-sub)}
 .lock{display:flex;gap:12px;align-items:center;padding:18px;border-radius:10px;background:rgba(127,127,127,.12)}.lock small{color:var(--page-sub)}
 .composer{display:flex;gap:10px;margin-top:14px}.composer input{flex:1;min-width:0}
@@ -641,7 +641,7 @@ select,input[type=text],input[type=date],input[type=number],input:not([type]),te
 .sec{margin-bottom:16px;text-align:left}
 .prow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.15)}.prow:last-child{border:0}
 .fld{margin-top:14px;text-align:left}.fld label,.fld .lab{display:block;font-size:13px;color:var(--page-sub)}.fld label output{float:right;color:var(--page-text)}
-.fld input[type=text],.fld input[type=date],.fld input[type=number],.fld input:not([type]),.fld select,.fld textarea{display:block;width:100%;margin-top:6px}.fld input[type=range]{display:block;width:100%;margin-top:8px;accent-color:var(--page-orange)}
+.fld input[type=text],.fld input[type=date],.fld input[type=number],.fld input[type=email],.fld input[type=password],.fld input:not([type]),.fld select,.fld textarea{display:block;width:100%;margin-top:6px}.fld input[type=range]{display:block;width:100%;margin-top:8px;accent-color:var(--page-orange)}
 .sec .fld input,.sec .fld select{max-width:360px}
 .filebtn{display:inline-block}
 .fmbody{padding:24px;min-width:min(420px,88vw)}
@@ -1225,6 +1225,32 @@ body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=c
 @font-face{font-family:'Newsreader';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/newsreader-latin-500-italic.woff2) format('woff2')}
 .post .pact{display:block;margin-top:2px;opacity:.75}.post .pact .lnk{font-size:inherit}
 .gbtn{width:100%;justify-content:center;display:flex;align-items:center;gap:10px;margin:0 0 10px}.author{text-align:center;margin:0 0 12px;font-size:13px;color:var(--page-sub)}
+
+dialog#fm.authwide{width:min(1120px,96vw);background:transparent;box-shadow:none;overflow:visible;max-height:none}
+dialog#fm.authwide::backdrop{background:rgba(10,20,16,.9)}
+.aw{display:grid;grid-template-columns:226px minmax(0,1fr) 226px;gap:30px;align-items:center;justify-content:center}
+.aw .fmbody{background:var(--page-bg);border-radius:14px;box-shadow:0 30px 60px rgba(0,0,0,.45);min-width:0;padding:28px}
+.awph{justify-self:center;width:226px;height:440px;background:#faf7ef;border:6px solid #1c2b26;border-radius:30px;position:relative;overflow:hidden;color:#333}
+.awl{transform:rotate(-2deg)}.awr{transform:rotate(2deg)}
+.awsc{position:absolute;inset:0;opacity:0;animation:awfd 24s infinite both}
+.awsc{animation-delay:-1s}.awsc:nth-child(2){animation-delay:7s}.awsc:nth-child(3){animation-delay:15s}
+.awr .awsc{animation-delay:-4s}.awr .awsc:nth-child(2){animation-delay:4s}.awr .awsc:nth-child(3){animation-delay:12s}
+@keyframes awfd{0%{opacity:0}6%{opacity:1}31%{opacity:1}37%{opacity:0}100%{opacity:0}}
+.awhd{height:40px;background:#0f6f5b;color:#f5efdf;font:500 12px/40px DM Sans,system-ui,sans-serif;padding:0 14px}
+.awbd{padding:16px 14px 0;font-family:DM Sans,system-ui,sans-serif}
+.awh{font-size:13px;font-weight:600;color:#0f6f5b;margin-bottom:12px}
+.awt{font-size:12px;line-height:1.4;color:#333}.awt b{font-weight:600}.awt span{color:#5f5e5a}
+.awmsg{font-size:12px;background:#e3efe9;border-radius:8px;padding:9px;margin:8px 0;color:#222}
+.awlk{font-size:12px;background:#efece0;border-radius:8px;padding:10px 8px;color:#5f5e5a;text-align:center;margin-top:10px}
+.awbar{height:7px;background:#e6e3d8;border-radius:4px;margin:5px 0 14px}.awbar i{display:block;height:7px;border-radius:4px;background:#0f6f5b}
+.awbk{display:flex;gap:10px;margin-bottom:14px}.awbk i{width:42px;height:62px;border-radius:5px;flex:none}.awbk .awt{padding-top:4px}
+.awcv{display:flex;gap:8px;margin-bottom:14px}.awcv i{flex:1;height:84px;border-radius:5px}
+.awgo{background:#0f6f5b;color:#fff;border-radius:10px;padding:11px;font-size:12px;text-align:center}
+.awring{width:96px;height:96px;border-radius:50%;border:10px solid #e6e3d8;border-top-color:#e0603a;border-right-color:#e0603a;margin:10px auto 14px}
+.awtb{box-sizing:border-box;position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;border-top:1px solid #e6e3d8;display:flex;padding:0 4px}
+.awtb span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font:500 9px DM Sans,system-ui,sans-serif;color:#8a877c;gap:4px;white-space:nowrap;letter-spacing:-.1px}
+.awtb span.on{color:#0f6f5b;font-weight:700}.awtb span.on svg{color:#e0603a}
+@media (prefers-reduced-motion:reduce){.awsc{animation:none}.awsc:first-child{opacity:1}}
 </style>
 </head>
 <body data-theme="light">
@@ -1907,7 +1933,7 @@ bd.addEventListener('close',()=>{render()});
 dq.addEventListener('close',()=>{demoStop();render()});
 
 /* ---------- generic small form dialog ---------- */
-function openForm(title,fields,submit,cta='Save'){
+function openForm(title,fields,submit,cta='Save'){fm.classList.remove('authwide');
  fm.innerHTML=`<form class="fmbody"><h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:0 0 14px">${title}</h4>${fields}<div class="acts" style="margin-top:18px"><button class="btn pri" type="submit">${cta}</button><button class="btn" type="button" data-act="close-dlg">Cancel</button></div></form>`;
  $('form',fm).onsubmit=e=>{e.preventDefault();submit(new FormData(e.target));fm.close()};fm.showModal();const f=$('input,select',fm);if(f)f.focus()}
 
@@ -2250,8 +2276,23 @@ document.addEventListener('submit',e=>{const ff=e.target.closest('[data-form="fi
 
 /* ---------- accounts, sync and live clubs ---------- */
 const GOOGLE_ON=true;
+const AW_TABS=[['M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z','Home'],['M4 4h4v16H4zM10 4h4v16h-4zM16.5 5.5l3.8-1 3 14.5-3.8 1z','My Shelf'],['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z','Discover'],['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5M16 4.5a3.3 3.3 0 0 1 0 6.3M18 14.8c2.2.6 3.5 2.3 3.5 5.2','Clubs'],['M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5','Profile']];
+const awTb=on=>`<div class="awtb" aria-hidden="true">${AW_TABS.map((t,i)=>`<span${i===on?' class="on"':''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${t[0]}"/></svg>${t[1]}</span>`).join('')}</div>`;
+const awSc=(on,body)=>`<div class="awsc"><div class="awhd">Readers App</div><div class="awbd">${body}</div>${awTb(on)}</div>`;
+const AW_L=[
+ awSc(3,`<div class="awh">Club discussion</div><div class="awt"><b>Maya</b> · Chapter 3</div><div class="awmsg">That ending twist!</div><div class="awlk">Unlocks at chapter 5</div><div class="awlk">Unlocks at chapter 8</div>`),
+ awSc(3,`<div class="awh">Who is where</div><div class="awt">You · chapter 5</div><div class="awbar"><i style="width:42%;background:#e0603a"></i></div><div class="awt">Sam · chapter 3</div><div class="awbar"><i style="width:25%"></i></div><div class="awt">Priya · chapter 8</div><div class="awbar"><i style="width:67%"></i></div>`),
+ awSc(3,`<div class="awh">Next book</div><div class="awbk"><i style="background:#3c4a63"></i><div class="awt">The Remains of the Day<br><span>3 votes</span></div></div><div class="awbk"><i style="background:#8a4b3c"></i><div class="awt">Piranesi<br><span>2 votes</span></div></div>`)];
+const AW_R=[
+ awSc(1,`<div class="awh">My shelf</div><div class="awcv"><i style="background:#3c4a63"></i><i style="background:#8a4b3c"></i><i style="background:#2d5b52"></i></div><div class="awt">Reading now</div><div class="awbar"><i style="width:42%;background:#e0603a"></i></div><div class="awt"><span>Chapter 5 of 12</span></div>`),
+ awSc(0,`<div class="awh">Finish a chapter</div><div class="awt" style="margin-bottom:14px">Chapter 5 done? Tap once and your club moves forward.</div><div class="awgo">Finished chapter 5</div><div class="awlk">Chapter 6 unlocked</div>`),
+ awSc(4,`<div class="awh">Your goal</div><div class="awring"></div><div class="awt" style="text-align:center">14 of 24 books</div>`)];
+function authWrap(f){const wide=matchMedia('(min-width:960px) and (min-height:620px)').matches;fm.classList.toggle('authwide',wide);
+ if(!wide)return f;
+ return `<div class="aw"><div class="awph awl" aria-hidden="true">${AW_L.join('')}</div>${f}<div class="awph awr" aria-hidden="true">${AW_R.join('')}</div></div>`}
 function openAuth(mode='in'){const up=mode==='up';
- fm.innerHTML=`<form class="fmbody" id="authf"><h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:0 0 6px">${up?'Create your account':'Sign in'}</h4><p class="hint" style="margin:0 0 12px">${up?'Your shelves, ratings and clubs are saved to your account.':'Welcome back.'}</p>${GOOGLE_ON?`<button type="button" class="btn gbtn" data-act="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button><p class="author">or use your email</p>`:''}${up?'<div class="fld"><label>Display name<input name="name" required maxlength="40" autocomplete="nickname"></label></div>':''}<div class="fld"><label>Email<input name="email" type="email" required autocomplete="email"></label></div><div class="fld"><label>Password<input name="pw" type="password" required minlength="6" autocomplete="${up?'new-password':'current-password'}"></label></div>${up?'':'<p style="margin:-4px 0 10px"><button type="button" class="lnk" data-act="forgot">Forgot password?</button></p>'}<p class="autherr" role="alert" style="color:#c0392b;margin:0 0 8px;min-height:1em"></p><div class="acts"><button class="btn pri" type="submit">${up?'Create account':'Sign in'}</button><button class="btn" type="button" data-act="close-dlg">Cancel</button></div><p style="margin:14px 0 0;font-size:14px">${up?'Already have an account?':'New here?'} <a href="#" data-act="${up?'signin':'signup'}">${up?'Sign in':'Create an account'}</a></p></form>`;
+ const af=`<form class="fmbody" id="authf"><h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:0 0 6px">${up?'Create your account':'Sign in'}</h4><p class="hint" style="margin:0 0 12px">${up?'Your shelves, ratings and clubs are saved to your account.':'Welcome back.'}</p>${GOOGLE_ON?`<button type="button" class="btn gbtn" data-act="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></button><p class="author">or use your email</p>`:''}${up?'<div class="fld"><label>Display name<input name="name" required maxlength="40" autocomplete="nickname"></label></div>':''}<div class="fld"><label>Email<input name="email" type="email" required autocomplete="email"></label></div><div class="fld"><label>Password<input name="pw" type="password" required minlength="6" autocomplete="${up?'new-password':'current-password'}"></label></div>${up?'':'<p style="margin:-4px 0 10px"><button type="button" class="lnk" data-act="forgot">Forgot password?</button></p>'}<p class="autherr" role="alert" style="color:#c0392b;margin:0 0 8px;min-height:1em"></p><div class="acts"><button class="btn pri" type="submit">${up?'Create account':'Sign in'}</button><button class="btn" type="button" data-act="close-dlg">Cancel</button></div><p style="margin:14px 0 0;font-size:14px">${up?'Already have an account?':'New here?'} <a href="#" data-act="${up?'signin':'signup'}">${up?'Sign in':'Create an account'}</a></p></form>`;
+ fm.innerHTML=authWrap(af);
  $('#authf',fm).onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),er=$('.autherr',fm),btn=$('button[type=submit]',fm);btn.disabled=true;er.textContent='';
   try{const r=await authSubmit(up?'up':'in',f.get('email').trim(),f.get('pw'),(f.get('name')||'').trim());
    if(r==='confirm'){er.style.color='inherit';er.textContent='Check your email to confirm your account, then sign in.';btn.disabled=false;return}
