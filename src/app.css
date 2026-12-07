@@ -631,4 +631,5 @@ body[data-skin=custom] .btn.pri,body[data-skin=custom] .acct.in,body[data-skin=c
 @font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans-latin-wght-normal.woff2) format('woff2')}
 @font-face{font-family:'Newsreader';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/newsreader-latin-500-italic.woff2) format('woff2')}
 .post .pact{display:block;margin-top:2px;opacity:.75}.post .pact .lnk{font-size:inherit}
+.gbtn{width:100%;justify-content:center;display:flex;align-items:center;gap:10px;margin:0 0 10px}.author{text-align:center;margin:0 0 12px;font-size:13px;color:var(--page-sub)}
 </style>
