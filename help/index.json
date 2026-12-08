@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T19:58:47Z",
+ "built": "2026-12-08T20:35:07Z",
  "topics": [
   {
    "id": "getting-started",
@@ -62,6 +62,16 @@
    "summary": "Pick a look for Readers App, including Night reader and Christmas, or make your own",
    "keywords": "theme, dark mode, night reader, sepia, christmas, snow, colors, make your own, appearance, light mode",
    "body": "Readers App has a few looks to choose from, so it is easy on your eyes at any hour.\n\n## Pick a theme\n\n1. Open the menu at the top of the screen (your picture or initials).\n2. Choose **Theme**.\n3. Tap the one you like.\n\nYour choice is remembered on this device.\n\n## The themes\n\n- **Light**: warm paper and green\n- **Dark**: deep green with high contrast\n- **Night reader**: warm and dim, easy on tired eyes\n- **Sepia paper**: soft tan, like an old paperback\n- **Cotton paper**: cream with a fine grain\n- **Christmas**: evergreen, red and gold, with falling snow and a Santa hat on the logo\n\n> Note: If your phone is set to reduce motion, the snow stays off.\n\n## Make your own\n\nChoose **Make your own**, then pick a background and an accent color. Readers App checks that the words stay easy to read and nudges your colors a little if they would not be."
+  },
+  {
+   "slug": "club-boards",
+   "title": "Use club boards",
+   "topic": "clubs",
+   "order": 8.0,
+   "popular": false,
+   "summary": "Start threads and reply on boards, and how owners add, archive and restore boards",
+   "keywords": "board, boards, forum, thread, threads, reply, discussion board, archive board, delete board, restore board, club talk, general",
+   "body": "Boards are a place for your club to talk about anything, not just the book you are reading. They sit under the book discussion on your club page.\n\n## Start a thread\n\n1. Open your club and find **Club boards**.\n2. Choose a board, like **General**.\n3. Choose **+ New thread**, add a title and your post, then choose **Post**.\n\n## Reply to a thread\n\n1. Open the thread.\n2. Choose **Reply**, write your reply, then choose **Reply** again to send it.\n\nYou can **Edit** or **Delete** your own threads and replies. Edited posts show **edited**. Deleting a thread also deletes its replies.\n\n## Report or block\n\nOn someone else's post, choose **Report** if something is wrong, or **Block** to stop seeing that person's posts. You can unblock people any time in Profile.\n\n> Note: Board talk is not spoiler locked like the chapter discussion. Keep book spoilers in the chapter discussion, or say so in your title.\n\n## Add and rename boards (club owners)\n\nEvery club starts with a **General** board. Owners can choose **+ Add board** to make more, like **Recommendations** or **Meetups**, and **Rename** any board. Owners can also remove any thread or reply in their club.\n\n## Archive, restore or delete a board (club owners)\n\n1. Choose **Archive** next to the board.\n2. Confirm.\n\nAn archived board and its threads are hidden from members. Under **Archived boards** you can:\n\n- Choose **Restore** to bring it back.\n- Choose **Delete now** to remove it right away.\n\nIf you do nothing, an archived board is deleted for good 14 days after you archived it. A deleted board cannot be brought back."
   },
   {
    "slug": "delete-your-account",
