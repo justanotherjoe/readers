@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T18:17:52Z",
+ "built": "2026-12-08T19:58:37Z",
  "topics": [
   {
    "id": "getting-started",
@@ -39,9 +39,9 @@
    "topic": "clubs",
    "order": 7.0,
    "popular": false,
-   "summary": "Post a meetup or watch party for your club, with a date, place and flyer",
-   "keywords": "event, events, meetup, flyer, rsvp, going, calendar, club event, add to calendar, upcoming events",
-   "body": "Club owners can post events that only the club can see. Members can say they are going and add the event to their calendar.\n\n## Add an event (club owners)\n\n1. Open your club.\n2. Find **Upcoming events** and choose **+ Add event**.\n3. Fill in the title, date and start time. The end time, place, description and flyer are optional.\n4. Choose **Add event**.\n\nIf the event is online, check **This event is online** and paste the link. Members will see a **Join online** link.\n\n## Add a flyer\n\nChoose an image in the **Flyer** field. Readers App shrinks it for you, so any photo or picture works. Members see a small picture on the event and can tap it to see the full flyer. Without a flyer, the event shows the date instead.\n\n## Go to an event (members)\n\n1. Open your club and find **Upcoming events**.\n2. Choose **I am going** to let everyone know. Choose it again to change your mind.\n3. Choose **Add to calendar** to save the event to your phone or computer.\n\n## Edit or delete an event\n\nOwners see **Edit** and **Delete** on each event. Deleting removes the event for everyone.\n\n> Note: Events are shown until a few hours after they start, then they disappear. Only members of the club can see them."
+   "summary": "Post a meetup or watch party for your club, with a date, place and flyer, and share it",
+   "keywords": "share, facebook, event, events, meetup, flyer, rsvp, going, calendar, club event, add to calendar, upcoming events",
+   "body": "Club owners can post events that only the club can see. Members can say they are going and add the event to their calendar.\n\n## Add an event (club owners)\n\n1. Open your club.\n2. Find **Upcoming events** and choose **+ Add event**.\n3. Fill in the title, date and start time. The end time, place, description and flyer are optional.\n4. Choose **Add event**.\n\nIf the event is online, check **This event is online** and paste the link. Members will see a **Join online** link.\n\n## Add a flyer\n\nChoose an image in the **Flyer** field. Readers App shrinks it for you, so any photo or picture works. Members see a small picture on the event and can tap it to see the full flyer. Without a flyer, the event shows the date instead.\n\n## Go to an event (members)\n\n1. Open your club and find **Upcoming events**.\n2. Choose **I am going** to let everyone know. Choose it again to change your mind.\n3. Choose **Add to calendar** to save the event to your phone or computer.\n\n## Share an event to Facebook or other apps (club owners)\n\n1. Choose **Share** on the event.\n2. Pick Facebook, Messenger, a text message or any other app.\n3. Write your post and send it yourself.\n\nThe share includes the title, date, place, description and your flyer. Only what you post is shared, and Readers App never connects to your Facebook account. Events stay club only inside Readers App. On a computer, **Share** copies the event text so you can paste it into your post.\n\n## Edit or delete an event\n\nOwners see **Edit** and **Delete** on each event. Deleting removes the event for everyone.\n\n> Note: Events are shown until a few hours after they start, then they disappear. Only members of the club can see them."
   },
   {
    "slug": "add-a-friend",

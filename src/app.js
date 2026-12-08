@@ -742,7 +742,7 @@ function evCard(cl,e,own){const me=cloud.user.id,going=e.going.includes(me),wher
   ${where?`<p class="by" style="margin:2px 0 0">${esc(where)}</p>`:''}${e.address?`<p class="by" style="margin:2px 0 0">${esc(e.address)}</p>`:''}
   ${e.online&&e.link?`<p class="by" style="margin:2px 0 0"><a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">Join online</a></p>`:e.online?'<p class="by" style="margin:2px 0 0">Online event</p>':''}
   ${e.desc?`<p class="evd">${esc(e.desc)}</p>`:''}
-  <div class="btnrow" style="margin-top:10px"><button class="btn${going?'':' pri'}" data-act="evgo" data-id="${esc(e.id)}" aria-pressed="${going}">${going?'You are going':'I am going'}${e.going.length?' \u00b7 '+e.going.length:''}</button><button class="btn" data-act="evcal" data-id="${esc(e.id)}">Add to calendar</button>${own?`<button class="btn" data-act="evedit" data-c="${esc(cl.id)}" data-id="${esc(e.id)}">Edit</button><button class="btn" data-act="evdel" data-id="${esc(e.id)}">Delete</button>`:''}</div></div></div>`}
+  <div class="btnrow" style="margin-top:10px"><button class="btn${going?'':' pri'}" data-act="evgo" data-id="${esc(e.id)}" aria-pressed="${going}">${going?'You are going':'I am going'}${e.going.length?' \u00b7 '+e.going.length:''}</button><button class="btn" data-act="evcal" data-id="${esc(e.id)}">Add to calendar</button>${own?`<button class="btn" data-act="evshare" data-id="${esc(e.id)}">Share</button><button class="btn" data-act="evedit" data-c="${esc(cl.id)}" data-id="${esc(e.id)}">Edit</button><button class="btn" data-act="evdel" data-id="${esc(e.id)}">Delete</button>`:''}</div></div></div>`}
 function evSection(cl){if(!cloud.user)return '';const own=cl.owner===cloud.user.id,ev=cl.events||[];
  if(!ev.length&&!own)return '';
  return `<section class="card" style="margin-top:16px"><div class="pagehead" style="margin-bottom:10px"><h3 class="ct" style="margin:0">Upcoming events</h3>${own?`<button class="btn" data-act="evadd" data-c="${esc(cl.id)}">+ Add event</button>`:''}</div>
@@ -779,6 +779,16 @@ function evForm(cl,e){const p=n=>String(n).padStart(2,'0'),a=e?new Date(e.s):nul
   if(file&&file.size){row.thumb=await imgShrink(file,160,true,19000);img=await imgShrink(file,900,false,380000)}
   if(e)await db.editEvent(e.id,row,img);else await db.addEvent({...row,club_id:cl.id,owner:cloud.user.id},img);
   await loadClubs();toast(e?'Event updated':'Event added');render()}catch(x){fail(x)}},e?'Save':'Add event')}
+async function evShare(id){const r=evFind(id);if(!r)return;const e=r.e,where=[e.venue,e.address,e.city].filter(Boolean).join(', ');
+ const text=[e.title,evWhen(e),where,e.online&&e.link?'Online: '+e.link:'',e.desc,'','Hosted by '+r.cl.name+' on Readers App: https://www.readersbook.club'].filter((x,i)=>x||i===(e.desc?5:4)).join('\n').replace(/\n{3,}/g,'\n\n');
+ let file=null;
+ if(e.thumb){try{const img=await db.flyer(id);if(img){const b=await (await fetch(img)).blob();file=new File([b],'flyer.jpg',{type:'image/jpeg'})}}catch(x){}}
+ try{
+  if(navigator.share){const d={title:e.title,text};
+   if(file&&navigator.canShare&&navigator.canShare({files:[file]}))d.files=[file];
+   await navigator.share(d);return}
+ }catch(x){if(x&&x.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);toast(file?'Text copied. Save the flyer from the event to add it to your post.':'Text copied. Paste it into your post.')}catch(x){openForm('Copy your event text',`<div class="fld"><label>Event text<textarea rows="8" readonly onfocus="this.select()">${esc(text)}</textarea></label></div>`,()=>{},'Done')}}
 function evCal(e){const z=d=>new Date(d).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',q=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
  const end=e.e||new Date(new Date(e.s).getTime()+72e5).toISOString(),loc=[e.venue,e.address,e.city].filter(Boolean).join(', ');
  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Readers App//EN','BEGIN:VEVENT','UID:'+e.id+'@readersbook.club','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(e.s),'DTEND:'+z(end),'SUMMARY:'+q(e.title),loc?'LOCATION:'+q(loc):'',e.desc||e.link?'DESCRIPTION:'+q([e.desc,e.link].filter(Boolean).join('\n')):'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
@@ -1032,6 +1042,7 @@ document.addEventListener('click',e=>{
  else if(a==='evedit'){const r=evFind(el.dataset.id);if(r)evForm(r.cl,r.e)}
  else if(a==='evdel'){const id=el.dataset.id;openForm('Delete this event?','<p style="margin:0">Members will no longer see it. This cannot be undone.</p>',async()=>{try{await db.delEvent(id);await loadClubs();toast('Event deleted');render()}catch(x){fail(x)}},'Delete')}
  else if(a==='evgo'){const r=evFind(el.dataset.id);if(r){const on=!r.e.going.includes(cloud.user.id);r.e.going=on?[...r.e.going,cloud.user.id]:r.e.going.filter(u=>u!==cloud.user.id);render();db.rsvp(r.e.id,on).catch(x=>{fail(x);loadClubs().then(render)})}}
+ else if(a==='evshare'){evShare(el.dataset.id)}
  else if(a==='evcal'){const r=evFind(el.dataset.id);if(r)evCal(r.e)}
  else if(a==='evfly'){const id=el.dataset.id;fm.classList.remove('authwide');fm.innerHTML='<div class="fmbody"><p class="hint" style="margin:0">Loading flyer...</p></div>';fm.showModal();
   db.flyer(id).then(img=>{fm.innerHTML=`<div class="fmbody">${img?`<img class="evfull" src="${esc(img)}" alt="Event flyer">`:'<p>No flyer was added.</p>'}<div class="acts" style="margin-top:14px"><button class="btn" data-act="close-dlg">Close</button></div></div>`}).catch(x=>{fm.close();fail(x)})}
@@ -1227,7 +1238,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 /* ---------- release notes ---------- */
  const RELEASES=[
  {id:'2026-12-08',date:'December 8, 2026',title:'Club events',items:[
-  ['New','Club owners can now add events: a meetup, a watch party or a read along, with a date, place, description and an optional flyer. Members see them under Upcoming events and can tap I am going or add the event to their calendar.',['help/add-a-club-event','How club events work']],
+  ['New','Club owners can now add events: a meetup, a watch party or a read along, with a date, place, description and an optional flyer. Members see them under Upcoming events and can tap I am going or add the event to their calendar. Owners can also tap Share to post an event to Facebook or any other app.',['help/add-a-club-event','How club events work']],
  ]},
  {id:'2026-12-03',date:'December 3, 2026',title:'Delete your account, and snow',items:[
   ['New','You can now edit or delete your own club comments. Edited comments show an "edited" label so the club can tell.',['help/edit-or-delete-a-comment','How to edit or delete a comment']],
