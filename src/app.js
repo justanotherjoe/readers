@@ -618,9 +618,19 @@ document.addEventListener('drop',e=>{const r=e.target.closest&&e.target.closest(
 function syncFoldAll(){const rb=$('#reorderbtn');if(rb)rb.textContent=shelfEdit?'Done':'Reorder';const b=$('#foldall');if(!b)return;b.hidden=shelfEdit;const ks=$$('#rails .fold').map(x=>x.dataset.k);b.textContent=ks.some(k=>!S.fold[k])?'Collapse all':'Expand all'}
 function refreshRails(){const r=$('#rails');if(r){r.innerHTML=railsHTML();lazy(r)}}
 const qcache=new Map();let sAbort,sTimer,lastRes=[];
-async function searchBooks(q,signal){if(qcache.has(q))return qcache.get(q);let res=[];
+function hcSearch(q){if(!(cloud.user&&cloud.sb))return Promise.resolve([]);
+ let call;try{call=cloud.sb.functions.invoke('hardcover-search',{body:{q}})}catch(e){return Promise.resolve([])}
+ call=call.then(r=>(!r.error&&r.data&&Array.isArray(r.data.results))?r.data.results:[]).catch(()=>[]);
+ return Promise.race([call,new Promise(r=>setTimeout(()=>r([]),6000))])}
+function mergeHC(res,hc){const seen=new Map(res.map(x=>[key(x.t,x.a),x])),extra=[];
+ hc.forEach(h=>{const k=key(h.t,h.a),x=seen.get(k);
+  if(x){if(!x.img&&h.img)x.img=h.img;if(!x.pages&&h.pages)x.pages=h.pages;if(!x.y&&h.y)x.y=h.y;if(!x.desc&&h.desc)x.desc=h.desc}
+  else{seen.set(k,h);extra.push(h)}});
+ const out=[];for(let i=0;i<Math.max(res.length,extra.length);i++){if(res[i])out.push(res[i]);if(extra[i])out.push(extra[i])}return out}
+async function searchBooks(q,signal){if(qcache.has(q))return qcache.get(q);let res=[];const hcp=hcSearch(q);
  try{const r=await fetch('https://openlibrary.org/search.json?limit=8&fields=key,title,author_name,cover_i,first_publish_year,number_of_pages_median&q='+encodeURIComponent(q),{signal});const j=await r.json();
   res=(j.docs||[]).map(d=>({key:d.key,t:d.title,a:(d.author_name||['Unknown author'])[0],y:d.first_publish_year,pages:d.number_of_pages_median||0,img:d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':null,src:'Open Library'}))}catch(e){if(e.name==='AbortError')throw e}
+ {const hc=await hcp;if(signal&&signal.aborted)throw new DOMException('Aborted','AbortError');if(hc.length)res=mergeHC(res,hc)}
  if(res.length<4){try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=8&q='+encodeURIComponent(q),{signal});const j=await r.json();
   const seen=new Set(res.map(x=>key(x.t,x.a)));
   (j.items||[]).forEach(v=>{const i=v.volumeInfo,x={t:i.title,a:(i.authors||['Unknown author'])[0],y:(i.publishedDate||'').slice(0,4),desc:(i.description||'').replace(/<[^>]*>/g,''),pages:i.pageCount||0,img:i.imageLinks?(i.imageLinks.thumbnail||'').replace('http:','https:'):null,src:'Google Books'};if(!seen.has(key(x.t,x.a)))res.push(x)})}catch(e){if(e.name==='AbortError')throw e}}
@@ -1285,6 +1295,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-10',date:'December 10, 2026',title:'Better book search',items:[
+  ['Improved','Searching for a book now looks in more places, so you find more books, with more covers and page counts filled in. If one source is slow, the others still answer.'],
+ ]},
  {id:'2026-12-09',date:'December 9, 2026',title:'Club boards',items:[
   ['New','Every club now has boards, a place to talk about anything, not just the current book. Members start threads and reply. Club owners can add, rename and archive boards.',['help/club-boards','How club boards work']],
   ['New','Archiving a board hides it from members. The owner can restore it for 14 days, then it is deleted for good.',['help/club-boards','Archive or delete a board']],
