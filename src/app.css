@@ -659,4 +659,9 @@ dialog#fm.authwide::backdrop{background:rgba(10,20,16,.9)}
 .awtb span.on{color:#0f6f5b;font-weight:700}.awtb span.on svg{color:#e0603a}
 @media (prefers-reduced-motion:reduce){.awsc{animation:none}.awsc:first-child{opacity:1}}
 body[data-skin=christmas] :is(a,.lnk,.cchip,.cchip *,.chs.met,.chrr em.met,.chbig b,.hbody a,.helpbar .hbo,.land h2 em,.pagehead h2 em,.nomt:hover b,.pastr:hover b){color:#FF9C86}
+.evc{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line,rgba(128,128,128,.25))}.evc:first-of-type{border-top:0}
+.evth{flex:0 0 72px;width:72px;height:72px;border-radius:12px;overflow:hidden;border:0;padding:0;background:var(--acc,#888);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.evth img{width:100%;height:100%;object-fit:cover;display:block}.evth.ph{cursor:default}.evth.ph b{font-size:12px;text-transform:uppercase}.evth.ph span{font-size:24px;font-weight:700}
+.evb{min-width:0;flex:1}.evt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.evtag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;opacity:.75}
+.evd{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.evfull{max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:8px}
 </style>

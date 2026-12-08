@@ -1252,6 +1252,11 @@ dialog#fm.authwide::backdrop{background:rgba(10,20,16,.9)}
 .awtb span.on{color:#0f6f5b;font-weight:700}.awtb span.on svg{color:#e0603a}
 @media (prefers-reduced-motion:reduce){.awsc{animation:none}.awsc:first-child{opacity:1}}
 body[data-skin=christmas] :is(a,.lnk,.cchip,.cchip *,.chs.met,.chrr em.met,.chbig b,.hbody a,.helpbar .hbo,.land h2 em,.pagehead h2 em,.nomt:hover b,.pastr:hover b){color:#FF9C86}
+.evc{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line,rgba(128,128,128,.25))}.evc:first-of-type{border-top:0}
+.evth{flex:0 0 72px;width:72px;height:72px;border-radius:12px;overflow:hidden;border:0;padding:0;background:var(--acc,#888);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.evth img{width:100%;height:100%;object-fit:cover;display:block}.evth.ph{cursor:default}.evth.ph b{font-size:12px;text-transform:uppercase}.evth.ph span{font-size:24px;font-weight:700}
+.evb{min-width:0;flex:1}.evt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.evtag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;opacity:.75}
+.evd{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.evfull{max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:8px}
 </style>
 </head>
 <body data-theme="light">
@@ -1336,7 +1341,7 @@ const fail=e=>toast((e&&e.message)||'Something went wrong');
 const db={
  async getData(){const{data,error}=await cloud.sb.from('user_data').select('data').eq('user_id',cloud.user.id).maybeSingle();if(error)throw error;return data&&data.data},
  async putData(d){const{error}=await cloud.sb.from('user_data').upsert({user_id:cloud.user.id,data:d,updated_at:new Date().toISOString()});if(error)throw error},
- async clubs(){const{data,error}=await cloud.sb.from('clubs').select('*,club_members(user_id,name,ch),club_posts(id,user_id,name,ch,text,created_at,edited_at,pick_id),club_picks!club_picks_club_id_fkey(id,book_title,book_author,pages,started_at,finished_at),club_noms(id,user_id,name,title,author,pages)').order('created_at');if(error)throw error;return data||[]},
+ async clubs(){const{data,error}=await cloud.sb.from('clubs').select('*,club_members(user_id,name,ch),club_posts(id,user_id,name,ch,text,created_at,edited_at,pick_id),club_picks!club_picks_club_id_fkey(id,book_title,book_author,pages,started_at,finished_at),club_noms(id,user_id,name,title,author,pages),club_events(id,title,starts_at,ends_at,venue,address,city,online,link,description,thumb,event_rsvps(user_id))').gte('club_events.starts_at',new Date(Date.now()-3*36e5).toISOString()).order('created_at');if(error)throw error;return data||[]},
  async renameClub(id,n){const{data,error}=await cloud.sb.from('clubs').update({name:n}).eq('id',id).select('id');if(error)throw error;if(!data||!data.length)throw new Error('Only the person who started the club can rename it');return data},
  async finishPick(id){const{error}=await cloud.sb.rpc('finish_pick',{p_club:id});if(error)throw error},
  async startPick(id,t,a2,pg,ch){const{data,error}=await cloud.sb.rpc('start_pick',{p_club:id,p_title:t,p_author:a2,p_pages:pg,p_chapters:ch});if(error)throw error;return data},
@@ -1371,6 +1376,11 @@ const db={
  async unblock(uid){const{error}=await cloud.sb.rpc('unblock_user',{p_user:uid});if(error)throw error},
  async blocks(){const{data,error}=await cloud.sb.from('blocks').select('blocked,name').order('created_at');if(error)throw error;return data||[]},
  async editPost(id,t){const{data,error}=await cloud.sb.rpc('edit_post',{p_post:id,p_text:t});if(error)throw error;return data},
+ async addEvent(row,img){const{data,error}=await cloud.sb.from('club_events').insert(row).select('id').single();if(error)throw error;if(img){const r=await cloud.sb.from('club_event_flyers').insert({event_id:data.id,img});if(r.error)throw r.error}},
+ async editEvent(id,row,img){const{error}=await cloud.sb.from('club_events').update(row).eq('id',id);if(error)throw error;if(img){const r=await cloud.sb.from('club_event_flyers').upsert({event_id:id,img},{onConflict:'event_id'});if(r.error)throw r.error}},
+ async delEvent(id){const{error}=await cloud.sb.from('club_events').delete().eq('id',id);if(error)throw error},
+ async rsvp(id,on){if(on){const{error}=await cloud.sb.from('event_rsvps').insert({event_id:id,user_id:cloud.user.id});if(error&&error.code!=='23505')throw error}else{const{error}=await cloud.sb.from('event_rsvps').delete().eq('event_id',id).eq('user_id',cloud.user.id);if(error)throw error}},
+ async flyer(id){const{data,error}=await cloud.sb.from('club_event_flyers').select('img').eq('event_id',id).maybeSingle();if(error)throw error;return data&&data.img},
  async delPost(id){const{error}=await cloud.sb.from('club_posts').delete().eq('id',id);if(error)throw error},
  async rmPost(id){const{error}=await cloud.sb.rpc('admin_remove_post',{p_post:id});if(error)throw error},
  async deleteAccount(){const{error}=await cloud.sb.rpc('delete_my_account');if(error)throw error}
@@ -1972,6 +1982,7 @@ function vClubs(){
   <p class="by" style="margin:6px 0 0">You are on chapter ${Math.min(me+1,n||1)} of ${n}</p>${nudgeLine(cl,me)}
   <div class="btnrow">${rdCan(b)?`<button class="btn pri" data-act="rdopen" data-id="${esc(b.id)}">Read it here</button>`:''}${me<n?`<button class="btn${rdCan(b)?'':' pri'}" data-act="clubnext" data-id="${esc(b.id)}">Finished chapter ${me+1}</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(b.id)}">Mark book finished</button>${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="finishpick" data-id="${esc(cl.id)}">Close the book for the club</button>`:''}`}${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="renclub" data-id="${esc(cl.id)}">Rename club</button>`:''}<button class="btn" data-act="delclub" data-id="${cl.id}">Leave club</button></div></section>
  <section class="card"><h3 class="ct">Members <small>${mem.length}</small></h3>${mem.map(m=>`<div class="mem"><span class="av${m.me?' me':''}">${esc(initials(m.n))}</span><span class="mn">${esc(m.n)}</span><span class="mp">Chapter ${Math.min(nn(m.ch)+1,n||1)}</span><span class="bar"><i style="width:${n?Math.min(100,nn(m.ch)/n*100):0}%"></i></span></div>`).join('')}</section></div>
+ ${evSection(cl)}
  <section class="card" style="margin-top:16px"><div class="pagehead" style="margin-bottom:10px"><h3 class="ct" style="margin:0">Discussion</h3><label class="chsel">Chapter <select data-act="chsel">${b.chapters.map((t,i)=>`<option value="${i+1}"${i+1===cch?' selected':''}>${i+1}${i+1>me?' (locked)':''}</option>`).join('')}</select></label></div>
  ${locked?`<div class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Chapter ${cch} is locked</b><br><small>${cloud.user?'Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read the comments.':posts.length+' comment'+(posts.length===1?'':'s')+' waiting. Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read them.'}</small></div></div>`
  :`${posts.length?posts.map(p=>`<div class="post"><span class="av${(p.who==='You'||(cloud.user&&p.uid===cloud.user.id))?' me':''}">${esc(initials(p.who))}</span><div><b>${esc(p.who)}</b> <small>${ago(p.ts)}${p.ed?' · edited':''}</small><p>${esc(p.text)}</p>${cloud.user&&p.uid&&p.uid===cloud.user.id?`<small class="pact"><button type="button" class="lnk" data-act="epost" data-id="${esc(p.id)}">Edit</button> · <button type="button" class="lnk" data-act="dpost" data-id="${esc(p.id)}">Delete</button></small>`:''}${cloud.user&&p.uid&&p.uid!==cloud.user.id?`<small class="pact"><button type="button" class="lnk" data-act="rpost" data-id="${esc(p.id)}" data-who="${esc(p.who)}">Report</button> · <button type="button" class="lnk" data-act="bpost" data-uid="${esc(p.uid)}" data-who="${esc(p.who)}">Block</button></small>`:''}</div></div>`).join(''):'<p class="hint">No comments on this chapter yet. Start the conversation.</p>'}
@@ -1997,6 +2008,58 @@ function csNav(d){const cs=CLS(),i=cs.findIndex(c=>c.id===cid),j=i+d;
 function nomRow(cl,n,own){return `<div class="nomr"><button type="button" class="nomt" data-act="peekbook" data-m="nom" data-c="${esc(cl.id)}" data-nid="${esc(n.id)}" data-mine="${n.mine?1:0}" data-t="${esc(n.title)}" data-a="${esc(n.author||'')}" data-pg="${n.pages||0}"><b>${esc(n.title)}</b><small>${esc(n.author||'')}${n.pages?' \u00b7 '+n.pages+' pages':''}${n.name?' \u00b7 put up by '+esc(n.name):''}</small></button>
  ${own?`<button class="btn pri" data-act="startpick" data-c="${esc(cl.id)}" data-t="${esc(n.title)}" data-a="${esc(n.author||'')}" data-pg="${n.pages||0}">Read this next</button>`:''}
  ${(own||n.mine)?`<button class="icb" data-act="unnom" data-id="${esc(n.id)}" aria-label="Remove ${esc(n.title)}">\u00d7</button>`:''}</div>`}
+/* ---------- CLUB EVENTS (club only) ---------- */
+function evWhen(e){const a=new Date(e.s),o={weekday:'short',month:'short',day:'numeric'},t={hour:'numeric',minute:'2-digit'};
+ let r=a.toLocaleDateString(undefined,o)+' at '+a.toLocaleTimeString(undefined,t);
+ if(e.e){const b=new Date(e.e);r+=' to '+b.toLocaleTimeString(undefined,t)}return r}
+function evCard(cl,e,own){const me=cloud.user.id,going=e.going.includes(me),where=[e.venue,e.city].filter(Boolean).join(', ');
+ const tn=e.thumb?`<button type="button" class="evth" data-act="evfly" data-id="${esc(e.id)}" aria-label="See the flyer for ${esc(e.title)}"><img src="${esc(e.thumb)}" alt=""></button>`:`<div class="evth ph" aria-hidden="true"><b>${esc(new Date(e.s).toLocaleDateString(undefined,{month:'short'}))}</b><span>${new Date(e.s).getDate()}</span></div>`;
+ return `<div class="evc">${tn}<div class="evb"><div class="evt"><b>${esc(e.title)}</b><span class="evtag">Club only</span></div>
+  <p class="by" style="margin:2px 0 0">${esc(evWhen(e))}</p>
+  ${where?`<p class="by" style="margin:2px 0 0">${esc(where)}</p>`:''}${e.address?`<p class="by" style="margin:2px 0 0">${esc(e.address)}</p>`:''}
+  ${e.online&&e.link?`<p class="by" style="margin:2px 0 0"><a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">Join online</a></p>`:e.online?'<p class="by" style="margin:2px 0 0">Online event</p>':''}
+  ${e.desc?`<p class="evd">${esc(e.desc)}</p>`:''}
+  <div class="btnrow" style="margin-top:10px"><button class="btn${going?'':' pri'}" data-act="evgo" data-id="${esc(e.id)}" aria-pressed="${going}">${going?'You are going':'I am going'}${e.going.length?' \u00b7 '+e.going.length:''}</button><button class="btn" data-act="evcal" data-id="${esc(e.id)}">Add to calendar</button>${own?`<button class="btn" data-act="evedit" data-c="${esc(cl.id)}" data-id="${esc(e.id)}">Edit</button><button class="btn" data-act="evdel" data-id="${esc(e.id)}">Delete</button>`:''}</div></div></div>`}
+function evSection(cl){if(!cloud.user)return '';const own=cl.owner===cloud.user.id,ev=cl.events||[];
+ if(!ev.length&&!own)return '';
+ return `<section class="card" style="margin-top:16px"><div class="pagehead" style="margin-bottom:10px"><h3 class="ct" style="margin:0">Upcoming events</h3>${own?`<button class="btn" data-act="evadd" data-c="${esc(cl.id)}">+ Add event</button>`:''}</div>
+ ${ev.length?ev.map(e=>evCard(cl,e,own)).join(''):'<p class="hint" style="margin:0">No events yet. Add a meetup, a watch party or a read along and your members can say they are going.</p>'}</section>`}
+function evFind(id){for(const c of CLS()){const e=(c.events||[]).find(x=>x.id===id);if(e)return{cl:c,e}}return null}
+function imgShrink(file,max,sq,limit){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('That file could not be read as an image.'))};
+ im.onload=()=>{URL.revokeObjectURL(u);const c=document.createElement('canvas'),x=c.getContext('2d');
+  let w=im.width,h=im.height,sx=0,sy=0,sw=w,sh=h;
+  if(sq){const m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;c.width=c.height=max}
+  else{const k=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k)}
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);
+  let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>limit&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
+  d.length>limit?rej(new Error('That image is too large. Try a smaller one.')):res(d)};im.src=u})}
+function evForm(cl,e){const p=n=>String(n).padStart(2,'0'),a=e?new Date(e.s):null,b=e&&e.e?new Date(e.e):null;
+ const dv=a?`${a.getFullYear()}-${p(a.getMonth()+1)}-${p(a.getDate())}`:'',tv=a?`${p(a.getHours())}:${p(a.getMinutes())}`:'',ev2=b?`${p(b.getHours())}:${p(b.getMinutes())}`:'';
+ openForm(e?'Edit event':'Add an event',`<div class="fld"><label>Title<input name="t" required maxlength="80" value="${esc(e?e.title:'')}" placeholder="December meetup"></label></div>
+ <div class="fld"><label>Date<input name="d" type="date" required value="${dv}"></label></div>
+ <div class="fld"><label>Starts<input name="st" type="time" required value="${tv}"></label></div>
+ <div class="fld"><label>Ends (optional)<input name="et" type="time" value="${ev2}"></label></div>
+ <div class="fld"><label>Venue<input name="v" maxlength="80" value="${esc(e?e.venue:'')}" placeholder="Corner Cafe"></label></div>
+ <div class="fld"><label>Address<input name="ad" maxlength="200" value="${esc(e?e.address:'')}"></label></div>
+ <div class="fld"><label>City<input name="ci" maxlength="80" value="${esc(e?e.city:'')}"></label></div>
+ <div class="fld"><label><input name="on" type="checkbox"${e&&e.online?' checked':''}> This event is online</label></div>
+ <div class="fld"><label>Link for online events<input name="ln" type="url" maxlength="300" value="${esc(e?e.link:'')}" placeholder="https://"></label></div>
+ <div class="fld"><label>Description<textarea name="ds" maxlength="1000" rows="4">${esc(e?e.desc:'')}</textarea></label></div>
+ <div class="fld"><label>Flyer (optional)<input name="fl" type="file" accept="image/*"></label></div>
+ <p class="hint" style="margin:0">Only members of ${esc(cl.name)} can see this. Your flyer is shrunk to a small size automatically.</p>`,
+ async f=>{try{
+  const st=new Date(f.get('d')+'T'+f.get('st'));if(isNaN(st))throw new Error('Check the date and start time.');
+  let en=null;if(f.get('et')){en=new Date(f.get('d')+'T'+f.get('et'));if(en<=st)en=new Date(en.getTime()+864e5)}
+  const row={title:f.get('t').trim(),starts_at:st.toISOString(),ends_at:en?en.toISOString():null,venue:(f.get('v')||'').trim()||null,address:(f.get('ad')||'').trim()||null,city:(f.get('ci')||'').trim()||null,online:!!f.get('on'),link:(f.get('ln')||'').trim()||null,description:(f.get('ds')||'').trim()||null};
+  const file=f.get('fl');let img=null;
+  if(file&&file.size){row.thumb=await imgShrink(file,160,true,19000);img=await imgShrink(file,900,false,380000)}
+  if(e)await db.editEvent(e.id,row,img);else await db.addEvent({...row,club_id:cl.id,owner:cloud.user.id},img);
+  await loadClubs();toast(e?'Event updated':'Event added');render()}catch(x){fail(x)}},e?'Save':'Add event')}
+function evCal(e){const z=d=>new Date(d).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',q=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+ const end=e.e||new Date(new Date(e.s).getTime()+72e5).toISOString(),loc=[e.venue,e.address,e.city].filter(Boolean).join(', ');
+ const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Readers App//EN','BEGIN:VEVENT','UID:'+e.id+'@readersbook.club','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(e.s),'DTEND:'+z(end),'SUMMARY:'+q(e.title),loc?'LOCATION:'+q(loc):'',e.desc||e.link?'DESCRIPTION:'+q([e.desc,e.link].filter(Boolean).join('\n')):'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='event.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function vBetween(cl,head){
  const own=!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner;
  const noms=(cl.noms||[]).map(n=>({...n,mine:!cloud.user||n.user_id===(cloud.user&&cloud.user.id)}));
@@ -2008,6 +2071,7 @@ function vBetween(cl,head){
  <p class="hint" style="margin:0 0 16px">${noms.length?`${noms.length} book${noms.length===1?'':'s'} on the table.${own?' Pick one when the club has had its say.':' Your club owner starts the next one.'}`:'This club has no book right now. Put up something you would like to read together and the club can pick from the table.'}</p>
  ${noms.length?`<div class="noms">${noms.map(n=>nomRow(cl,n,own)).join('')}</div>`:''}
  <div class="btnrow"><button class="btn" data-act="nomfree" data-c="${esc(cl.id)}">Put up a book</button>${own?`<button class="btn" data-act="renclub" data-id="${esc(cl.id)}">Rename club</button>`:''}<button class="btn" data-act="delclub" data-id="${esc(cl.id)}">Leave club</button></div></section>
+ ${evSection(cl)}
  ${want.length?`<section class="card"><h3 class="ct">From your Want to Read</h3><p class="hint" style="margin:0 0 12px">Tap one to read about it first.</p>
   <div class="nomsug">${want.map(x=>`<button type="button" class="sug" data-act="peekbook" data-m="sug" data-c="${esc(cl.id)}" data-t="${esc(x.t)}" data-a="${esc(x.a)}" data-pg="${x.pages||0}"><span class="cv3" ${cvAttrs(x)} style="background-color:${col(x)}"></span><span class="alt"><b>${esc(x.t)}</b><small>${esc(x.a)}</small></span></button>`).join('')}</div></section>`:''}
  ${past.length?`<section class="card"><h3 class="ct">Read together before <small>${past.length}</small></h3>
@@ -2241,7 +2305,14 @@ document.addEventListener('click',e=>{
  else if(a==='epost'){const pid=el.dataset.id;let cur=null;for(const c of CLS()){const f=(c.posts||[]).find(x=>x.id===pid);if(f)cur=f}if(!cur)return;openForm('Edit your comment',`<div class="fld"><label>Comment<textarea name="t" rows="4" maxlength="2000" required>${esc(cur.text)}</textarea></label></div><p class="hint" style="margin:0">Edited comments show an "edited" label so the club knows. Keep it spoiler free for this chapter.</p>`,fd=>{const t=(fd.get('t')||'').trim();if(!t||t===cur.text)return;db.editPost(pid,t).then(ts=>{cur.text=t;cur.ed=ts||new Date().toISOString();render();toast('Comment updated')}).catch(()=>toast('Could not save the edit. Please try again.'))},'Save')}
   else if(a==='dpost'){const pid=el.dataset.id;openForm('Delete this comment?','<p style="margin:0">It is removed for everyone in the club. This cannot be undone.</p>',()=>{db.delPost(pid).then(()=>{for(const c of CLS())c.posts=(c.posts||[]).filter(x=>x.id!==pid);render();toast('Comment deleted')}).catch(()=>toast('Could not delete. Please try again.'))},'Delete')}
   else if(a==='pastposts'){const cl=CLS().find(c=>c.id===el.dataset.c);if(!cl)return;const pk=el.dataset.pk,pa=(cl.past||[]).find(x=>x.id===pk);const ps=cl.posts.filter(p=>p.pk===pk).sort((x,y)=>x.ch-y.ch||x.ts.localeCompare(y.ts));let last=-1;const body=ps.map(p=>{const hd=p.ch!==last?`<h4 style="margin:14px 0 4px">Chapter ${p.ch}</h4>`:'';last=p.ch;return hd+`<div class="post"><span class="av">${esc(initials(p.who))}</span><div><b>${esc(p.who)}</b> <small>${ago(p.ts)}${p.ed?' \u00b7 edited':''}</small><p>${esc(p.text)}</p></div></div>`}).join('');openForm(esc(pa?pa.book_title:'Past book')+', comments',`<div style="max-height:60vh;overflow:auto">${body||'<p class="hint">No comments.</p>'}</div>`,()=>{},'Done')}
-  else if(a==='rpost'){const pid=el.dataset.id;openForm('Report this comment',`<div class="fld"><label>What is wrong with it?<select name="r"><option>Harassment or hate</option><option>Sexual content</option><option>Threats or violence</option><option>Spam</option><option>Private information</option><option>Other</option></select></label></div><div class="fld"><label>Anything else we should know? (optional)<textarea name="n" rows="2" maxlength="300"></textarea></label></div><p class="hint" style="margin:0">Only the person running Readers App sees reports. ${esc(el.dataset.who)} is not told who reported.</p>`,fd=>{db.report(pid,fd.get('r'),fd.get('n')).then(()=>toast('Thanks. Your report was sent.')).catch(x=>toast('Could not send the report. Please try again.'))},'Send report')}
+  else if(a==='evadd'){const cl=CLS().find(c=>c.id===el.dataset.c);if(cl)evForm(cl,null)}
+ else if(a==='evedit'){const r=evFind(el.dataset.id);if(r)evForm(r.cl,r.e)}
+ else if(a==='evdel'){const id=el.dataset.id;openForm('Delete this event?','<p style="margin:0">Members will no longer see it. This cannot be undone.</p>',async()=>{try{await db.delEvent(id);await loadClubs();toast('Event deleted');render()}catch(x){fail(x)}},'Delete')}
+ else if(a==='evgo'){const r=evFind(el.dataset.id);if(r){const on=!r.e.going.includes(cloud.user.id);r.e.going=on?[...r.e.going,cloud.user.id]:r.e.going.filter(u=>u!==cloud.user.id);render();db.rsvp(r.e.id,on).catch(x=>{fail(x);loadClubs().then(render)})}}
+ else if(a==='evcal'){const r=evFind(el.dataset.id);if(r)evCal(r.e)}
+ else if(a==='evfly'){const id=el.dataset.id;fm.classList.remove('authwide');fm.innerHTML='<div class="fmbody"><p class="hint" style="margin:0">Loading flyer...</p></div>';fm.showModal();
+  db.flyer(id).then(img=>{fm.innerHTML=`<div class="fmbody">${img?`<img class="evfull" src="${esc(img)}" alt="Event flyer">`:'<p>No flyer was added.</p>'}<div class="acts" style="margin-top:14px"><button class="btn" data-act="close-dlg">Close</button></div></div>`}).catch(x=>{fm.close();fail(x)})}
+ else if(a==='rpost'){const pid=el.dataset.id;openForm('Report this comment',`<div class="fld"><label>What is wrong with it?<select name="r"><option>Harassment or hate</option><option>Sexual content</option><option>Threats or violence</option><option>Spam</option><option>Private information</option><option>Other</option></select></label></div><div class="fld"><label>Anything else we should know? (optional)<textarea name="n" rows="2" maxlength="300"></textarea></label></div><p class="hint" style="margin:0">Only the person running Readers App sees reports. ${esc(el.dataset.who)} is not told who reported.</p>`,fd=>{db.report(pid,fd.get('r'),fd.get('n')).then(()=>toast('Thanks. Your report was sent.')).catch(x=>toast('Could not send the report. Please try again.'))},'Send report')}
  else if(a==='bpost'){const u=el.dataset.uid,w=el.dataset.who;openForm('Block '+esc(w)+'?',`<p style="margin:0">You will no longer see ${esc(w)}'s comments, and they will be removed from your friends if you were friends. You can unblock them any time in Profile.</p>`,()=>{db.block(u,w).then(async()=>{try{cloud.blocks=await db.blocks();await loadClubs()}catch(x){}render();toast(w+' is blocked')}).catch(x=>toast('Could not block. Please try again.'))},'Block')}
  else if(a==='unblock'){db.unblock(el.dataset.uid).then(async()=>{try{cloud.blocks=await db.blocks();await loadClubs()}catch(x){}render();toast('Unblocked')}).catch(x=>toast('Could not unblock. Please try again.'))}
  else if(a==='inboxrm'){const pid=el.dataset.post;openForm('Remove this post?','<p style="margin:0">The comment is deleted for everyone in the club. This cannot be undone.</p>',()=>{db.rmPost(pid).then(()=>{const it=(cloud.inbox||[]).find(x=>x.page==='report:'+pid);if(it)inboxDone(it.id,true);toast('Post removed')}).catch(fail)},'Remove post')}
@@ -2317,6 +2388,7 @@ async function loadClubs(){if(!cloud.user)return;const rows=await db.clubs(),me=
  cloud.clubs=rows.map(r=>{const mine=(r.club_members||[]).find(m=>m.user_id===me);
   return{id:r.id,name:r.name,code:r.code,owner:r.owner,pickId:r.pick_id||null,past:(r.club_picks||[]).filter(x=>x.finished_at).sort((x,y)=>y.finished_at.localeCompare(x.finished_at)),noms:r.club_noms||[],bookId:r.book_title?key(r.book_title,r.book_author):null,bt:r.book_title,ba:r.book_author,pages:r.pages,chapters:r.chapters,sched:r.sched||[],myCh:mine?nn(mine.ch):0,myName:mine?mine.name:'',
    members:(r.club_members||[]).filter(m=>m.user_id!==me).map(m=>({n:m.name,ch:nn(m.ch),uid:m.user_id})),
+   events:(r.club_events||[]).map(e=>({id:e.id,title:e.title,s:e.starts_at,e:e.ends_at,venue:e.venue||'',address:e.address||'',city:e.city||'',online:!!e.online,link:e.link||'',desc:e.description||'',thumb:e.thumb||'',going:(e.event_rsvps||[]).map(x=>x.user_id)})).sort((x,y)=>x.s.localeCompare(y.s)),
    posts:(r.club_posts||[]).map(p=>({id:p.id,ch:p.ch,who:p.name,uid:p.user_id,text:p.text,ts:p.created_at,ed:p.edited_at||null,pk:p.pick_id||null}))}});
  cloud.clubs.forEach(c=>{if(!c.bookId||!c.bt)return;let b=bk(c.bookId);if(!b){b=addBook({t:c.bt,a:c.ba,pages:c.pages},'reading');b.cur=c.myCh;b.started=TODAY}
   if(b.shelf==='want')setShelf(b,'reading');
@@ -2431,6 +2503,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-08',date:'December 8, 2026',title:'Club events',items:[
+  ['New','Club owners can now add events: a meetup, a watch party or a read along, with a date, place, description and an optional flyer. Members see them under Upcoming events and can tap I am going or add the event to their calendar.',['help/add-a-club-event','How club events work']],
+ ]},
  {id:'2026-12-03',date:'December 3, 2026',title:'Delete your account, and snow',items:[
   ['New','You can now edit or delete your own club comments. Edited comments show an "edited" label so the club can tell.',['help/edit-or-delete-a-comment','How to edit or delete a comment']],
   ['New','The club discussion now shows only the book you are reading now, so a new book starts fresh. Read comments from the last three finished books under Read together before.',['help/edit-or-delete-a-comment','Read past discussions']],
