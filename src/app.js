@@ -60,7 +60,11 @@ function gate(){if(!cloud.on)return '';
  if(!cloud.ready)return '<div class="inner"><p class="hint" style="text-align:center;padding:40px 0">Loading…</p></div>';
  if(cloud.user)return '';
  const inv=store.get('readers.join',''),fin=store.get('readers.friend','');return `<div class="inner">${inv||fin?`<div class="card" style="max-width:560px;margin:24px auto 0;text-align:center"><b>${inv?'You have been invited to a book club.':'A friend invited you to connect.'}</b><p class="hint" style="margin:6px 0 0">Create an account or sign in and ${inv?'you will join':'the request will be sent'} automatically.</p></div>`:''}<section class="land"><div class="landhero"><img class="landlogo" src="${logo.src}" alt=""><h2>Your reading life, all in <em>one place.</em></h2><p class="lead">Readers App is a home for daily readers. Keep a history of every book you finish, then start book clubs where nobody can spoil the ending.</p><div class="btnrow"><button class="btn pri big" data-act="signup">Create free account</button><button class="btn big" data-act="signin">Sign in</button><button class="btn big" data-act="howto">See how it works</button><button class="btn big" data-act="gohelp">Help Center</button></div></div><div class="landgrid"><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a3 3 0 0 0-3 3"/></svg></span><h3>Track your reading</h3><p>Add books, rate them, keep notes and watch your yearly goal fill up.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.5c3 0 4.8 1.7 4.8 4.5"/></svg></span><h3>Spoiler free book clubs</h3><p>Start a club in seconds with a link. Discussion unlocks chapter by chapter, so you only see what you have already read.</p></div><div class="landc"><span class="li"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3>Find your next book</h3><p>Recommendations based on what you actually finished, plus picks from friends. Nothing is sponsored.</p></div></div></section></div>`}
-const fail=e=>toast((e&&e.message)||'Something went wrong');
+const fail=e=>{track('save_failed');toast((e&&e.message)||'Something went wrong')};
+/* Anonymous usage counts: an event name and a small detail, never a user, a title or any text. */
+function track(n,d){try{if(!cloud.on||!cloud.sb||store.get('readers.noan',false))return;
+ Promise.resolve(cloud.sb.from('app_events').insert({name:n,detail:d||null})).then(()=>{},()=>{})}catch(e){}}
+window.addEventListener('appinstalled',()=>track('app_installed'));
 const db={
  async getData(){const{data,error}=await cloud.sb.from('user_data').select('data').eq('user_id',cloud.user.id).maybeSingle();if(error)throw error;return data&&data.data},
  async putData(d){const{error}=await cloud.sb.from('user_data').upsert({user_id:cloud.user.id,data:d,updated_at:new Date().toISOString()});if(error)throw error},
@@ -117,6 +121,10 @@ const db={
  async rmPost(id){const{error}=await cloud.sb.rpc('admin_remove_post',{p_post:id});if(error)throw error},
  async deleteAccount(){const{error}=await cloud.sb.rpc('delete_my_account');if(error)throw error}
 };
+{const w=(k,f)=>{const o=db[k];db[k]=async(...a)=>{const r=await o(...a);try{f(...a)}catch(e){}return r}};
+ w('newClub',()=>track('club_created'));w('join',()=>track('club_joined'));w('post',()=>track('comment_posted'));
+ w('addEvent',()=>track('event_created'));w('addBPost',r=>track(r&&r.parent_id?'comment_posted':'thread_posted'))}
+
 const cloudSoon=()=>{if(!cloud.user||!cloud.synced)return;clearTimeout(pushT);pushT=setTimeout(cloudFlush,1500)};
 const CLS=()=>cloud.user?cloud.clubs:S.clubs;
 const C=['#0F6E56','#DB5F33','#2C4A41','#7C9A5E','#3D6C8C','#8C4A3A','#6B5B95','#B5893C','#1F5F7A','#A0463A','#4F6D3A','#34495E'];
@@ -311,7 +319,7 @@ const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'sh
 const ago=ts=>{const m=(Date.now()-new Date(ts))/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 const initials=n=>n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
 function addBook(o,shelf='want',extra={}){const id=key(o.t,o.a);let b=bk(id);if(b)return b;b=B(o.t,o.a,shelf,{tags:o.tags||[],pages:o.pages||0,img:o.img||null,...extra});S.books.unshift(b);save();return b}
-function setShelf(b,s){if(b.shelf==='want'&&s!=='want')b.wasWant=true;b.shelf=s;if((s==='reading'||s==='finished'||s==='dnf')&&!b.started&&s==='reading')b.started=TODAY;if(s==='finished'){b.fin=b.fin||TODAY;if(b.chapters)b.cur=b.chapters.length;b.pr=100}save()}
+function setShelf(b,s){if(s==='finished'&&b.shelf!=='finished')track('book_finished');if(b.shelf==='want'&&s!=='want')b.wasWant=true;b.shelf=s;if((s==='reading'||s==='finished'||s==='dnf')&&!b.started&&s==='reading')b.started=TODAY;if(s==='finished'){b.fin=b.fin||TODAY;if(b.chapters)b.cur=b.chapters.length;b.pr=100}save()}
 function place(b,val){if(val.startsWith('c:')){const n=val.slice(2);if(!b.custom.includes(n))b.custom.push(n);save()}else setShelf(b,val)}
 
 /* ---------- covers: queued, cached on this device, loaded only when visible ---------- */
@@ -364,7 +372,7 @@ function clubPeek(el){const d=el.dataset,m=d.m||'nom',cl=CLS().find(c=>c.id===d.
  else if(m==='nom'){if(own)acts+=`<button class="btn pri" data-act="startpick" ${at}>Read this next</button>`;
   if(own||d.mine==='1')acts+=`<button class="btn" data-act="unnom" data-id="${esc(d.nid||'')}">Take it off</button>`}
  peek({t,a,pages:pg},`<div class="acts">${acts}<button class="btn" data-act="close-dlg">Back</button></div>`)}
-function recAdd(btn){const c=CATID[btn.dataset.id];if(!c)return;const val=$('#pvshelf').value;
+function recAdd(btn){const c=CATID[btn.dataset.id];if(!c)return;track('book_added');const val=$('#pvshelf').value;
  const b=addBook(c,val.startsWith('c:')?'want':val);
  if(val.startsWith('c:'))place(b,val);else if(b.shelf!==val)setShelf(b,val);
  bd.close();toast('Added '+c.t);refreshRails();render()}
@@ -620,7 +628,7 @@ function refreshRails(){const r=$('#rails');if(r){r.innerHTML=railsHTML();lazy(r
 const qcache=new Map();let sAbort,sTimer,lastRes=[];
 function hcSearch(q){if(!(cloud.user&&cloud.sb))return Promise.resolve([]);
  let call;try{call=cloud.sb.functions.invoke('hardcover-search',{body:{q}})}catch(e){return Promise.resolve([])}
- call=call.then(r=>(!r.error&&r.data&&Array.isArray(r.data.results))?r.data.results:[]).catch(()=>[]);
+ call=call.then(r=>{if(r.error||!r.data||!Array.isArray(r.data.results)){track('search_error','hardcover');return[]}return r.data.results}).catch(()=>{track('search_error','hardcover');return[]});
  return Promise.race([call,new Promise(r=>setTimeout(()=>r([]),6000))])}
 function mergeHC(res,hc){const seen=new Map(res.map(x=>[key(x.t,x.a),x])),extra=[];
  hc.forEach(h=>{const k=key(h.t,h.a),x=seen.get(k);
@@ -629,8 +637,8 @@ function mergeHC(res,hc){const seen=new Map(res.map(x=>[key(x.t,x.a),x])),extra=
  const out=[];for(let i=0;i<Math.max(res.length,extra.length);i++){if(res[i])out.push(res[i]);if(extra[i])out.push(extra[i])}return out}
 async function searchBooks(q,signal){if(qcache.has(q))return qcache.get(q);let res=[];const hcp=hcSearch(q);
  try{const r=await fetch('https://openlibrary.org/search.json?limit=8&fields=key,title,author_name,cover_i,first_publish_year,number_of_pages_median&q='+encodeURIComponent(q),{signal});const j=await r.json();
-  res=(j.docs||[]).map(d=>({key:d.key,t:d.title,a:(d.author_name||['Unknown author'])[0],y:d.first_publish_year,pages:d.number_of_pages_median||0,img:d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':null,src:'Open Library'}))}catch(e){if(e.name==='AbortError')throw e}
- {const hc=await hcp;if(signal&&signal.aborted)throw new DOMException('Aborted','AbortError');if(hc.length)res=mergeHC(res,hc)}
+  res=(j.docs||[]).map(d=>({key:d.key,t:d.title,a:(d.author_name||['Unknown author'])[0],y:d.first_publish_year,pages:d.number_of_pages_median||0,img:d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':null,src:'Open Library'}))}catch(e){if(e.name==='AbortError')throw e;track('search_error','openlibrary')}
+ {const hc=await hcp;if(signal&&signal.aborted)throw new DOMException('Aborted','AbortError');if(hc.length)res=mergeHC(res,hc);track('book_search',!(cloud.user&&cloud.sb)?'signed_out':hc.length?'hc_ok':'hc_miss')}
  if(res.length<4){try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=8&q='+encodeURIComponent(q),{signal});const j=await r.json();
   const seen=new Set(res.map(x=>key(x.t,x.a)));
   (j.items||[]).forEach(v=>{const i=v.volumeInfo,x={t:i.title,a:(i.authors||['Unknown author'])[0],y:(i.publishedDate||'').slice(0,4),desc:(i.description||'').replace(/<[^>]*>/g,''),pages:i.pageCount||0,img:i.imageLinks?(i.imageLinks.thumbnail||'').replace('http:','https:'):null,src:'Google Books'};if(!seen.has(key(x.t,x.a)))res.push(x)})}catch(e){if(e.name==='AbortError')throw e}}
@@ -652,8 +660,8 @@ function searchPreview(i){const r=lastRes[i];if(!r)return;const big=r.img?r.img.
  if(!r.desc&&r.key&&!r.dtried){r.dtried=1;fetch('https://openlibrary.org'+r.key+'.json').then(x=>x.json()).then(j=>{const d=typeof j.description==='string'?j.description:(j.description&&j.description.value)||'';r.desc=d.replace(/\[[^\]]*\]\([^)]*\)/g,'').split('\n')[0].slice(0,600);const el=$('#pvdesc');if(el&&bd.open)el.textContent=r.desc||'No description available.'}).catch(()=>{const el=$('#pvdesc');if(el)el.textContent='No description available.'})}
  else if(!r.desc&&!r.key){}
 }
-function searchAdd2(btn){const r=lastRes[+btn.dataset.i],val=$('#pvshelf').value;const b=addBook(r,val.startsWith('c:')?'want':val);if(val.startsWith('c:'))place(b,val);else if(b.shelf!==val)setShelf(b,val);bd.close();const rb=document.querySelector('.res [data-act=sadd][data-i="'+btn.dataset.i+'"]');if(rb){rb.textContent='Added';rb.disabled=true}toast('Added '+r.t);refreshRails()}
-function searchAdd(btn){const r=lastRes[+btn.dataset.i],val=btn.previousElementSibling.value;
+function searchAdd2(btn){track('book_added');const r=lastRes[+btn.dataset.i],val=$('#pvshelf').value;const b=addBook(r,val.startsWith('c:')?'want':val);if(val.startsWith('c:'))place(b,val);else if(b.shelf!==val)setShelf(b,val);bd.close();const rb=document.querySelector('.res [data-act=sadd][data-i="'+btn.dataset.i+'"]');if(rb){rb.textContent='Added';rb.disabled=true}toast('Added '+r.t);refreshRails()}
+function searchAdd(btn){track('book_added');const r=lastRes[+btn.dataset.i],val=btn.previousElementSibling.value;
  const b=addBook(r,val.startsWith('c:')?'want':val);if(val.startsWith('c:'))place(b,val);else if(b.shelf!==val)setShelf(b,val);
  btn.textContent='Added';btn.disabled=true;toast('Added '+r.t);refreshRails()}
 
@@ -828,9 +836,9 @@ async function evShare(id){const r=evFind(id);if(!r)return;const e=r.e,where=[e.
  try{
   if(navigator.share){const d={title:e.title,text};
    if(file&&navigator.canShare&&navigator.canShare({files:[file]}))d.files=[file];
-   await navigator.share(d);return}
+   await navigator.share(d);track('event_shared');return}
  }catch(x){if(x&&x.name==='AbortError')return}
- try{await navigator.clipboard.writeText(text);toast(file?'Text copied. Save the flyer from the event to add it to your post.':'Text copied. Paste it into your post.')}catch(x){openForm('Copy your event text',`<div class="fld"><label>Event text<textarea rows="8" readonly onfocus="this.select()">${esc(text)}</textarea></label></div>`,()=>{},'Done')}}
+ try{await navigator.clipboard.writeText(text);track('event_shared');toast(file?'Text copied. Save the flyer from the event to add it to your post.':'Text copied. Paste it into your post.')}catch(x){openForm('Copy your event text',`<div class="fld"><label>Event text<textarea rows="8" readonly onfocus="this.select()">${esc(text)}</textarea></label></div>`,()=>{},'Done')}}
 function evCal(e){const z=d=>new Date(d).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z',q=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
  const end=e.e||new Date(new Date(e.s).getTime()+72e5).toISOString(),loc=[e.venue,e.address,e.city].filter(Boolean).join(', ');
  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Readers App//EN','BEGIN:VEVENT','UID:'+e.id+'@readersbook.club','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(e.s),'DTEND:'+z(end),'SUMMARY:'+q(e.title),loc?'LOCATION:'+q(loc):'',e.desc||e.link?'DESCRIPTION:'+q([e.desc,e.link].filter(Boolean).join('\n')):'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
@@ -880,7 +888,7 @@ function startPick(el){const cid2=el.dataset.c,t=el.dataset.t,a=el.dataset.a,pg=
     else{const c=S.clubs.find(x=>x.id===cid2);if(c){let bb=S.books.find(x=>x.id===key(t,a));if(!bb)bb=addBook({t,a,pages:pg},'reading');bb.chapters=chs;bb.cur=0;
      c.bookId=bb.id;c.bt=t;c.ba=a;c.noms=[];c.members=(c.members||[]).map(m=>({...m,ch:0}));save()}}
     cch=null;toast('Reading '+t+' next');render()}catch(e){fail(e)}},'Start reading it')}
-function clubNext(id){const b=bk(id);if(b&&b.chapters&&b.cur<b.chapters.length){b.cur++;save();toast('Chapter '+b.cur+' done. Chapter '+b.cur+' discussion unlocked.');cch=b.cur;render()}}
+function clubNext(id){const b=bk(id);if(b&&b.chapters&&b.cur<b.chapters.length){b.cur++;track('chapter_finished');save();toast('Chapter '+b.cur+' done. Chapter '+b.cur+' discussion unlocked.');cch=b.cur;render()}}
 function newClub(){const opts=S.books.filter(b=>b.shelf==='reading'||b.shelf==='want');
  if(!opts.length)return toast('Add a book to your shelf first');
  openForm('Start a book club',`<div class="fld"><label>Club name<input name="name" required maxlength="40" placeholder="Sunday Page Turners"></label></div><div class="fld"><label>Book<select name="book">${opts.map(b=>`<option value="${esc(b.id)}">${esc(b.t)}</option>`).join('')}</select></label></div><div class="fld"><label>Chapters to discuss<input name="n" type="number" min="2" max="60" value="12"></label></div>`,
@@ -930,7 +938,7 @@ function friendsCard(){if(!cloud.user)return '';const fr=cloud.friends||[],ok=fr
 function vProfile(){const p=S.profile,sh=[...Object.keys(SH),...S.custom.map(c=>'c:'+c)],nm=k=>k.startsWith('c:')?k.slice(2):SH[k];
  const vis=(v,f)=>['public','friends','private'].map(o=>`<option value="${o}"${v===o?' selected':''}>${o[0].toUpperCase()+o.slice(1)}</option>`).join('');
  return `<div class="mobonly" style="margin:0 0 14px"><button class="btn" data-go="stats" style="width:100%">See your reading stats</button></div><div class="profhead"><span class="av big">${esc(initials(p.name||'R'))}</span><div><h2 style="text-align:left;margin:0">${esc(p.name)}</h2><p style="margin:2px 0 0;text-align:left">Reading since ${p.since}. ${S.books.length} books in your library${p.imported?`, ${p.imported} imported from Goodreads`:''}.</p></div></div>
- ${helpRow()}${inboxCard()}${accountCard()}${blockedCard()}${friendsCard()}${challCard()}${notifCard()}<section class="card sec"><h3 class="ct">Profile</h3><div class="fld"><label>Display name<input data-p="name" value="${esc(p.name)}" maxlength="40"></label></div><div class="fld"><label>Profile visibility<select data-p="vis">${vis(p.vis)}</select></label></div></section>
+ ${helpRow()}${inboxCard()}${accountCard()}${blockedCard()}${friendsCard()}${challCard()}${notifCard()}${privCard()}<section class="card sec"><h3 class="ct">Profile</h3><div class="fld"><label>Display name<input data-p="name" value="${esc(p.name)}" maxlength="40"></label></div><div class="fld"><label>Profile visibility<select data-p="vis">${vis(p.vis)}</select></label></div></section>
  <section class="card sec"><h3 class="ct">Shelf privacy</h3>${sh.map(k=>`<div class="prow"><span>${esc(nm(k))}</span><select data-p="priv" data-k="${esc(k)}" aria-label="${esc(nm(k))} visibility">${vis(p.priv[k]||p.vis)}</select></div>`).join('')}</section>
  <section class="card sec"><h3 class="ct">Bring your books</h3><p class="hint" style="margin:0 0 10px">In Goodreads, open My Books, choose Import and export, then Export Library. Drop the CSV here. Books already in your library are skipped.</p><div class="btnrow" style="margin:0"><label class="btn pri filebtn">Import Goodreads CSV<input type="file" accept=".csv,text/csv" data-import="csv" hidden></label></div></section>
  <section class="card sec"><h3 class="ct">Your data</h3><p class="hint" style="margin:0 0 10px">${cloud.on?'Your library is saved to your account. You can also export a backup any time.':'Everything is stored on this device. Export a backup any time.'}</p><div class="btnrow" style="margin:0"><button class="btn" data-act="export">Export backup</button><label class="btn filebtn">Restore backup<input type="file" accept=".json,application/json" data-import="json" hidden></label><button class="btn" data-act="clearcovers">Refresh covers</button>${cloud.on?'<button class="btn" data-act="sample">Add sample books</button>':'<button class="btn danger" data-act="reset">Reset demo data</button>'}</div></section>`}
@@ -1109,7 +1117,8 @@ document.addEventListener('click',e=>{
  else if(a==='inboxrm'){const pid=el.dataset.post;openForm('Remove this post?','<p style="margin:0">The comment is deleted for everyone in the club. This cannot be undone.</p>',()=>{db.rmPost(pid).then(()=>{const it=(cloud.inbox||[]).find(x=>x.page==='report:'+pid);if(it)inboxDone(it.id,true);toast('Post removed')}).catch(fail)},'Remove post')}
  else if(a==='delacct'){openForm('Delete your account?',`<p style="margin:0 0 10px">This permanently deletes your account and everything saved to it: shelves, ratings, notes, friends, club posts and your profile. It cannot be undone.</p><p style="margin:0 0 10px">Clubs you started pass to the longest standing member. If nobody else is in a club, it is deleted too.</p><div class="fld"><label>Type DELETE to confirm<input name="c" required pattern="DELETE" autocomplete="off" autocapitalize="characters" aria-label="Type DELETE to confirm"></label></div>`,()=>{clearTimeout(pushT);cloud.synced=false;db.deleteAccount().then(async()=>{try{await cloud.sb.auth.signOut()}catch(x){}onSession(null);toast('Your account has been deleted')}).catch(x=>{cloud.synced=true;toast('Could not delete your account. Please try again.')})},'Delete my account')}
  else if(a==='signout'){closeMenu();cloudFlush().finally(async()=>{try{await cloud.sb.auth.signOut()}catch(x){}onSession(null)})}
- else if(a==='goinbox'){go('inbox');loadInbox()}
+ else if(a==='goinbox'){go('inbox');loadInbox();loadUsage()}
+ else if(a==='antoggle'){store.set('readers.noan',!store.get('readers.noan',false));render();toast(store.get('readers.noan',false)?'Usage counts are off':'Usage counts are on')}
  else if(a==='inboxrefresh'){loadInbox()}
  else if(a==='inboxall'){inboxAll=!inboxAll;render()}
  else if(a==='inboxdone'){inboxDone(el.dataset.fid,el.dataset.v==='1')}
@@ -1159,10 +1168,10 @@ function openAuth(mode='in'){const up=mode==='up';
  $('#authf',fm).onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),er=$('.autherr',fm),btn=$('button[type=submit]',fm);btn.disabled=true;er.textContent='';
   try{const r=await authSubmit(up?'up':'in',f.get('email').trim(),f.get('pw'),(f.get('name')||'').trim());
    if(r==='confirm'){er.style.color='inherit';er.textContent='Check your email to confirm your account, then sign in.';btn.disabled=false;return}
-   fm.close()}catch(x){er.textContent=x.message||'Something went wrong';btn.disabled=false}};
+   fm.close()}catch(x){track('signin_failed');er.textContent=x.message||'Something went wrong';btn.disabled=false}};
  if(!fm.open)fm.showModal();const first=$('input',fm);if(first)first.focus()}
 async function authSubmit(mode,email,pw,name){const a=cloud.sb.auth;
- if(mode==='up'){const{data,error}=await a.signUp({email,password:pw,options:{data:{name}}});if(error)throw error;if(!data.session)return 'confirm'}
+ if(mode==='up'){const{data,error}=await a.signUp({email,password:pw,options:{data:{name}}});if(error)throw error;track('signup','email');if(!data.session)return 'confirm'}
  else{const{error}=await a.signInWithPassword({email,password:pw});if(error)throw error}}
 async function onSession(sess){
  if(!sess){cloud.user=null;cloud.clubs=[];cloud.friends=[];cloud.recs=[];cloud.fcode='';cloud.blocks=[];cloud.admin=false;cloud.inbox=[];profSig='';cloud.synced=false;S=cloud.on?blank():seed();normalize();store.set('readers.v1',S);cid=null;render();return}
@@ -1296,6 +1305,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 /* ---------- release notes ---------- */
  const RELEASES=[
  {id:'2026-12-10',date:'December 10, 2026',title:'Better book search',items:[
+  ['New','Readers App now keeps anonymous usage counts, like how many clubs are made. They never include your name, email, books or anything you write. You can turn them off any time in Profile, under Usage counts.'],
   ['Improved','Searching for a book now looks in more places, so you find more books, with more covers and page counts filled in. If one source is slow, the others still answer.'],
  ]},
  {id:'2026-12-09',date:'December 9, 2026',title:'Club boards',items:[
@@ -1596,13 +1606,36 @@ const inboxCard=()=>{if(!cloud.admin)return '';const n=(cloud.inbox||[]).filter(
  return '<section class="card sec"><h3 class="ct">Feedback inbox</h3><p class="hint" style="margin:0 0 10px">'+(n?n+' open message'+(n===1?'':'s')+' from testers. Only you can see this.':'No open messages. Only you can see this.')+'</p><button class="btn pri" data-act="goinbox">Open inbox</button></section>'};
 function inboxTag(t){if(/^\[report\]\s*/.test(t))return{lab:'Report',txt:t.replace(/^\[report\]\s*/,'')};const m=/^\[help (ask|no|yes)\]\s*/.exec(t);if(!m)return{lab:'Feedback box',txt:t};
  const lab=m[1]==='ask'?'Help Center question':m[1]==='no'?'Guide did not help':'Guide helped';return{lab,txt:t.slice(m[0].length)}}
+/* ---------- usage dashboard (admin only) ---------- */
+async function loadUsage(){if(!cloud.user||!cloud.admin)return;
+ try{const[r,t]=await Promise.all([cloud.sb.rpc('admin_usage',{p_days:14}),cloud.sb.rpc('admin_totals')]);cloud.usage={rows:r.data||[],tot:t.data||null}}catch(e){}
+ if(page==='inbox')render()}
+function usageCard(){if(!cloud.admin)return '';const U=cloud.usage;
+ if(!U)return '<section class="card" style="margin-top:16px"><h3 class="ct">Usage</h3><p class="hint" style="margin:0">Loading...</p></section>';
+ const dstr=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),a0=dstr(6),b0=dstr(13);
+ const sum=(f,lo,hi)=>U.rows.filter(r=>f(r)&&r.day>=lo&&(!hi||r.day<hi)).reduce((t,r)=>t+Number(r.n),0);
+ const pair=f=>[sum(f,a0),sum(f,b0,a0)];
+ const L=[['signup','New accounts'],['club_created','Clubs created'],['club_joined','Clubs joined'],['book_added','Books added from search'],['chapter_finished','Chapters finished'],['book_finished','Books finished'],['comment_posted','Comments and replies'],['thread_posted','Board threads'],['event_created','Events created'],['event_shared','Events shared'],['book_search','Book searches'],['app_installed','App installs']];
+ const row=(l,p)=>`<tr><td>${esc(l)}</td><td>${p[0]}</td><td>${p[1]}</td></tr>`;
+ const hcOk=pair(r=>r.name==='book_search'&&r.detail==='hc_ok'),hcMs=pair(r=>r.name==='book_search'&&r.detail==='hc_miss');
+ const pct=hcOk[0]+hcMs[0]?Math.round(hcOk[0]/(hcOk[0]+hcMs[0])*100)+'%':'none yet';
+ const prob=[['search_error','Search source errors'],['signin_failed','Sign in failed'],['save_failed','Something went wrong messages']];
+ const days=[];for(let i=13;i>=0;i--)days.push(dstr(i));
+ const per=days.map(d=>U.rows.filter(r=>r.day===d).reduce((t,r)=>t+Number(r.n),0)),mx=Math.max(1,...per);
+ const T=U.tot;
+ return `<section class="card" style="margin-top:16px"><h3 class="ct">Usage</h3><p class="hint" style="margin:0 0 10px">Anonymous counts only. Last 7 days against the 7 before. Only you can see this.</p>
+ ${T?`<p class="by" style="margin:0 0 10px">All time: ${T.accounts} accounts, ${T.clubs} clubs, ${T.comments} comments, ${T.threads} board threads, ${T.events} events.</p>`:''}
+ <table class="ustat"><thead><tr><th></th><th>7 days</th><th>Before</th></tr></thead><tbody>${L.map(([k,l])=>row(l,pair(r=>r.name===k))).join('')}</tbody></table>
+ <p class="by" style="margin:10px 0 0">Hardcover answered ${pct} of signed in searches.</p>
+ <div class="lbl" style="margin:14px 0 4px">Problems</div><table class="ustat"><tbody>${prob.map(([k,l])=>row(l,pair(r=>r.name===k))).join('')}</tbody></table>
+ <div class="lbl" style="margin:14px 0 4px">Daily activity, last 14 days</div><div class="ubars" aria-hidden="true">${per.map((n,i)=>`<i style="height:${Math.max(4,Math.round(n/mx*100))}%" title="${days[i]}: ${n}"></i>`).join('')}</div></section>`}
 function vInbox(){
  if(!cloud.admin)return '<div class="inner"><div class="card"><p style="margin:0">This page is not available.</p></div></div>';
  const all=cloud.inbox||[],open=all.filter(x=>!x.done),list=inboxAll?all:open;
  const when=d=>new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
  return '<div class="inner"><div class="pagehead"><div><h2>Feedback inbox</h2><p>'+(open.length?open.length+' open':'All caught up')+(all.length>open.length?' · '+(all.length-open.length)+' done':'')+'. Only you can see this page.</p></div><div class="btnrow" style="margin:0"><button class="btn" data-act="inboxrefresh">'+(inboxBusy?'Loading':'Refresh')+'</button><button class="btn" data-act="inboxall" aria-pressed="'+inboxAll+'">'+(inboxAll?'Hide done':'Show done')+'</button></div></div>'
  +(list.length?list.map(x=>{const t=inboxTag(x.text||'');return '<section class="card fbi'+(x.done?' dn':'')+'"><div class="fbh"><b>'+esc(x.name||'Unknown')+'</b><span class="fbt2">'+esc(t.lab)+'</span><small>'+esc(x.page||'')+' · '+esc(when(x.created_at))+'</small></div><p class="fbx">'+esc(t.txt)+'</p>'+((x.page||'').indexOf('report:')===0&&!x.done?'<button class="btn" data-act="inboxrm" data-post="'+esc(x.page.slice(7))+'">Remove post</button> ':'')+'<button class="btn" data-act="inboxdone" data-fid="'+esc(x.id)+'" data-v="'+(x.done?0:1)+'">'+(x.done?'Reopen':'Mark done')+'</button></section>'}).join(''):'<div class="card"><p style="margin:0">'+(all.length?'Nothing open. Tap Show done to see earlier messages.':'No feedback yet. Messages from testers will show up here.')+'</p></div>')
- +'<p style="margin:14px 0 0"><button class="lnk" data-go="profile">Back to Profile</button></p></div>'}
+ +usageCard()+'<p style="margin:14px 0 0"><button class="lnk" data-go="profile">Back to Profile</button></p></div>'}
 
 /* ---------- notifications ---------- */
 function notifItems(){const n=S.notif,out=[];
@@ -1623,6 +1656,8 @@ function bellMenu(){if($('#notifmenu'))return closeNotif();closeMenu();
 function refreshNotif(){const m=$('#notifmenu');if(m)m.innerHTML=notifHTML()}
 function challCard(){const l=chList(),met=chAll().filter(chMet).length;
  return `<section class="card sec"><h3 class="ct">Challenges</h3><p class="hint" style="margin:0 0 10px">${l.length?l.length+' running'+(met?', '+met+' met right now':'')+'.':'Set yourself a weekly, monthly or yearly target. Your reading goal is already one.'}</p><button class="btn pri" data-go="chall">Open Challenges</button></section>`}
+function privCard(){if(!cloud.on)return '';const off=store.get('readers.noan',false);
+ return `<section class="card sec"><h3 class="ct">Usage counts</h3><p class="hint" style="margin:0 0 10px">Readers App counts things like how many clubs are made or searches are run, so the app can improve. A count never includes your name, email, books or comments. Right now this is <b>${off?'off':'on'}</b>.</p><button class="btn" data-act="antoggle">${off?'Turn on':'Turn off'}</button></section>`}
 function notifCard(){if(!cloud.user)return '';const N=S.notif,row=(k,l,d)=>`<label class="pick"><input type="checkbox" data-p2="notif" data-k="${k}"${N[k]?' checked':''}><span>${l}<small class="hint" style="display:block;font-weight:400">${d}</small></span></label>`;
  return `<section class="card sec"><h3 class="ct">Home layout</h3><p class="hint" style="margin:0 0 10px">Choose the card size and what Home shows first.</p><button class="btn" data-go="custom">Customize Home</button></section><section class="card sec" id="notifset"><h3 class="ct">Notifications</h3><p class="hint" style="margin:0 0 6px">Choose what shows in the bell and on your Home page. Turning one off only hides it.</p>${row('friends','Friend requests','When someone wants to connect.')}${row('invites','Club invites','When a friend invites you to a club.')}${row('recs','Book recommendations','When a friend sends you a book.')}${row('chall','Challenges met','When you reach one of your targets.')}${row('club','Club activity','When friends are ahead of you in a club.')}</section>`}
 
