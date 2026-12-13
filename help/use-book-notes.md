@@ -7,7 +7,7 @@ summary: Add, edit, copy, search and group your notes for a book
 keywords: notes, note, edit note, delete note, copy note, chapter, search notes, quotes, where I stopped
 ---
 
-Notes are your private space for quotes, thoughts and where you stopped. Open any book and scroll to Notes.
+Notes are your private space for quotes, thoughts and where you stopped. Open any book and choose the Notes tab.
 
 ## Add a note
 

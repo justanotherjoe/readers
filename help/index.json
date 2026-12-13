@@ -1,5 +1,5 @@
 {
- "built": "2026-12-13T16:37:37Z",
+ "built": "2026-12-13T17:10:53Z",
  "topics": [
   {
    "id": "getting-started",
@@ -171,7 +171,17 @@
    "popular": false,
    "summary": "Add, edit, copy, search and group your notes for a book",
    "keywords": "notes, note, edit note, delete note, copy note, chapter, search notes, quotes, where I stopped",
-   "body": "Notes are your private space for quotes, thoughts and where you stopped. Open any book and scroll to Notes.\n\n## Add a note\n\n1. Open a book from your shelf.\n2. Check the chapter or page box. It fills in from your reading progress. You can change it or clear it.\n3. Type your note and choose **Add note**. On a computer you can press Ctrl or Cmd with Enter.\n\n## Edit a note\n\nTap the note, change the text or the chapter, then choose **Save**. Choose **Cancel** to leave it as it was.\n\n## Copy or delete a note\n\nUse **Copy** to copy the text. Use **Delete** to remove a note. Choose **Undo** right after if you change your mind.\n\n## Find your notes\n\n- Notes are grouped by chapter. Tap a chapter name to collapse or expand it.\n- Notes with no chapter appear at the bottom under No chapter.\n- Once a book has five notes, a search box appears.\n- Use the **Newest first** button to switch to oldest first. Readers App remembers your choice."
+   "body": "Notes are your private space for quotes, thoughts and where you stopped. Open any book and choose the Notes tab.\n\n## Add a note\n\n1. Open a book from your shelf.\n2. Check the chapter or page box. It fills in from your reading progress. You can change it or clear it.\n3. Type your note and choose **Add note**. On a computer you can press Ctrl or Cmd with Enter.\n\n## Edit a note\n\nTap the note, change the text or the chapter, then choose **Save**. Choose **Cancel** to leave it as it was.\n\n## Copy or delete a note\n\nUse **Copy** to copy the text. Use **Delete** to remove a note. Choose **Undo** right after if you change your mind.\n\n## Find your notes\n\n- Notes are grouped by chapter. Tap a chapter name to collapse or expand it.\n- Notes with no chapter appear at the bottom under No chapter.\n- Once a book has five notes, a search box appears.\n- Use the **Newest first** button to switch to oldest first. Readers App remembers your choice."
+  },
+  {
+   "slug": "use-the-book-screen",
+   "title": "How the book screen works",
+   "topic": "shelf",
+   "order": 10.0,
+   "popular": false,
+   "summary": "Find progress, ratings, notes and book details in the tabs on a book",
+   "keywords": "book screen, tabs, status, rating, notes, details, progress, shelf, custom shelves, remove book, recommend",
+   "body": "When you tap a book, its screen is organized into tabs so everything is easy to find. The cover, title and **Shelf** menu stay at the top, and **Done** stays at the bottom.\n\n## Status\n\nTrack your progress by chapters or pages, and set your start date and total pages. Books you want to read only show the basics here.\n\n## Rating\n\nThis tab appears once a book is on your Finished shelf. Choose a rating style, rate the book, rank the details and set the date you finished.\n\n## Notes\n\nAdd and find your notes. The number next to the tab name is how many notes the book has. See [Use book notes](use-book-notes) for more.\n\n## Details\n\n- Tags and the community rating\n- Links to find the book\n- Custom shelves\n- Recommend to a friend\n- Remove, at the very bottom\n\nThe tab you pick stays selected while you make changes, and it starts on Status each time you open a book."
   }
  ]
 }
