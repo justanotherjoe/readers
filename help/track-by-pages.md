@@ -11,15 +11,15 @@ You can follow a book by chapters or by pages. Pages are the most exact, and bot
 
 ## Switch to pages
 
-1. Open a book from My Shelf or Home.
-2. Under **Track progress by**, choose **Pages**.
+1. Open a book from My Shelf or from the Today tab on Home.
+2. On the **Status** tab, under **Track progress by**, choose **Pages**.
 3. Move the slider, or type your page in **Or type it**.
 
 The setting applies to all your books. You can switch back any time.
 
 ## Set the total pages
 
-The total is in the book's details under **Total pages**. Type the number from your edition and your place adjusts to match.
+The total is on the book's **Status** tab under **Total pages**. Type the number from your edition and your place adjusts to match.
 
 > Tip: If your edition has a different page count than the one Readers App found, change it. Yours is the one that counts.
 
@@ -32,4 +32,4 @@ When you add an epub, Readers App counts the pages and sets the total for you. Y
 
 ## Chapters still work
 
-If you track by chapters, the book's details also show your page and percent, so you can see both at a glance.
+If you track by chapters, the **Status** tab also shows your page and percent, so you can see both at a glance.

@@ -18,7 +18,7 @@ Everything in a book club is gated by chapter. You only see what other people ha
 ## Where to tap first
 
 1. Open **My Shelf** and add a book you are reading.
-2. Set the chapter you are on as you read.
+2. Set the chapter you are on as you read. Open the book and use the **Status** tab.
 3. Open **Clubs** to start a club or join one with a code.
 
 > Tip: The ? at the top of every page opens this Help Center.

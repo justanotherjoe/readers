@@ -12,9 +12,9 @@ Hi, it is Joe. I am testing a way to read a book inside Readers App, so your pro
 
 ## Try it
 
-1. Open **My Shelf** and tap a book you are reading.
+1. Open **My Shelf** and tap a book you are reading. Stay on the **Status** tab.
 2. Tap **Add an epub from this phone** and choose an epub file you already own.
-3. The book opens right away. After that, you will see **Continue reading** on Home and **Read it here** on your club page.
+3. The book opens right away. After that, you will see **Continue reading** on the Today tab of Home and **Read it here** on your club page.
 4. When you reach the end of a chapter, tap **Finished chapter**. Your shelf and your club move forward by one chapter.
 
 ## What to try while you read

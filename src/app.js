@@ -495,6 +495,7 @@ const meter=(n,of)=>`<div class="meter"><div class="bar"><i style="width:${Math.
 /* ---------- HOME ---------- */
 const HBLK=[['now','Currently reading','Pinned to the top'],['goal','Reading goal','Your books-per-year bar'],['chall','Challenges','Shows once you set one'],['recs','Picked for you','Your recommendations'],['clubs','Your clubs','Where everyone is in the book'],['invites','Club invites','Only shows when you have one'],['act','Friend activity','What friends have been reading'],['check','Setup checklist','Hides itself once finished']];
 const MAINB=['now','goal','recs'];
+const HT={tab:'today'};
 const hOrd=()=>{const all=HBLK.map(x=>x[0]),u=S.home.ord.filter(k=>all.includes(k));return u.concat(all.filter(k=>!u.includes(k)))};
 const hOn=k=>k==='now'||!S.home.off[k];
 const clubOf=b=>b?CLS().find(c=>c.bookId===b.id):null;
@@ -579,11 +580,18 @@ function vHome(){
  const rc=rail||(done<GOAL_UNLOCK?`<section class="recs locked"><div class="rl"><h3><span class="lk">${LOCK}</span>Recommendations unlock at ${GOAL_UNLOCK} books</h3><p>Readers App learns your taste from the books you finish and rate. ${GOAL_UNLOCK-done===1?'Just 1 more to go.':(GOAL_UNLOCK-done)+' more to go.'} Nothing here is sponsored.</p>${meter(done,GOAL_UNLOCK).replace('books logged','finished books')}</div><div class="btnrow" style="margin:0"><button class="btn pri" data-go="shelf">Add books</button></div></section>`
  :`<section class="recs"><div><h3>Your recommendations are ready</h3><p>${Math.min(6,recs.length)} books picked from the ${done} you have finished. Go through them one at a time.</p></div><div style="display:flex;align-items:center;gap:18px"><div class="stack">${recs.slice(0,4).map(x=>`<div ${cvAttrs(x.c)}></div>`).join('')}</div><button class="btn pri" data-act="openq">See recommendations</button></div></section>`);
  const B={now:hero,goal,chall:challStrip(),recs:rc,clubs:clubsStrip(),invites:invitesCard(),check:checklist(),act:actCard()};
- const ord=hOrd().filter(k=>hOn(k)&&B[k]);
+ const HTABS=[['today','Today',['now','goal','check'],'Nothing here yet. Your reading progress and goal show up here once you add a book.'],['disc','Discover',['recs','chall'],'Nothing here yet. Finish a few books and picks for you will appear, and challenges show once you set one.'],['comm','Community',['clubs','invites','act'],'Nothing here yet. Join a club or add a friend and they will show up here.']];
+ if(!HTABS.some(t=>t[0]===HT.tab))HT.tab='today';
+ const cur=HTABS.find(t=>t[0]===HT.tab),all=hOrd().filter(k=>hOn(k)&&B[k]),ord=all.filter(k=>cur[2].includes(k));
  const wrap=k=>`<div class="hblk" style="order:${ord.indexOf(k)}">${B[k]}</div>`;
- const main=ord.filter(k=>MAINB.includes(k)).map(wrap).join('');
- const side=ord.filter(k=>!MAINB.includes(k)).map(wrap).join('')+`<div class="hblk" style="order:99">${nudgeCard()}</div>`;
- return `${helpCard()}<div class="hgrid"><div class="hmain">${main}</div><aside class="hside">${side}</aside></div>`}
+ const wide=HT.tab==='comm';
+ const main=ord.filter(k=>wide||MAINB.includes(k)).map(wrap).join('');
+ const side=wide?'':ord.filter(k=>!MAINB.includes(k)).map(wrap).join('');
+ const nudge=HT.tab==='comm'?`<div class="hblk" style="order:99">${nudgeCard()}</div>`:'';
+ const empty=!ord.length&&!nudgeCard()||(!ord.length&&HT.tab!=='comm')?`<section class="card hempty"><p style="margin:0 0 10px">${cur[3]}</p><button class="btn" data-go="custom">Customize Home</button></section>`:'';
+ const dot=B.invites&&hOn('invites')?'<i class="tdot" aria-label="New invites"></i>':'';
+ const tabs=`<div class="btabs htabs" role="tablist">${HTABS.map(t=>`<button type="button" role="tab" class="btab${HT.tab===t[0]?' on':''}" data-act="htab" data-t="${t[0]}" aria-selected="${HT.tab===t[0]}">${t[1]}${t[0]==='comm'?dot:''}</button>`).join('')}</div>`;
+ return `${helpCard()}${tabs}<div class="hgrid"><div class="hmain">${main}${empty}${nudge}</div><aside class="hside">${side}</aside></div>`}
 let QR=[],qi=0;
 function renderQ(){
  if(qi>=QR.length){dq.innerHTML='<div class="dqend"><h4 style="font:700 26px Space Grotesk,system-ui,sans-serif;margin:0 0 8px">That is your queue for now</h4><p style="color:var(--page-sub)">Finish another book and Readers App will build a new one.</p><button class="btn pri" data-act="close-dlg">Done</button></div>';return}
@@ -1015,6 +1023,7 @@ document.addEventListener('click',e=>{
  else if(a==='nextch'&&b){if(b.cur<b.chapters.length){setCh(b,b.cur+1);save();toast('Now on chapter '+Math.min(b.cur+1,b.chapters.length));render()}}
  else if(a==='finish'&&b){setShelf(b,'finished');render();openBook(id);toast('Marked as finished. Add a rating.')}
  else if(a==='hd'){S.home.d=el.dataset.v;save();render()}
+ else if(a==='htab'){HT.tab=el.dataset.t;render()}
  else if(a==='htg'){const k=el.dataset.k;if(k!=='now'){S.home.off[k]=!S.home.off[k];save();render()}}
  else if(a==='hmv'){const k=el.dataset.k,d=+el.dataset.d,o=hOrd(),i=o.indexOf(k),j=i+d;
   if(i>-1&&j>-1&&j<o.length){o.splice(j,0,o.splice(i,1)[0]);S.home.ord=o;save();render()}}
@@ -1346,6 +1355,10 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-13c',date:'December 13, 2026',title:'Home sweet tabs',items:[
+  ['New','Home now has three tabs: Today for your reading and goal, Discover for picks and challenges, and Community for clubs, invites and friends. A dot on Community means you have an invite waiting.',['help/use-the-home-screen','How the Home screen works']],
+  ['Improved','Customize Home still works. Reorder or hide anything, and every tab stays put even if you hide what is in it.'],
+ ]},
  {id:'2026-12-13b',date:'December 13, 2026',title:'A tidier book screen',items:[
   ['New','The book screen now has tabs: Status, Notes, and Details. Finished books also get a Rating tab. Your progress, ratings and notes are all still there, just easier to find.',['help/use-the-book-screen','How the book screen works']],
  ]},
