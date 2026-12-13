@@ -2210,7 +2210,7 @@ function vStats(){
 /* ---------- PROFILE ---------- */
 function accountCard(){if(!cloud.on)return '';
  if(!cloud.user)return `<section class="card sec"><h3 class="ct">Account</h3><p class="hint" style="margin:0 0 10px">You are using demo data stored on this device. Create an account to save your shelves online and join real book clubs.</p><div class="btnrow" style="margin:0"><button class="btn pri" data-act="signup">Create account</button><button class="btn" data-act="signin">Sign in</button></div></section>`;
- return `<section class="card sec"><h3 class="ct">Account</h3><p class="hint" style="margin:0 0 10px">Signed in as ${esc(cloud.user.email)}. Your shelves, ratings, notes and clubs are saved to your account.${cloud.err?' <b>Sync problem: '+esc(cloud.err)+'</b>':''}</p><div class="btnrow" style="margin:0"><button class="btn" data-act="signout">Sign out</button><button class="btn" data-act="delacct">Delete account</button></div></section>
+ return `<section class="card sec"><h3 class="ct">Account</h3><p class="hint" style="margin:0 0 10px">Signed in as ${esc(cloud.user.email)}. Your shelves, ratings, notes and clubs are saved to your account.${cloud.err?' <b>Sync problem: '+esc(cloud.err)+'</b>':''}</p><div class="btnrow" style="margin:0"><button class="btn" data-act="signout">Sign out</button><button class="btn" data-act="chpw">Change password</button><button class="btn" data-act="delacct">Delete account</button></div></section>
  <section class="card sec"><h3 class="ct">Send feedback</h3><div class="fld"><textarea id="fbtext" rows="3" maxlength="2000" placeholder="What is confusing, broken or missing?" aria-label="Feedback" style="width:100%;box-sizing:border-box"></textarea></div><p class="hint" style="margin:8px 0 0">This goes straight to Joe, the person building Readers App. Only Joe can read it. Other testers never see it.</p><button class="btn pri" data-act="sendfb" style="margin-top:10px">Send</button></section>`}
 
 function blockedCard(){const bl=(cloud.user&&cloud.blocks)||[];if(!bl.length)return '';return `<section class="card sec"><h3 class="ct">Blocked readers</h3><p class="hint" style="margin:0 0 10px">You do not see their comments in clubs.</p>${bl.map(x=>`<div class="prow"><span>${esc(x.name||'Reader')}</span><button class="btn" data-act="unblock" data-uid="${esc(x.blocked)}">Unblock</button></div>`).join('')}</section>`}
@@ -2396,6 +2396,7 @@ document.addEventListener('click',e=>{
  else if(a==='bpost'){const u=el.dataset.uid,w=el.dataset.who;openForm('Block '+esc(w)+'?',`<p style="margin:0">You will no longer see ${esc(w)}'s comments, and they will be removed from your friends if you were friends. You can unblock them any time in Profile.</p>`,()=>{db.block(u,w).then(async()=>{try{cloud.blocks=await db.blocks();await loadClubs()}catch(x){}render();toast(w+' is blocked')}).catch(x=>toast('Could not block. Please try again.'))},'Block')}
  else if(a==='unblock'){db.unblock(el.dataset.uid).then(async()=>{try{cloud.blocks=await db.blocks();await loadClubs()}catch(x){}render();toast('Unblocked')}).catch(x=>toast('Could not unblock. Please try again.'))}
  else if(a==='inboxrm'){const pid=el.dataset.post;openForm('Remove this post?','<p style="margin:0">The comment is deleted for everyone in the club. This cannot be undone.</p>',()=>{db.rmPost(pid).then(()=>{const it=(cloud.inbox||[]).find(x=>x.page==='report:'+pid);if(it)inboxDone(it.id,true);toast('Post removed')}).catch(fail)},'Remove post')}
+ else if(a==='chpw'){openChangePw()}
  else if(a==='delacct'){openForm('Delete your account?',`<p style="margin:0 0 10px">This permanently deletes your account and everything saved to it: shelves, ratings, notes, friends, club posts and your profile. It cannot be undone.</p><p style="margin:0 0 10px">Clubs you started pass to the longest standing member. If nobody else is in a club, it is deleted too.</p><div class="fld"><label>Type DELETE to confirm<input name="c" required pattern="DELETE" autocomplete="off" autocapitalize="characters" aria-label="Type DELETE to confirm"></label></div>`,()=>{clearTimeout(pushT);cloud.synced=false;db.deleteAccount().then(async()=>{try{await cloud.sb.auth.signOut()}catch(x){}onSession(null);toast('Your account has been deleted')}).catch(x=>{cloud.synced=true;toast('Could not delete your account. Please try again.')})},'Delete my account')}
  else if(a==='signout'){closeMenu();cloudFlush().finally(async()=>{try{await cloud.sb.auth.signOut()}catch(x){}onSession(null)})}
  else if(a==='goinbox'){go('inbox');loadInbox();loadUsage()}
@@ -2576,6 +2577,20 @@ function checklist(){if(S.onbHide||!cloud.user)return '';
 function forgotPw(){const f=$('#authf',fm),em=f&&f.elements.email.value.trim(),er=$('.autherr',fm);
  if(!em){er.style.color='#c0392b';er.textContent='Enter your email above, then tap Forgot password.';return}
  cloud.sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)throw error;er.style.color='inherit';er.textContent='If that email has an account, a reset link is on its way.'}).catch(x=>{er.style.color='#c0392b';er.textContent=(x&&x.message)||'Could not send the email'})}
+function openChangePw(){const prov=(cloud.user&&cloud.user.app_metadata&&cloud.user.app_metadata.providers)||[],hasPw=prov.includes('email')||!prov.length;
+ fm.classList.remove('authwide');
+ fm.innerHTML=`<form class="fmbody" id="cpf"><h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:0 0 6px">${hasPw?'Change your password':'Set a password'}</h4><p class="hint" style="margin:0 0 12px">${hasPw?'Enter your current password, then choose a new one.':'You signed in with Google. You can add a password so you can also sign in with your email.'}</p>
+ ${hasPw?'<div class="fld"><label>Current password<input name="cur" type="password" required autocomplete="current-password"></label></div>':''}
+ <div class="fld"><label>New password<input name="pw" type="password" required minlength="6" autocomplete="new-password"></label></div>
+ <div class="fld"><label>New password again<input name="pw2" type="password" required minlength="6" autocomplete="new-password"></label></div>
+ <p class="autherr" role="alert" style="color:#c0392b;margin:0 0 8px;min-height:1em"></p><div class="acts"><button class="btn pri" type="submit">Save password</button><button class="btn" type="button" data-act="close-dlg">Cancel</button></div></form>`;
+ $('#cpf',fm).onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),er=$('.autherr',fm),btn=$('button[type=submit]',fm);er.textContent='';
+  try{if(f.get('pw')!==f.get('pw2'))throw new Error('The two new passwords do not match.');
+   if(hasPw){if(f.get('pw')===f.get('cur'))throw new Error('Choose a password that is different from your current one.');
+    btn.disabled=true;const{error:ce}=await cloud.sb.auth.signInWithPassword({email:cloud.user.email,password:f.get('cur')});if(ce)throw new Error('Your current password is not right.')}
+   btn.disabled=true;const{error}=await cloud.sb.auth.updateUser({password:f.get('pw')});if(error)throw error;fm.close();toast('Password updated')}
+  catch(x){er.textContent=(x&&x.message)||'Could not update password';btn.disabled=false}};
+ if(!fm.open)fm.showModal();const i=$('input',fm);if(i)i.focus()}
 function openNewPw(){fm.innerHTML=`<form class="fmbody" id="npf"><h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:0 0 6px">Set a new password</h4><p class="hint" style="margin:0 0 12px">Choose a new password for your account.</p><div class="fld"><label>New password<input name="pw" type="password" required minlength="6" autocomplete="new-password"></label></div><p class="autherr" role="alert" style="color:#c0392b;margin:0 0 8px;min-height:1em"></p><div class="acts"><button class="btn pri" type="submit">Save password</button></div></form>`;
  $('#npf',fm).onsubmit=async e=>{e.preventDefault();const er=$('.autherr',fm);try{const{error}=await cloud.sb.auth.updateUser({password:new FormData(e.target).get('pw')});if(error)throw error;fm.close();toast('Password updated')}catch(x){er.textContent=(x&&x.message)||'Could not update password'}};if(!fm.open)fm.showModal()}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
@@ -2586,6 +2601,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 /* ---------- release notes ---------- */
  const RELEASES=[
  {id:'2026-12-10',date:'December 10, 2026',title:'Better book search',items:[
+  ['New','You can now change your password in Profile. Choose Change password under Account.',['help/change-or-reset-your-password','How to change or reset your password']],
   ['New','Readers App now keeps anonymous usage counts, like how many clubs are made. They never include your name, email, books or anything you write. You can turn them off any time in Profile, under Usage counts.'],
   ['Improved','Searching for a book now looks in more places, so you find more books, with more covers and page counts filled in. If one source is slow, the others still answer.'],
  ]},

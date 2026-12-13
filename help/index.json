@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10T19:26:41Z",
+ "built": "2026-12-13T16:32:45Z",
  "topics": [
   {
    "id": "getting-started",
@@ -52,6 +52,16 @@
    "summary": "Connect with someone so you can see what they loved and read together",
    "keywords": "add a friend, invite, invite a friend, connect, find a friend, friend code, friend request, share link, qr code",
    "body": "> Note: This is a placeholder. Joe is still writing the guides.\n\nThere are two ways to connect with someone.\n\n## Send them your link\n\nOpen **Profile**, then the Friends card, and share your friend link or code. When they open it and sign in, you are connected once you accept.\n\n## Find them yourself\n\nIn **Friends**, use Find a friend. Search by name or @username, or paste their friend code."
+  },
+  {
+   "slug": "change-or-reset-your-password",
+   "title": "Change or reset your password",
+   "topic": "account",
+   "order": 6.0,
+   "popular": false,
+   "summary": "Change your password in Profile, or reset it if you forgot it",
+   "keywords": "password, change password, reset password, forgot password, new password, update password, email link, sign in problem, google password",
+   "body": "You can change your password any time in Profile. If you forgot it, you can reset it from the sign in screen.\n\n## Change your password\n\n1. Open **Profile**.\n2. In **Account**, choose **Change password**.\n3. Enter your current password, then your new password twice.\n4. Choose **Save password**.\n\nYour new password needs at least 6 characters, and it must be different from your current one. You stay signed in on this device.\n\n## Forgot your password?\n\n1. On the sign in screen, choose **Forgot password**.\n2. Enter your email address and send the link.\n3. Open the email from Readers App and choose the link in it.\n4. Choose a new password and save it.\n\n> Tip: If the email doesn't show up in a few minutes, check your spam or junk folder. The link only works for a short time, so ask for a new one if it has expired.\n\n## If you signed in with Google\n\nGoogle handles your password, so you don't need one for Readers App. If you'd like to also sign in with your email, choose **Change password** in Profile. It will say **Set a password** and let you add one."
   },
   {
    "slug": "change-your-theme",
