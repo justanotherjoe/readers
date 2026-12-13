@@ -1261,6 +1261,11 @@ body[data-skin=christmas] :is(a,.lnk,.cchip,.cchip *,.chs.met,.chrr em.met,.chbi
 .bdth{flex:1;min-width:140px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:none;border:0;border-top:1px solid var(--line,rgba(128,128,128,.25));padding:10px 4px;color:inherit;font:inherit;cursor:pointer;width:100%}.bdrow .bdth{border-top:0;padding:8px 4px}.bdth small{opacity:.7}.bdth:hover b{text-decoration:underline}
 .ustat{width:100%;border-collapse:collapse;font-size:14px}.ustat th{text-align:right;font-weight:600;opacity:.7;padding:4px 0}.ustat th:first-child,.ustat td:first-child{text-align:left}.ustat td{padding:5px 0;border-top:1px solid var(--line,rgba(128,128,128,.25));text-align:right}.ustat td:first-child{text-align:left}
 .ubars{display:flex;align-items:flex-end;gap:3px;height:60px}.ubars i{flex:1;background:var(--acc,#7C9A5E);border-radius:3px 3px 0 0;opacity:.85}
+.ncomp{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}.ncomp textarea,.ned textarea{width:100%;box-sizing:border-box}.nch{box-sizing:border-box;width:100%;min-height:44px;padding:8px 10px}
+.nbar{display:flex;gap:8px;margin:6px 0}.nbar input{flex:1;min-height:44px;box-sizing:border-box;padding:8px 10px}.nbar .btn{min-height:44px;flex:none}
+.ngrp{margin-bottom:10px}.ngh{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:44px;background:none;border:0;border-bottom:1px solid rgba(127,127,127,.3);color:inherit;font:inherit;cursor:pointer;padding:0 2px}.ngh span{font-size:13px;opacity:.7}
+.ncard{padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.12);margin:8px 0}.ncard .nt{cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.4}.ncard .nrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}.ncard .nrow small{opacity:.65}.ned .nrow{justify-content:flex-end}.ned{display:flex;flex-direction:column;gap:8px;outline:2px solid currentColor}
+.ncard .nx{min-height:44px;min-width:44px;padding:0 8px;text-decoration:none;font-size:13px;font-weight:600;color:inherit}.ncard .nx.del{color:#c0392b}
 </style>
 </head>
 <body data-theme="light">
@@ -1947,8 +1952,24 @@ function searchAdd(btn){track('book_added');const r=lastRes[+btn.dataset.i],val=
  btn.textContent='Added';btn.disabled=true;toast('Added '+r.t);refreshRails()}
 
 /* ---------- book dialog: rate, move, track progress, note ---------- */
-function notesHTML(b){return b.notes.length?`<ol class="nlist">${b.notes.map(n=>`<li><div class="nt">${esc(n.t)}</div><div class="nm"><small>${fmtD((n.ts||'').slice(0,10))}</small><button type="button" class="nx" data-act="delnote" data-id="${esc(b.id)}" data-n="${esc(n.id)}" aria-label="Remove note">Remove</button></div></li>`).join('')}</ol>`:'<p class="hint" style="margin:6px 0">No notes yet.</p>'}
-function openBook(id,focusNote){const b=bk(id);if(!b)return;const n=b.chapters&&b.chapters.length;
+const NS={q:'',edit:null,fold:{},sort:store.get('readers.notesOld')?'old':'new'};
+function noteChip(b){if(b.chapters&&b.chapters.length)return 'Chapter '+Math.min(b.chapters.length,(b.cur||0)+1);if(b.pages&&b.pg)return 'Page '+b.pg;return ''}
+function noteRow(b,n){const e=NS.edit===n.id;
+ if(e)return `<div class="ncard ned"><input class="nch" id="editch" value="${esc(n.c||'')}" placeholder="Chapter or page (optional)" maxlength="30" aria-label="Chapter or page"><textarea id="editnote" rows="4">${esc(n.t)}</textarea><div class="nrow"><button type="button" class="btn ghost" data-act="noteeditx" data-id="${esc(b.id)}">Cancel</button><button type="button" class="btn" data-act="noteeditok" data-id="${esc(b.id)}" data-n="${esc(n.id)}">Save</button></div></div>`;
+ return `<div class="ncard"><div class="nt" data-act="noteedit" data-id="${esc(b.id)}" data-n="${esc(n.id)}" role="button" tabindex="0" aria-label="Edit note">${esc(n.t)}</div><div class="nrow"><small>${fmtD((n.ts||'').slice(0,10))} · tap to edit</small><span><button type="button" class="nx" data-act="notecopy" data-id="${esc(b.id)}" data-n="${esc(n.id)}">Copy</button><button type="button" class="nx del" data-act="delnote" data-id="${esc(b.id)}" data-n="${esc(n.id)}" aria-label="Remove note">Delete</button></span></div></div>`}
+function notesHTML(b){if(!b.notes.length)return '<p class="hint" style="margin:6px 0">No notes yet.</p>';
+ const q=NS.q.trim().toLowerCase();let list=b.notes.filter(n=>!q||(n.t+' '+(n.c||'')).toLowerCase().includes(q));
+ if(NS.sort==='new')list=list.slice().reverse();
+ const bar=`<div class="nbar">${b.notes.length>=5?`<input type="search" id="notesq" value="${esc(NS.q)}" placeholder="Search notes" aria-label="Search notes">`:''}<button type="button" class="btn ghost" data-act="notesort" data-id="${esc(b.id)}">${NS.sort==='new'?'Newest first':'Oldest first'}</button></div>`;
+ const groups=[];list.forEach(n=>{const k=n.c||'';let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,items:[]});g.items.push(n)});
+ groups.sort((a,z)=>(a.k===''?1:0)-(z.k===''?1:0));
+ const flat=groups.length===1&&groups[0].k==='';
+ const body=!list.length?'<p class="hint" style="margin:6px 0">No notes match.</p>':groups.map(g=>{if(flat)return g.items.map(n=>noteRow(b,n)).join('');const key=g.k||'none',open=!NS.fold[b.id+key];
+  return `<div class="ngrp"><button type="button" class="ngh" data-act="notefold" data-id="${esc(b.id)}" data-k="${esc(key)}" aria-expanded="${open}"><b>${esc(g.k||'No chapter')} (${g.items.length})</b><span>${open?'Collapse':'Expand'}</span></button>${open?g.items.map(n=>noteRow(b,n)).join(''):''}</div>`}).join('');
+ return bar+body}
+function refreshNotes(b){const el=$('#notesbox');if(el)el.innerHTML=notesHTML(b);const c=$('#notescount');if(c)c.textContent=b.notes.length?b.notes.length+' total':''}
+function addNoteFrom(b){const ta=$('#newnote',bd);if(!ta)return;const t=ta.value.trim();if(!t)return ta.focus();const ch=($('#newch',bd).value||'').trim().slice(0,30);b.notes.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t,ts:new Date().toISOString(),c:ch});ta.value='';NS.q='';save();refreshNotes(b);toast('Note added')}
+function openBook(id,focusNote){if(!bd.open||bd.dataset.id!==id){NS.q='';NS.edit=null}const b=bk(id);if(!b)return;const n=b.chapters&&b.chapters.length;
  bd.dataset.id=id;
  bd.innerHTML=`<div class="dq"><div class="big" ${cvAttrs(b)} style="background-color:${col(b)}"></div><div><h4>${esc(b.t)}</h4><div class="sub">${esc(b.a)}${b.pages?' · '+b.pages+' pages':''}</div>${b.tags.length?`<div class="tags" style="margin-top:10px">${b.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div id="bmeta"></div>
  <div class="fld"><label>Shelf<select data-f="shelf">${Object.entries(SH).map(([k,v])=>`<option value="${k}"${b.shelf===k?' selected':''}>${v}</option>`).join('')}</select></label></div>${findLinks(b.t,b.a)}${b.shelf==='reading'&&pgMode()&&!b.pages?'':`<div class="fld"><label>Total pages<input type="number" inputmode="numeric" min="1" max="20000" placeholder="e.g. 320" value="${b.pages||''}" data-f="pages"></label>${b.pagesEpub?'<p class="hint" style="margin:6px 0 0">Counted from your epub. Change it if your edition differs.</p>':''}</div>`}${rdBlock(b)}
@@ -1956,10 +1977,12 @@ function openBook(id,focusNote){const b=bk(id);if(!b)return;const n=b.chapters&&
  ${b.shelf!=='want'?`<div class="dates">${b.shelf!=='want'?`<div class="fld"><label>Started on<input type="date" data-f="started" value="${b.started||''}" max="${TODAY}"></label></div>`:''}${b.shelf==='finished'?`<div class="fld"><label>Finished on<input type="date" data-f="fin" value="${b.fin||''}" max="${TODAY}"></label></div>`:''}</div>`:''}
  ${b.shelf==='reading'?`<div class="fld"><span class="lbl2">Track progress by</span><div class="seg" role="group" aria-label="Track progress by"><button type="button" class="${pgMode()?'':'on'}" data-act="track" data-v="chapters" aria-pressed="${!pgMode()}">Chapters</button><button type="button" class="${pgMode()?'on':''}" data-act="track" data-v="pages" aria-pressed="${pgMode()}">Pages</button></div></div>`+(pgMode()?(b.pages?`<div class="fld"><label>Current page <output>${b.pg||0} of ${b.pages}</output><input type="range" min="0" max="${b.pages}" step="1" value="${b.pg||0}" data-f="pg"></label><label class="pgnum">Or type it <input type="number" inputmode="numeric" min="0" max="${b.pages}" value="${b.pg||0}" data-f="pgn"></label><p class="hint" style="margin:6px 0 0">${progress(b)}% read${n?' · about chapter '+Math.min(n,(b.cur||0)+1)+' of '+n:''}</p></div>`:`<div class="fld"><label>Total pages<input type="number" inputmode="numeric" min="1" max="20000" placeholder="e.g. 320" data-f="pages"></label><p class="hint" style="margin:6px 0 0">Add the page count to track by page.</p></div>`):(n?`<div class="fld"><label>Chapters finished <output>${b.cur} of ${n}</output><input type="range" min="0" max="${n}" step="1" value="${b.cur}" data-f="cur"></label>${b.pages?`<div class="chap" style="margin-top:10px">Page ${b.pg||0} of ${b.pages}<small>${progress(b)}% read</small></div><div class="bar" style="margin:8px 0 0"><i style="width:${progress(b)}%;background:var(--page-orange);display:block;height:100%"></i></div>`:''}</div>`:`<div class="fld"><label>Progress <output>${b.pr||0}%</output><input type="range" min="0" max="100" step="1" value="${b.pr||0}" data-f="pr"></label></div>`)):''}
  ${S.custom.length?`<div class="fld"><span class="lab">Custom shelves</span><div class="chips" style="margin:6px 0 0">${S.custom.map(c=>`<label class="chip chk"><input type="checkbox" data-f="custom" data-name="${esc(c)}"${b.custom.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')}</div></div>`:''}
- <div class="fld notes"><span class="lab">Notes <small>${b.notes.length?b.notes.length+' in the order you added them':''}</small></span>${notesHTML(b)}<textarea id="newnote" rows="2" placeholder="Quotes, thoughts, where you stopped"></textarea><button class="btn" type="button" data-act="addnote" data-id="${esc(b.id)}">Add note</button></div>
+ <div class="fld notes"><span class="lab">Notes <small id="notescount">${b.notes.length?b.notes.length+' total':''}</small></span><div class="ncomp"><input class="nch" id="newch" value="${esc(noteChip(b))}" placeholder="Chapter or page (optional)" maxlength="30" aria-label="Chapter or page"><textarea id="newnote" rows="2" placeholder="Quotes, thoughts, where you stopped"></textarea><button class="btn" type="button" data-act="addnote" data-id="${esc(b.id)}">Add note</button></div><div id="notesbox">${notesHTML(b)}</div></div>
  <div class="acts"><button class="btn pri" data-act="close-dlg">Done</button>${cloud.user&&accepted().length?`<button class="btn" data-act="recfriend" data-id="${esc(b.id)}">Recommend to a friend</button>`:''}<button class="btn danger" data-act="remove" data-id="${esc(b.id)}">Remove</button></div></div></div>`;
  if(!bd.open)bd.showModal()
  findOL(b.t,b.a).then(mm=>{const el=$('#bmeta');if(el&&bd.open&&bd.dataset.id===id)el.innerHTML=ratingHTML(mm)}).catch(()=>{});;lazy(bd);if(focusNote)$('#newnote',bd).focus()}
+bd.addEventListener('input',e=>{const t=e.target;if(t.id==='notesq'){const b=bk(bd.dataset.id);NS.q=t.value;refreshNotes(b);const q=$('#notesq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}else if(t.id==='newnote'||t.id==='editnote'){t.style.height='auto';t.style.height=Math.min(240,t.scrollHeight)+'px'}});
+bd.addEventListener('keydown',e=>{const t=e.target,b=bk(bd.dataset.id);if(!b)return;if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){if(t.id==='newnote'){e.preventDefault();addNoteFrom(b)}else if(t.id==='editnote'){e.preventDefault();const ok=$('[data-act=noteeditok]');if(ok)ok.click()}}else if((e.key==='Enter'||e.key===' ')&&t.dataset&&t.dataset.act==='noteedit'){e.preventDefault();t.click()}});
 bd.addEventListener('input',e=>{if(e.target.type==='range'){const o=$('output',e.target.closest('label'));const f=e.target.dataset.f,v=e.target.value;if(o)o.textContent=f==='pr'?v+'%':f==='pg'?v+' of '+bk(bd.dataset.id).pages:v+' of '+bk(bd.dataset.id).chapters.length}});
 bd.addEventListener('change',e=>{const b=bk(bd.dataset.id),f=e.target.dataset.f;if(!b||!f)return;const v=e.target.value;
  if(f==='shelf'){setShelf(b,v);openBook(b.id)}
@@ -2260,9 +2283,15 @@ document.addEventListener('click',e=>{
   const cur=f==='overall'?b.rating:b.cats[f];if(v===cur)v=0;
   if(f==='overall')b.rating=v||null;else if(v)b.cats[f]=v;else delete b.cats[f];save();
   const box=el.closest('.rater');if(box){const lab=$('.rlab span',box).textContent;box.outerHTML=raterBlock(b,f,lab)}}
- else if(a==='addnote'&&b){const ta=$('#newnote',bd),t=ta.value.trim();if(!t)return ta.focus();b.notes.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t,ts:new Date().toISOString()});save();openBook(id,true)}
- else if(a==='delnote'&&b){const ni=b.notes.findIndex(n=>n.id===el.dataset.n),nn=b.notes[ni];b.notes=b.notes.filter(n=>n.id!==el.dataset.n);save();openBook(id);
-  if(nn)toast('Note removed',()=>{const bb=bk(id);if(!bb)return;bb.notes.splice(Math.min(ni,bb.notes.length),0,nn);save();if(bd.open)openBook(id)})}
+ else if(a==='addnote'&&b){addNoteFrom(b)}
+ else if(a==='noteedit'&&b){NS.edit=el.dataset.n;refreshNotes(b);const t=$('#editnote');if(t)t.focus()}
+ else if(a==='noteeditx'&&b){NS.edit=null;refreshNotes(b)}
+ else if(a==='noteeditok'&&b){const n=b.notes.find(x=>x.id===el.dataset.n),t=($('#editnote').value||'').trim();if(!t)return $('#editnote').focus();if(n){n.t=t;n.c=($('#editch').value||'').trim().slice(0,30);n.ed=new Date().toISOString();save()}NS.edit=null;refreshNotes(b);toast('Note saved')}
+ else if(a==='notecopy'&&b){const n=b.notes.find(x=>x.id===el.dataset.n);if(n){const done=()=>toast('Note copied');try{navigator.clipboard.writeText(n.t).then(done,()=>toast('Could not copy'))}catch(x){toast('Could not copy')}}}
+ else if(a==='notesort'&&b){NS.sort=NS.sort==='new'?'old':'new';store.set('readers.notesOld',NS.sort==='old'?'1':'');refreshNotes(b)}
+ else if(a==='notefold'&&b){const k=b.id+el.dataset.k;NS.fold[k]=!NS.fold[k];refreshNotes(b)}
+ else if(a==='delnote'&&b){const ni=b.notes.findIndex(n=>n.id===el.dataset.n),nn=b.notes[ni];b.notes=b.notes.filter(n=>n.id!==el.dataset.n);save();refreshNotes(b);
+  if(nn)toast('Note deleted',()=>{const bb=bk(id);if(!bb)return;bb.notes.splice(Math.min(ni,bb.notes.length),0,nn);save();if(bd.open)refreshNotes(bb)})}
  else if(a==='scroll'){const t=el.closest('.rail').querySelector('.track');t.scrollBy({left:t.clientWidth*.8*(+el.dataset.d)})}
  else if(a==='track'){S.track=el.dataset.v==='pages'?'pages':'chapters';save();if(bd.open&&bd.dataset.id)openBook(bd.dataset.id);else render()}
  else if(a==='setpg'&&b){const i=el.closest('.pgform').querySelector('input');setPg(b,i.value);save();toast('Saved page '+(b.pg||0));render()}
@@ -2600,6 +2629,11 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-13',date:'December 13, 2026',title:'Easier book notes',items:[
+  ['New','Notes are now easier to use. Tap a note to edit it, or use the Copy and Delete buttons on each note.',['help/use-book-notes','How to use book notes']],
+  ['New','New notes get a chapter or page tag filled in from your reading progress, and notes are grouped by chapter. You can change or clear the tag.'],
+  ['New','Search your notes once you have five or more, and switch between newest first and oldest first. Press Ctrl or Cmd with Enter to add a note quickly.'],
+ ]},
  {id:'2026-12-10',date:'December 10, 2026',title:'Better book search',items:[
   ['New','You can now change your password in Profile. Choose Change password under Account.',['help/change-or-reset-your-password','How to change or reset your password']],
   ['New','Readers App now keeps anonymous usage counts, like how many clubs are made. They never include your name, email, books or anything you write. You can turn them off any time in Profile, under Usage counts.'],

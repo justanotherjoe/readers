@@ -1,5 +1,5 @@
 {
- "built": "2026-12-13T16:32:59Z",
+ "built": "2026-12-13T16:37:29Z",
  "topics": [
   {
    "id": "getting-started",
@@ -162,6 +162,16 @@
    "summary": "Switch from chapters to page numbers and set a book's total pages",
    "keywords": "pages, page count, total pages, current page, track by pages, track by chapters, progress, edit pages, wrong page count",
    "body": "You can follow a book by chapters or by pages. Pages are the most exact, and both keep your percentage up to date.\n\n## Switch to pages\n\n1. Open a book from My Shelf or Home.\n2. Under **Track progress by**, choose **Pages**.\n3. Move the slider, or type your page in **Or type it**.\n\nThe setting applies to all your books. You can switch back any time.\n\n## Set the total pages\n\nThe total is in the book's details under **Total pages**. Type the number from your edition and your place adjusts to match.\n\n> Tip: If your edition has a different page count than the one Readers App found, change it. Yours is the one that counts.\n\n## If you read the book in Readers App\n\nWhen you add an epub, Readers App counts the pages and sets the total for you. Your page number then moves as you read.\n\n- The page count is an estimate based on how much text the book has, so it may not match the printed book.\n- If you typed a total yourself, Readers App never changes it.\n\n## Chapters still work\n\nIf you track by chapters, the book's details also show your page and percent, so you can see both at a glance."
+  },
+  {
+   "slug": "use-book-notes",
+   "title": "Use book notes",
+   "topic": "shelf",
+   "order": 9.0,
+   "popular": false,
+   "summary": "Add, edit, copy, search and group your notes for a book",
+   "keywords": "notes, note, edit note, delete note, copy note, chapter, search notes, quotes, where I stopped",
+   "body": "Notes are your private space for quotes, thoughts and where you stopped. Open any book and scroll to Notes.\n\n## Add a note\n\n1. Open a book from your shelf.\n2. Check the chapter or page box. It fills in from your reading progress. You can change it or clear it.\n3. Type your note and choose **Add note**. On a computer you can press Ctrl or Cmd with Enter.\n\n## Edit a note\n\nTap the note, change the text or the chapter, then choose **Save**. Choose **Cancel** to leave it as it was.\n\n## Copy or delete a note\n\nUse **Copy** to copy the text. Use **Delete** to remove a note. Choose **Undo** right after if you change your mind.\n\n## Find your notes\n\n- Notes are grouped by chapter. Tap a chapter name to collapse or expand it.\n- Notes with no chapter appear at the bottom under No chapter.\n- Once a book has five notes, a search box appears.\n- Use the **Newest first** button to switch to oldest first. Readers App remembers your choice."
   }
  ]
 }
