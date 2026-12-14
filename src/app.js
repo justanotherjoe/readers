@@ -548,6 +548,20 @@ function heroRoomy(r){const n=r.chapters&&r.chapters.length,c=r.cur;
    :n?`<div class="chap">${c<n?'Chapter '+(c+1)+' of '+n:'Ready to mark as finished'}${r.chapters[c]?'<small>'+esc(r.chapters[c])+'</small>':''}</div><div class="ticks">${r.chapters.map((_,i)=>`<span class="${i<c?'done':i===c?'cur':''}"></span>`).join('')}</div>`
    :`<div class="chap">${progress(r)}% read</div><div class="bar" style="max-width:420px;margin:12px 0"><i style="width:${progress(r)}%;background:var(--page-orange);display:block;height:100%"></i></div>`)+
   `<div class="btnrow">${rdCan(r)?`<button class="btn pri" data-act="rdopen" data-id="${esc(r.id)}">Continue reading</button>`:''}${pgMode()&&r.pages?(r.pg>=r.pages?`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`:''):n&&c<n?`<button class="btn pri" data-act="nextch" data-id="${esc(r.id)}">Finished this chapter</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(r.id)}">Mark as finished</button>`}<button class="btn" data-act="note" data-id="${esc(r.id)}">Add a note</button><button class="btn" data-act="book" data-id="${esc(r.id)}">Details</button></div></div></section>`}
+const HF={f:'all'};
+function clubStat(b,c){const lead=Math.max(0,...(c.members||[]).map(m=>+m.ch||0)),gap=lead-(b.cur||0);
+ if(gap>0)return['late',gap+' chapter'+(gap===1?'':'s')+' behind the club'];return gap===0?['even','Even with the club']:['ahead','Ahead of the club']}
+function readList(list){if(!list.length)return '';
+ const cl=list.filter(clubOf),so=list.filter(b=>!clubOf(b)),both=cl.length&&so.length;
+ if(!both)HF.f='all';
+ const shown=HF.f==='clubs'?cl:HF.f==='solo'?so:list;
+ const chip=(k,t,n)=>`<button type="button" class="hfc${HF.f===k?' on':''}" data-act="hfilter" data-v="${k}" aria-pressed="${HF.f===k}">${t} (${n})</button>`;
+ const chips=both?`<div class="hfs" role="group" aria-label="Filter books">${chip('all','All',list.length)}${chip('clubs','Clubs',cl.length)}${chip('solo','Solo',so.length)}</div>`:'';
+ const row=b=>{const n=b.chapters&&b.chapters.length,c=b.cur,cb=clubOf(b),fin=n&&c<n&&!(pgMode()&&b.pages),pg=progress(b);
+  const sub=pgMode()&&b.pages?'Page '+(b.pg||0)+' of '+b.pages:n?'Chapter '+Math.min(c+1,n)+' of '+n:pg+'% read';
+  const st=cb?clubStat(b,cb):['solo','No club'];
+  return `<div class="rrow ${cb?'club':'solo'}"><button type="button" class="alm" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${cb?esc(cb.name):'On my own'} · ${sub}</small><span class="rbar"><i style="width:${pg}%"></i></span><span class="rst ${st[0]}">${esc(st[1])}</span></span></button>${rdCan(b)||fin?`<div class="ralf">${rdCan(b)?`<button type="button" class="btn pri alf" data-act="rdopen" data-id="${esc(b.id)}">Continue reading</button>`:''}${fin?`<button type="button" class="btn alf" data-act="nextch" data-id="${esc(b.id)}">Finished chapter</button>`:''}</div>`:''}</div>`};
+ return `<section class="rlist">${chips}${shown.slice(0,8).map(row).join('')}</section>`}
 function alsoRows(rest){if(!rest.length)return '';
  const row=b=>{const n=b.chapters&&b.chapters.length,c=b.cur,fin=n&&c<n&&!(pgMode()&&b.pages),sub=fin?'Chapter '+(c+1)+' of '+n:progress(b)+'%';
   return `<div class="alr"><button type="button" class="alm" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${sub} \u00b7 ${clubOf(b)?esc(clubOf(b).name):'on your own'}</small></span>${fin?'':'<span class="chev" aria-hidden="true">\u203a</span>'}</button>${fin?`<button type="button" class="btn alf" data-act="nextch" data-id="${esc(b.id)}">Finished chapter</button>`:''}</div>`};
@@ -571,7 +585,7 @@ function vCustom(){const ord=hOrd();
 function vHome(){
  const rd=onShelf('reading'),r=rd.find(b=>b.chapters)||rd[0],rest=rd.filter(b=>b!==r);
  const roomy=S.home.d==='roomy';
- const hero=r?(roomy?heroRoomy(r)+alsoRows(rest):(rest.length?'<div class="nowwrap">'+heroCmp(r)+alsoRows(rest)+'</div>':heroCmp(r)))
+ const hero=r?(roomy?heroRoomy(r)+readList(rest):readList(rd))
   :`<section class="card"><h3 style="margin:0 0 6px;font:700 22px Space Grotesk,system-ui,sans-serif">Nothing in progress</h3><p style="margin:0 0 14px">Pick something from Want to Read and start a new chapter.</p><button class="btn pri" data-go="shelf">Open My Shelf</button></section>`;
  const fy=finYear().length,done=onShelf('finished').length,recs=topPicks();
  const goal=roomy?`<section class="goalbar"><div><b>${fy} of ${S.goal}</b> books finished in ${YEAR}</div><div class="bar"><i style="width:${Math.min(100,fy/S.goal*100)}%;background:var(--page-green);display:block;height:100%"></i></div><button class="lnk" data-go="stats">See stats</button></section>`:`<section class="goalbar slim"><div class="gt"><b>${fy} of ${S.goal}</b> in ${YEAR}</div><div class="bar"><i style="width:${Math.min(100,fy/S.goal*100)}%;background:var(--page-green);display:block;height:100%"></i></div><button class="lnk" data-go="stats">Stats</button></section>`;
@@ -1023,6 +1037,7 @@ document.addEventListener('click',e=>{
  else if(a==='nextch'&&b){if(b.cur<b.chapters.length){setCh(b,b.cur+1);save();toast('Now on chapter '+Math.min(b.cur+1,b.chapters.length));render()}}
  else if(a==='finish'&&b){setShelf(b,'finished');render();openBook(id);toast('Marked as finished. Add a rating.')}
  else if(a==='hd'){S.home.d=el.dataset.v;save();render()}
+ else if(a==='hfilter'){HF.f=el.dataset.v;render()}
  else if(a==='htab'){HT.tab=el.dataset.t;render()}
  else if(a==='htg'){const k=el.dataset.k;if(k!=='now'){S.home.off[k]=!S.home.off[k];save();render()}}
  else if(a==='hmv'){const k=el.dataset.k,d=+el.dataset.d,o=hOrd(),i=o.indexOf(k),j=i+d;
@@ -1355,6 +1370,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-14',date:'December 14, 2026',title:'Club or solo, at a glance',items:[
+  ['New','Everything you are reading now sits in one list on Home. Club books have a blue stripe and a note like "2 chapters behind the club". Books you read on your own are gray. Use All, Clubs and Solo to filter.',['help/use-the-home-screen','How the Home screen works']],
+ ]},
  {id:'2026-12-13c',date:'December 13, 2026',title:'Home sweet tabs',items:[
   ['New','Home now has three tabs: Today for your reading and goal, Discover for picks and challenges, and Community for clubs, invites and friends. A dot on Community means you have an invite waiting.',['help/use-the-home-screen','How the Home screen works']],
   ['Improved','Customize Home still works. Reorder or hide anything, and every tab stays put even if you hide what is in it.'],
