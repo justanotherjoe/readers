@@ -681,4 +681,5 @@ body[data-skin=christmas] :is(a,.lnk,.cchip,.cchip *,.chs.met,.chrr em.met,.chbi
 .rst{align-self:flex-start;font:700 12px system-ui,sans-serif;padding:3px 10px;border-radius:99px;background:#EFE9DA;color:#5E5B52}.rst.late{background:#F6E3C8;color:#7A4A0B}.rst.even,.rst.ahead{background:#E6EDDC;color:#3A5229}
 .rrow .alf{align-self:flex-end;min-height:44px}
 .ralf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.impc{display:flex;flex-direction:column;gap:2px;margin:0 0 16px}.impc .btn{min-height:44px;display:inline-flex;align-items:center}
 </style>
