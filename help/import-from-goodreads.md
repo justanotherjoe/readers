@@ -24,7 +24,7 @@ You can bring your Goodreads shelves and ratings into Readers App with a CSV fil
 
 ## Step 2: Import into Readers App
 
-1. Open **My Shelf**, or open **Profile** and find **Bring your books**.
+1. Open **My Shelf** and choose the **Import** tab. You can also use **Profile**, under **Bring your books**.
 2. Choose **Import Goodreads CSV**.
 3. Pick the file you just downloaded.
 
@@ -46,4 +46,4 @@ Books already in your library are skipped, so you can safely import again later.
 
 ## Hide the import card
 
-On My Shelf and Picked for you, choose **Hide** on the card once you are done. You can always import again from Profile.
+The Picked for you page also has a Coming from Goodreads card. Choose **Hide** on it once you are done. The Import tab on My Shelf is always there if you want to import again.

@@ -639,7 +639,15 @@ function railsHTML(){
  return `<div class="inner"><p class="hint" style="margin:0 0 12px">Use the arrows or drag a shelf to change the order. Your choice is saved.</p><div class="ordlist">${ord.map((x,i)=>`<div class="ord" draggable="true" data-k="${esc(x.k)}"><span class="grip" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><span class="on"><b>${esc(x.k)}</b><small>${esc(x.count)}</small></span><button class="btn mv" data-act="mv" data-k="${esc(x.k)}" data-d="-1" aria-label="Move ${esc(x.k)} up"${i===0?' disabled':''}>↑</button><button class="btn mv" data-act="mv" data-k="${esc(x.k)}" data-d="1" aria-label="Move ${esc(x.k)} down"${i===ord.length-1?' disabled':''}>↓</button></div>`).join('')}</div><p style="margin:14px 0 0"><button class="lnk" data-act="resetorder">Reset to default order</button></p></div>`}
 function importCard(force){if(S.impHide&&!force)return '';
  return `<section class="card impc"><div><b>Coming from Goodreads?</b><p class="hint" style="margin:4px 0 10px">Bring your shelves and ratings over from a CSV file. Goodreads only offers the export on its website, not in its app.</p></div><div class="btnrow" style="margin:0"><label class="btn pri filebtn">Import Goodreads CSV<input type="file" accept=".csv,text/csv" data-import="csv" hidden></label><a class="btn" href="#help/import-from-goodreads">How to get the file</a>${force?'':'<button type="button" class="lnk" data-act="imphide">Hide</button>'}</div></section>`}
-function vShelf(){return `<div class="inner"><div class="pagehead"><div><h2>My Shelf</h2><p>Your shelves, your rules. Open any book to rate it, move it or add notes.</p></div><div class="hdacts"><label class="sortl">Sort <select id="sortby">${SORTS.map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></label><button class="btn" id="foldall" data-act="foldall">Collapse all</button><button class="btn" id="reorderbtn" data-act="reorder">Reorder</button><button class="btn" data-act="newshelf">New shelf</button></div></div></div>${importCard()}<div id="rails">${railsHTML()}</div>`}
+const SHT={tab:'shelf'};
+function importTab(){const n=(S.profile&&S.profile.imported)||0,st=(k,t)=>`<div style="display:flex;gap:10px;align-items:flex-start"><span class="stn">${k}</span><span>${t}</span></div>`;
+ return `<section class="card sec imptab"><h3 class="ct">Coming from Goodreads?</h3><p class="hint" style="margin:0 0 12px">Goodreads only offers the export on its website, not in its app. On a phone, open Goodreads in your browser and ask for the desktop site.</p><div class="impsteps">${st(1,'On the Goodreads website, open <b>My Books</b>, then <b>Import and export</b>.')}${st(2,'Choose <b>Export Library</b> and download the CSV file.')}${st(3,'Come back here and choose the file below.')}</div><div class="btnrow" style="margin:14px 0 0"><label class="btn pri filebtn">Import Goodreads CSV<input type="file" accept=".csv,text/csv" data-import="csv" hidden></label><a class="btn" href="#help/import-from-goodreads">Full step by step help</a></div></section>
+ ${n?`<section class="card sec"><h3 class="ct">Imported so far</h3><p class="hint" style="margin:0">${nb(n)} brought over from Goodreads. Books already in your library are skipped, so importing again is safe.</p></section>`:''}
+ <section class="card sec"><h3 class="ct">Other ways to add books</h3><p class="hint" style="margin:0">Search for a book by title or author from Picked for you, or restore a Readers App backup in Profile.</p></section>`}
+function vShelf(){const imp=SHT.tab==='import';
+ const tabs=`<div class="btabs htabs" role="tablist">${[['shelf','My Shelf'],['import','Import']].map(t=>`<button type="button" role="tab" class="btab${SHT.tab===t[0]?' on':''}" data-act="shtab" data-t="${t[0]}" aria-selected="${SHT.tab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+ const acts=`<div class="hdacts"><label class="sortl">Sort <select id="sortby">${SORTS.map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></label><button class="btn" id="foldall" data-act="foldall">Collapse all</button><button class="btn" id="reorderbtn" data-act="reorder">Reorder</button><button class="btn" data-act="newshelf">New shelf</button></div>`;
+ return `<div class="inner"><div class="pagehead"><div><h2>My Shelf</h2><p>Your shelves, your rules. Open any book to rate it, move it or add notes.</p></div>${imp?'':acts}</div>${tabs}${imp?importTab():''}</div>${imp?'':`<div id="rails">${railsHTML()}</div>`}`}
 
 let dragK=null;
 document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.ord');if(!r)return;dragK=r.dataset.k;r.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragK)}catch(x){}});
@@ -1039,6 +1047,7 @@ document.addEventListener('click',e=>{
  else if(a==='nextch'&&b){if(b.cur<b.chapters.length){setCh(b,b.cur+1);save();toast('Now on chapter '+Math.min(b.cur+1,b.chapters.length));render()}}
  else if(a==='finish'&&b){setShelf(b,'finished');render();openBook(id);toast('Marked as finished. Add a rating.')}
  else if(a==='hd'){S.home.d=el.dataset.v;save();render()}
+ else if(a==='shtab'){SHT.tab=el.dataset.t;render()}
  else if(a==='imphide'){S.impHide=true;save();render();toast('Hidden. You can still import from Profile.')}
  else if(a==='hfilter'){HF.f=el.dataset.v;render()}
  else if(a==='htab'){HT.tab=el.dataset.t;render()}
@@ -1373,6 +1382,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-14c',date:'December 14, 2026',title:'My Shelf gets an Import tab',items:[
+  ['New','My Shelf now has two tabs: My Shelf, which works just as before, and Import, with the Goodreads steps and the import button together in one place.',['help/import-from-goodreads','How to import from Goodreads']],
+ ]},
  {id:'2026-12-14b',date:'December 14, 2026',title:'Bring your Goodreads books',items:[
   ['New','My Shelf and Picked for you now have a Coming from Goodreads card. Import your CSV right there, or open the step by step help to get the file. You can hide the card once you are done.',['help/import-from-goodreads','How to import from Goodreads']],
  ]},

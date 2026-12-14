@@ -682,4 +682,5 @@ body[data-skin=christmas] :is(a,.lnk,.cchip,.cchip *,.chs.met,.chrr em.met,.chbi
 .rrow .alf{align-self:flex-end;min-height:44px}
 .ralf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .impc{display:flex;flex-direction:column;gap:2px;margin:0 0 16px}.impc .btn{min-height:44px;display:inline-flex;align-items:center}
+.impsteps{display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.4}.stn{width:26px;height:26px;border-radius:50%;background:rgba(127,127,127,.2);font:700 13px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}.imptab .btn{min-height:44px;display:inline-flex;align-items:center}
 </style>
