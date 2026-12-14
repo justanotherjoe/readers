@@ -356,7 +356,7 @@ function findLinks(t,a){const q=encodeURIComponent(t+' '+a);
  </div><p class="hint" style="margin:6px 0 0">Plain searches. Readers App earns nothing from these.</p></div>`}
 function peek(o,foot){const a=o.a||'';bd.dataset.id='';
  bd.innerHTML=`<div class="dq"><div class="big" id="pvbig" style="background-color:${col({t:o.t,a})};background-size:cover;background-position:center"></div><div><h4>${esc(o.t)}</h4><div class="sub">${esc(a)}</div><p class="hint" style="margin:6px 0 0">${[o.pages?o.pages+' pages':'',(o.tags||[]).slice(0,3).join(' \u00b7 ')].filter(Boolean).join(' \u00b7 ')}</p><div id="pvmeta"></div><p class="pvdesc hint" id="pvdesc" style="margin:12px 0;line-height:1.5">Loading description\u2026</p>${findLinks(o.t,a)}${foot}</div></div>`;
- if(!bd.open)bd.showModal();
+ if(!bd.open)showDlg(bd);
  findCover(o.t,a).then(u=>{const el=$('#pvbig');if(u&&el&&bd.open)el.style.backgroundImage='url('+u.replace('-M.jpg','-L.jpg').replace('zoom=1','zoom=2')+')'}).catch(()=>{});
  findOL(o.t,a).then(mm=>{const el=$('#pvmeta');if(el&&bd.open)el.innerHTML=ratingHTML(mm)}).catch(()=>{});
  findDesc(o.t,a).then(d=>{const el=$('#pvdesc');if(el&&bd.open)el.textContent=d||'No description available for this one yet.'}).catch(()=>{const el=$('#pvdesc');if(el&&bd.open)el.textContent='No description available for this one yet.'})}
@@ -688,7 +688,7 @@ function wireSearch(){const inp=$('#q'),box=$('#results');if(!inp)return;
 function shelfOpts(){return Object.entries(SH).map(([k,v])=>`<option value="${k}"${k==='want'?' selected':''}>${v}</option>`).join('')+S.custom.map(n=>`<option value="c:${esc(n)}">${esc(n)}</option>`).join('')}
 function searchPreview(i){const r=lastRes[i];if(!r)return;const big=r.img?r.img.replace('-M.jpg','-L.jpg').replace('zoom=1','zoom=2'):'';
  bd.dataset.id='';bd.innerHTML=`<div class="dq"><div class="big" style="${big?'background-image:url('+esc(big)+');':''}background-color:#7C9A5E;background-size:cover;background-position:center"></div><div><h4>${esc(r.t)}</h4><div class="sub">${esc(r.a)}</div><p class="hint" style="margin:6px 0 0">${[r.y,r.pages?r.pages+' pages':'',r.src].filter(Boolean).join(' · ')}</p><p class="pvdesc hint" id="pvdesc" style="margin:12px 0;line-height:1.5">${r.desc?esc(r.desc.slice(0,600)):(r.key?'Loading description…':'No description available.')}</p><div class="fld"><label>Add to<select id="pvshelf">${shelfOpts()}</select></label></div><div class="acts"><button class="btn pri" data-act="sadd2" data-i="${i}">Add to shelf</button><button class="btn" data-act="close-dlg">Back</button></div></div></div>`;
- if(!bd.open)bd.showModal();
+ if(!bd.open)showDlg(bd);
  if(!r.desc&&r.key&&!r.dtried){r.dtried=1;fetch('https://openlibrary.org'+r.key+'.json').then(x=>x.json()).then(j=>{const d=typeof j.description==='string'?j.description:(j.description&&j.description.value)||'';r.desc=d.replace(/\[[^\]]*\]\([^)]*\)/g,'').split('\n')[0].slice(0,600);const el=$('#pvdesc');if(el&&bd.open)el.textContent=r.desc||'No description available.'}).catch(()=>{const el=$('#pvdesc');if(el)el.textContent='No description available.'})}
  else if(!r.desc&&!r.key){}
 }
@@ -716,6 +716,7 @@ function notesHTML(b){if(!b.notes.length)return '<p class="hint" style="margin:6
  return bar+body}
 function refreshNotes(b){const el=$('#notesbox');if(el)el.innerHTML=notesHTML(b);const c=$('#notescount');if(c)c.textContent=b.notes.length?b.notes.length+' total':''}
 function addNoteFrom(b){const ta=$('#newnote',bd);if(!ta)return;const t=ta.value.trim();if(!t)return ta.focus();const ch=($('#newch',bd).value||'').trim().slice(0,30);b.notes.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t,ts:new Date().toISOString(),c:ch});ta.value='';NS.q='';save();refreshNotes(b);toast('Note added')}
+function showDlg(d){d.showModal();d.setAttribute('tabindex','-1');try{d.focus({preventScroll:true})}catch(e){}}
 function openBook(id,focusNote){if(!bd.open||bd.dataset.id!==id){NS.q='';NS.edit=null;BT.tab='status'}const b=bk(id);if(!b)return;const n=b.chapters&&b.chapters.length;
  bd.dataset.id=id;
 const tabs=[['status','Status'],...(b.shelf==='finished'?[['rating','Rating']]:[]),['notes','Notes'+(b.notes.length?' ('+b.notes.length+')':'')],['details','Details']];
@@ -727,7 +728,7 @@ const tabs=[['status','Status'],...(b.shelf==='finished'?[['rating','Rating']]:[
  ${tp('notes')}<div class="fld notes"><span class="lab">Notes <small id="notescount">${b.notes.length?b.notes.length+' total':''}</small></span><div class="ncomp"><input class="nch" id="newch" value="${esc(noteChip(b))}" placeholder="Chapter or page (optional)" maxlength="30" aria-label="Chapter or page"><textarea id="newnote" rows="2" placeholder="Quotes, thoughts, where you stopped"></textarea><button class="btn" type="button" data-act="addnote" data-id="${esc(b.id)}">Add note</button></div><div id="notesbox">${notesHTML(b)}</div></div></div>
  ${tp('details')}${b.tags.length?`<div class="tags" style="margin-top:10px">${b.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div id="bmeta"></div>${findLinks(b.t,b.a)}${S.custom.length?`<div class="fld"><span class="lab">Custom shelves</span><div class="chips" style="margin:6px 0 0">${S.custom.map(c=>`<label class="chip chk"><input type="checkbox" data-f="custom" data-name="${esc(c)}"${b.custom.includes(c)?' checked':''}> ${esc(c)}</label>`).join('')}</div></div>`:''}<div class="acts">${cloud.user&&accepted().length?`<button class="btn" data-act="recfriend" data-id="${esc(b.id)}">Recommend to a friend</button>`:''}<button class="btn danger" data-act="remove" data-id="${esc(b.id)}">Remove</button></div></div>
  <div class="acts bdone"><button class="btn pri" data-act="close-dlg">Done</button></div></div></div>`;
- if(!bd.open){bd.showModal();bd.setAttribute('tabindex','-1');try{bd.focus({preventScroll:true})}catch(x){}}
+ if(!bd.open)showDlg(bd)
  findOL(b.t,b.a).then(mm=>{const el=$('#bmeta');if(el&&bd.open&&bd.dataset.id===id)el.innerHTML=ratingHTML(mm)}).catch(()=>{});;lazy(bd);if(focusNote)$('#newnote',bd).focus()}
 bd.addEventListener('input',e=>{const t=e.target;if(t.id==='notesq'){const b=bk(bd.dataset.id);NS.q=t.value;refreshNotes(b);const q=$('#notesq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}else if(t.id==='newnote'||t.id==='editnote'){t.style.height='auto';t.style.height=Math.min(240,t.scrollHeight)+'px'}});
 bd.addEventListener('keydown',e=>{const t=e.target,b=bk(bd.dataset.id);if(!b)return;if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){if(t.id==='newnote'){e.preventDefault();addNoteFrom(b)}else if(t.id==='editnote'){e.preventDefault();const ok=$('[data-act=noteeditok]');if(ok)ok.click()}}else if((e.key==='Enter'||e.key===' ')&&t.dataset&&t.dataset.act==='noteedit'){e.preventDefault();t.click()}});
@@ -748,7 +749,7 @@ dq.addEventListener('close',()=>{demoStop();render()});
 /* ---------- generic small form dialog ---------- */
 function openForm(title,fields,submit,cta='Save'){fm.classList.remove('authwide');
  fm.innerHTML=`<form class="fmbody"><h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:0 0 14px">${title}</h4>${fields}<div class="acts" style="margin-top:18px"><button class="btn pri" type="submit">${cta}</button><button class="btn" type="button" data-act="close-dlg">Cancel</button></div></form>`;
- $('form',fm).onsubmit=e=>{e.preventDefault();submit(new FormData(e.target));fm.close()};fm.showModal();const f=$('input,select',fm);if(f)f.focus()}
+ $('form',fm).onsubmit=e=>{e.preventDefault();submit(new FormData(e.target));fm.close()};fm.showModal();const f=$('input,select,textarea',fm);if(f&&f.tagName!=='SELECT')f.focus();else{fm.setAttribute('tabindex','-1');try{fm.focus({preventScroll:true})}catch(e){}}}
 
 /* ---------- DISCOVER ---------- */
 let dm='';
@@ -1382,6 +1383,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-14e',date:'December 14, 2026',title:'Calmer pop-ups',items:[
+  ['Fixed','Book previews, report forms and the recommend a book form no longer open a list of choices on their own, which could happen on iPhone and iPad.'],
+ ]},
  {id:'2026-12-14d',date:'December 14, 2026',title:'Calmer book screen',items:[
   ['Fixed','Opening a book no longer puts the cursor on the Shelf menu, so a list of shelves, including Want to Read, should not pop up on its own.'],
  ]},
@@ -1831,7 +1835,7 @@ function chAdd(){let w='month';
  <div class="noms" style="margin-top:14px">${CHKIND.map(([k,l,d])=>`<div class="nomr"><span class="nomt" style="cursor:default"><b>${esc(l==='Finish books'&&CHD[w][k]===1?'Finish a book':l)}</b><small>${esc(d)}</small></span>
   <button class="btn pri" data-act="chmake" data-k="${k}" data-w="${w}">Add ${k==='pages'?num(CHD[w][k]):CHD[w][k]}</button></div>`).join('')}</div>
  <div class="acts" style="margin-top:16px"><button class="btn" data-act="close-dlg">Back</button></div></div>`;
- bd.dataset.id='';bd.innerHTML=body();if(!bd.open)bd.showModal();
+ bd.dataset.id='';bd.innerHTML=body();if(!bd.open)showDlg(bd);
  bd.dataset.chw=w;bd._chre=v=>{w=v;bd.innerHTML=body();bd.dataset.chw=w}}
 function chMake(k,w){const n=CHD[w]&&CHD[w][k]?CHD[w][k]:1;
  S.ch=chList().concat([{id:'c'+Date.now().toString(36),kind:k,win:w,n,home:true,name:''}]);
@@ -1851,7 +1855,7 @@ function chOpen(id){const c=chGet(id);if(!c)return;
  </div>
  <div class="chrec"><b>Your record</b>${past.map(x=>`<div class="chrr"><span>${esc(x.w.lbl)}</span>${x.h>=c.n?'<em class="met">Met</em>':`<em>${c.kind==='pages'?num(x.h):x.h} read</em>`}</div>`).join('')}</div>
  <div class="acts" style="margin-top:16px">${c.goal?'':`<button class="btn" data-act="chren" data-id="${esc(c.id)}">Rename</button><button class="btn" data-act="chend" data-id="${esc(c.id)}">End it</button>`}<button class="btn" data-act="close-dlg">Back</button></div></div>`;
- if(!bd.open)bd.showModal()}
+ if(!bd.open)showDlg(bd)}
 function chPut(id,f){if(id==='goal'){const g=GOALCH();f(g);S.goal=Math.max(1,nn(g.n));save();return}
  const c=chList().find(x=>x.id===id);if(!c)return;f(c);save()}
 function chStep(id,d){chPut(id,c=>{const lo=c.kind==='pages'?100:1,hi=c.kind==='pages'?100000:365;
