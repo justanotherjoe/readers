@@ -1520,10 +1520,14 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
   ['New','Add as many notes to a book as you like. They stay in the order you wrote them, and you can remove any note.']]}];
 const seenRel=()=>store.get('readers.seen','');
 const hasNew=()=>seenRel()!==RELEASES[0].id;
+function relWeeks(){const out=[],M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ RELEASES.forEach(r=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(r.id);let key=r.id,label=r.date;
+  if(m){const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));key=d.toISOString().slice(0,10);label=M[d.getUTCMonth()]+' '+d.getUTCDate()+', '+d.getUTCFullYear()}
+  let g=out.find(x=>x.key===key);if(!g)out.push(g={key,label,rels:[]});g.rels.push(r)});return out}
 function vNotes(){store.set('readers.seen',RELEASES[0].id);document.body.dataset.new='';
  const TAG={New:'tg-new',Improved:'tg-imp',Fixed:'tg-fix'};
  return `<div class="inner" style="max-width:760px"><div class="pagehead"><div><h2>Release notes</h2><p>What is new in Readers App. Read at your own pace, newest first.</p></div></div>
- ${RELEASES.map((r,i)=>`<details class="rel"${i<2?' open':''}><summary><span class="rd">${esc(r.date)}</span><span class="rt">${esc(r.title)}</span>${i===0?'<span class="rnew">Latest</span>':''}</summary><ul>${r.items.map(([t,x,l])=>`<li><span class="tag ${TAG[t]||''}">${esc(t)}</span><span>${esc(x)}${l?` <a class="rlink" href="#${esc(l[0])}">${esc(l[1])}</a>`:''}</span></li>`).join('')}</ul></details>`).join('')}
+ ${relWeeks().map((g,i)=>`<details class="rel"${i<2?' open':''}><summary><span class="rd">Week of ${esc(g.label)}</span><span class="rt">App improvements</span><span class="rcount">${g.rels.length} update${g.rels.length===1?'':'s'}</span>${i===0?'<span class="rnew">Latest</span>':''}</summary>${g.rels.map(r=>`<div class="relsub"><h4><span class="rd">${esc(r.date)}</span> ${esc(r.title)}</h4><ul>${r.items.map(([t,x,l])=>`<li><span class="tag ${TAG[t]||''}">${esc(t)}</span><span>${esc(x)}${l?` <a class="rlink" href="#${esc(l[0])}">${esc(l[1])}</a>`:''}</span></li>`).join('')}</ul></div>`).join('')}</details>`).join('')}
  <p class="hint" style="margin-top:18px">Something confusing or missing? Tell us in the feedback box on your <button class="lnk" data-go="profile">profile page</button>.</p></div>`}
 
 /* ---------- invites, auto join and the account button ---------- */
