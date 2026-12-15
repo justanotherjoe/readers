@@ -1383,6 +1383,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-15',date:'December 15, 2026',title:'Web menus stay on top',items:[
+  ['Fixed','On the web version of Readers App, the tabs on Home and My Shelf could cover part of the profile menu when it was open. The profile and notifications menus now always sit in front.'],
+ ]},
  {id:'2026-12-14e',date:'December 14, 2026',title:'Calmer pop-ups',items:[
   ['Fixed','Book previews, report forms and the recommend a book form no longer open a list of choices on their own, which could happen on iPhone and iPad.'],
  ]},
