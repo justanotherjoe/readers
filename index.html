@@ -852,6 +852,7 @@ body[data-gate="1"] main,body[data-gate="1"] main.home,body[data-gate="1"] main.
  .hside{display:flex;flex-direction:column;gap:18px}
  .hgrid .now,.hgrid .goalbar,.hgrid .recs,.hgrid .hside>*{order:0}
  .hmain .recs{flex-direction:column;align-items:flex-start}
+ .htabs.hnoside{margin-right:362px}
  .now{grid-template-columns:170px 1fr}.now .cv{width:170px;height:255px}
  .inner{padding:0 40px}.row h3,.track{padding-left:40px;padding-right:40px}
  .search{margin-left:0;padding:0 40px;max-width:680px}.results{left:40px;right:40px}
@@ -1929,8 +1930,8 @@ function vHome(){
  const nudge=HT.tab==='comm'?`<div class="hblk" style="order:99">${nudgeCard()}</div>`:'';
  const empty=!ord.length&&!nudgeCard()||(!ord.length&&HT.tab!=='comm')?`<section class="card hempty"><p style="margin:0 0 10px">${cur[3]}</p><button class="btn" data-go="custom">Customize Home</button></section>`:'';
  const dot=B.invites&&hOn('invites')?'<i class="tdot" aria-label="New invites"></i>':'';
- const tabs=`<div class="btabs htabs" role="tablist">${HTABS.map(t=>`<button type="button" role="tab" class="btab${HT.tab===t[0]?' on':''}" data-act="htab" data-t="${t[0]}" aria-selected="${HT.tab===t[0]}">${t[1]}${t[0]==='comm'?dot:''}</button>`).join('')}</div>`;
- return `${nookScene()}${helpCard()}${tabs}<div class="hgrid"><div class="hmain">${main}${empty}${nudge}</div><aside class="hside">${side}</aside></div>`}
+ const ns=side?'':' hnoside',tabs=`<div class="btabs htabs${ns}" role="tablist">${HTABS.map(t=>`<button type="button" role="tab" class="btab${HT.tab===t[0]?' on':''}" data-act="htab" data-t="${t[0]}" aria-selected="${HT.tab===t[0]}">${t[1]}${t[0]==='comm'?dot:''}</button>`).join('')}</div>`;
+ return `${nookScene()}${helpCard()}${tabs}<div class="hgrid${ns}"><div class="hmain">${main}${empty}${nudge}</div><aside class="hside">${side}</aside></div>`}
 let QR=[],qi=0;
 function renderQ(){
  if(qi>=QR.length){dq.innerHTML='<div class="dqend"><h4 style="font:700 26px Space Grotesk,system-ui,sans-serif;margin:0 0 8px">That is your queue for now</h4><p style="color:var(--page-sub)">Finish another book and Readers App will build a new one.</p><button class="btn pri" data-act="close-dlg">Done</button></div>';return}
@@ -2710,6 +2711,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
  const RELEASES=[
  {id:'2026-12-16',date:'December 16, 2026',title:'Settle into the Book nook',items:[
   ['New','A new theme called Book nook. Warm lamplight, a glowing window, plants and a cozy chair greet you at the top of Home, with a steaming mug and a gentle window glow.'],
+  ['Fixed','On the web version of Readers App, the Today, Discover and Community tabs now end exactly where your book cards end, so Home lines up.'],
   ['New','Prefer a still scene? If your phone is set to reduce motion, the Book nook stays calm and does not animate.',['help/change-your-theme','How to change your theme']],
  ]},
  {id:'2026-12-15',date:'December 15, 2026',title:'Web menus stay on top',items:[

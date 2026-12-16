@@ -259,6 +259,7 @@ body[data-gate="1"] main,body[data-gate="1"] main.home,body[data-gate="1"] main.
  .hside{display:flex;flex-direction:column;gap:18px}
  .hgrid .now,.hgrid .goalbar,.hgrid .recs,.hgrid .hside>*{order:0}
  .hmain .recs{flex-direction:column;align-items:flex-start}
+ .htabs.hnoside{margin-right:362px}
  .now{grid-template-columns:170px 1fr}.now .cv{width:170px;height:255px}
  .inner{padding:0 40px}.row h3,.track{padding-left:40px;padding-right:40px}
  .search{margin-left:0;padding:0 40px;max-width:680px}.results{left:40px;right:40px}
