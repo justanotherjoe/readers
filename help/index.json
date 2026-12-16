@@ -1,5 +1,5 @@
 {
- "built": "2026-12-15T13:19:58Z",
+ "built": "2026-12-16T17:12:29Z",
  "topics": [
   {
    "id": "getting-started",
@@ -69,9 +69,9 @@
    "topic": "account",
    "order": 5.0,
    "popular": false,
-   "summary": "Pick a look for Readers App, including Night reader and Christmas, or make your own",
-   "keywords": "theme, dark mode, night reader, sepia, christmas, snow, colors, make your own, appearance, light mode",
-   "body": "Readers App has a few looks to choose from, so it is easy on your eyes at any hour.\n\n## Pick a theme\n\n1. Open the menu at the top of the screen (your picture or initials).\n2. Choose **Theme**.\n3. Tap the one you like.\n\nYour choice is remembered on this device.\n\n## The themes\n\n- **Light**: warm paper and green\n- **Dark**: deep green with high contrast\n- **Night reader**: warm and dim, easy on tired eyes\n- **Sepia paper**: soft tan, like an old paperback\n- **Cotton paper**: cream with a fine grain\n- **Christmas**: evergreen, red and gold, with falling snow and a Santa hat on the logo\n\n> Note: If your phone is set to reduce motion, the snow stays off.\n\n## Make your own\n\nChoose **Make your own**, then pick a background and an accent color. Readers App checks that the words stay easy to read and nudges your colors a little if they would not be."
+   "summary": "Pick a look for Readers App, including Book nook, Night reader and Christmas, or make your own",
+   "keywords": "theme, book nook, cozy, dark mode, night reader, sepia, christmas, snow, colors, make your own, appearance, light mode",
+   "body": "Readers App has a few looks to choose from, so it is easy on your eyes at any hour.\n\n## Pick a theme\n\n1. Open the menu at the top of the screen (your picture or initials).\n2. Choose **Theme**.\n3. Tap the one you like.\n\nYour choice is remembered on this device.\n\n## The themes\n\n- **Light**: warm paper and green\n- **Dark**: deep green with high contrast\n- **Night reader**: warm and dim, easy on tired eyes\n- **Sepia paper**: soft tan, like an old paperback\n- **Cotton paper**: cream with a fine grain\n- **Book nook**: warm lamplight, with a glowing window, plants and a cozy reading chair at the top of Home\n- **Christmas**: evergreen, red and gold, with falling snow and a Santa hat on the logo\n\n> Note: If your phone is set to reduce motion, the Christmas snow stays off and the Book nook scene stays still.\n\n## Make your own\n\nChoose **Make your own**, then pick a background and an accent color. Readers App checks that the words stay easy to read and nudges your colors a little if they would not be."
   },
   {
    "slug": "club-boards",

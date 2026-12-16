@@ -3,8 +3,8 @@ title: Change your theme
 topic: account
 order: 5
 popular: no
-summary: Pick a look for Readers App, including Night reader and Christmas, or make your own
-keywords: theme, dark mode, night reader, sepia, christmas, snow, colors, make your own, appearance, light mode
+summary: Pick a look for Readers App, including Book nook, Night reader and Christmas, or make your own
+keywords: theme, book nook, cozy, dark mode, night reader, sepia, christmas, snow, colors, make your own, appearance, light mode
 ---
 
 Readers App has a few looks to choose from, so it is easy on your eyes at any hour.
@@ -24,9 +24,10 @@ Your choice is remembered on this device.
 - **Night reader**: warm and dim, easy on tired eyes
 - **Sepia paper**: soft tan, like an old paperback
 - **Cotton paper**: cream with a fine grain
+- **Book nook**: warm lamplight, with a glowing window, plants and a cozy reading chair at the top of Home
 - **Christmas**: evergreen, red and gold, with falling snow and a Santa hat on the logo
 
-> Note: If your phone is set to reduce motion, the snow stays off.
+> Note: If your phone is set to reduce motion, the Christmas snow stays off and the Book nook scene stays still.
 
 ## Make your own
 

@@ -1277,6 +1277,12 @@ body[data-skin=christmas] :is(a,.lnk,.cchip,.cchip *,.chs.met,.chrr em.met,.chbi
 .impc{display:flex;flex-direction:column;gap:2px;margin:0 0 16px}.impc .btn{min-height:44px;display:inline-flex;align-items:center}
 .impsteps{display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.4}.stn{width:26px;height:26px;border-radius:50%;background:rgba(127,127,127,.2);font:700 13px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}.imptab .btn{min-height:44px;display:inline-flex;align-items:center}
 .rcount{font-size:12px;opacity:.7;margin-left:8px}.relsub{padding:10px 0 2px;border-top:1px solid rgba(127,127,127,.25)}.relsub h4{margin:0 0 6px;font:700 15px Space Grotesk,system-ui,sans-serif}.relsub h4 .rd{font:600 12px system-ui,sans-serif;opacity:.7;margin-right:6px}
+/* Book nook theme */
+body[data-skin=nook]{--page-bg:#1C120C;--page-text:#F3E6CF;--page-sub:#D8BE9C;--page-green:#B5532A;--page-mint:#FFB454;--page-orange:#FFB454;--page-shelf:linear-gradient(#7A5236,#4A301F);--tab-on:#FFB454;background-image:radial-gradient(ellipse at 80% 0,#4A2F1D 0,#2B1B12 50%,#1C120C 100%);background-attachment:fixed}
+.nookhero{position:relative;max-width:480px;border-radius:18px;overflow:hidden;background:#2B1B12;margin:0 0 4px;box-shadow:0 6px 18px rgba(0,0,0,.35)}.nookhero svg{display:block;width:100%;height:auto;max-height:300px}.nkhi{position:absolute;left:16px;top:14px;font:700 22px Georgia,serif;color:#FFE9C4;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+@keyframes nkbreathe{0%,100%{opacity:.8}50%{opacity:1}}@keyframes nkflick{0%,100%{opacity:.85}35%{opacity:1}65%{opacity:.78}}@keyframes nksway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}@keyframes nksteam{0%{transform:translateY(0) scaleX(1);opacity:0}25%{opacity:.6}100%{transform:translateY(-26px) scaleX(1.6);opacity:0}}
+.nk-glow{animation:nkbreathe 6s ease-in-out infinite}.nk-lamp{animation:nkflick 4.5s ease-in-out infinite}.nk-vine{transform-box:fill-box;transform-origin:50% 0;animation:nksway 7s ease-in-out infinite}.nk-steam{transform-box:fill-box;transform-origin:50% 100%;animation:nksteam 3.2s ease-out infinite}.nk-steam.s2{animation-delay:1.4s}
+@media (prefers-reduced-motion:reduce){.nk-glow,.nk-lamp,.nk-vine,.nk-steam{animation:none}.nk-steam{opacity:0}}
 </style>
 </head>
 <body data-theme="light">
@@ -1879,6 +1885,28 @@ function vCustom(){const ord=hOrd();
   ${fix?'<span class="fixl">Always on</span>':`<button type="button" class="sw ${on?'on':''}" data-act="htg" data-k="${esc(k)}" role="switch" aria-checked="${on}" aria-label="Show ${esc(m[1])} on Home"><i></i></button>`}</span></li>`}).join('')}</ul>
  <p class="hint" style="margin:12px 0 0">${cloud.user?'Saved to your account, so Home matches on every device.':'Saved on this device. Sign in to carry it across.'}</p></section>
  <div class="btnrow"><button class="btn" data-act="hreset">Reset to default</button></div></div>`}
+function nookScene(){
+ if(document.body.dataset.skin!=='nook')return '';
+ const cols=['#8B3A2B','#C98B3C','#4F6B3A','#A8643A','#6B4A38','#B5472A','#D9A441','#5A7A55','#7A3E2B','#C0612B'];let sd=5;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+ let shelf='';[62,118,174].forEach(y0=>{let x=4;while(x<150){const w=5+Math.floor(rnd()*5),h=34+Math.floor(rnd()*17);shelf+=`<rect x="${x}" y="${y0+52-h}" width="${w}" height="${h}" rx="1" fill="${cols[Math.floor(rnd()*10)]}"/>`;x+=w+1}shelf+=`<rect x="0" y="${y0+52}" width="154" height="4" fill="#5A3A24"/>`});
+ const lf=(x,y,r,c)=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="4.5" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`;
+ const plants=[lf(204,128,-50,'#6E9150'),lf(210,120,-10,'#7FA25E'),lf(218,126,40,'#5A7A3F'),lf(262,126,-40,'#7FA25E'),lf(270,118,10,'#6E9150'),lf(278,127,50,'#5A7A3F')].join('');
+ const vine='<g class="nk-vine"><path d="M196 36 C190 60 202 80 194 104 M214 30 C210 50 220 68 214 88" stroke="#5A7A3F" stroke-width="2" fill="none"/>'+[[194,52,20,'#6E9150'],[198,76,-25,'#7FA25E'],[196,98,20,'#5A7A3F'],[212,46,-20,'#7FA25E'],[216,66,25,'#6E9150']].map(a=>lf(...a)).join('')+'</g>';
+ let fr='';for(let x=168;x<192;x+=4)fr+=`<line x1="${x}" y1="236" x2="${x}" y2="243" stroke="#D9A441" stroke-width="1.5"/>`;
+ const nm=((S.profile&&S.profile.name)||'').trim().split(/\s+/)[0];
+ return `<section class="nookhero" aria-label="A cozy reading nook"><svg viewBox="0 22 390 278" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true"><defs><linearGradient id="nkwl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9B0"/><stop offset="1" stop-color="#F7B955"/></linearGradient><radialGradient id="nkwg"><stop offset="0" stop-color="#FFC46A" stop-opacity=".55"/><stop offset="1" stop-color="#FFC46A" stop-opacity="0"/></radialGradient><linearGradient id="nkfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A2F1D"/><stop offset="1" stop-color="#2A1A10"/></linearGradient><filter id="nkb"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+<rect y="0" width="390" height="300" fill="#2B1B12"/><g opacity=".55">${shelf}</g>
+<g class="nk-glow"><circle cx="235" cy="110" r="120" fill="url(#nkwg)"/><path d="M180 152 V84 A55 55 0 0 1 290 84 V152 Z" fill="url(#nkwl)" stroke="#7A4B2A" stroke-width="5"/></g>
+<path d="M235 29 V152 M180 98 H290 M180 128 H290" stroke="#7A4B2A" stroke-width="4"/><rect x="170" y="152" width="130" height="8" rx="2" fill="#7A4B2A"/>
+<rect x="196" y="136" width="26" height="16" rx="3" fill="#B5683A"/><rect x="258" y="136" width="26" height="16" rx="3" fill="#B5683A"/>${plants}${vine}
+<rect y="236" width="390" height="64" fill="url(#nkfl)"/><ellipse cx="170" cy="268" rx="150" ry="17" fill="#8A3A2B"/><ellipse cx="170" cy="268" rx="128" ry="12" fill="none" stroke="#D9A441" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>
+<rect x="74" y="168" width="104" height="72" rx="28" fill="#B5472A"/><rect x="66" y="206" width="120" height="30" rx="12" fill="#C9642F"/><rect x="58" y="190" width="28" height="52" rx="13" fill="#A63F22"/><rect x="166" y="190" width="28" height="52" rx="13" fill="#A63F22"/><rect x="64" y="238" width="6" height="8" fill="#3A2417"/><rect x="182" y="238" width="6" height="8" fill="#3A2417"/>
+<rect x="96" y="186" width="34" height="34" rx="9" fill="#F0DDB8" transform="rotate(-12 113 203)"/><path d="M164 190 Q190 188 192 214 L200 236 L162 236 Q166 214 158 196Z" fill="#D9A441"/>${fr}
+<ellipse cx="238" cy="226" rx="22" ry="5" fill="#6B4A32"/><rect x="236" y="226" width="4" height="26" fill="#5A3A24"/><ellipse cx="238" cy="252" rx="13" ry="3.5" fill="#5A3A24"/><rect x="228" y="212" width="16" height="14" rx="4" fill="#EAD3A6"/><path d="M244 216 q7 0 5 6 q-2 3 -5 2" stroke="#EAD3A6" stroke-width="2.5" fill="none"/>
+<ellipse class="nk-steam" cx="234" cy="206" rx="2.6" ry="7" fill="#FFEBC8" filter="url(#nkb)"/><ellipse class="nk-steam s2" cx="241" cy="206" rx="2.6" ry="7" fill="#FFEBC8" filter="url(#nkb)"/>
+<rect x="326" y="118" width="4" height="128" fill="#5A3A24"/><ellipse cx="328" cy="248" rx="16" ry="4" fill="#5A3A24"/><path d="M310 118 L346 118 L352 92 L304 92Z" fill="#F4DDA0"/><g class="nk-lamp"><ellipse cx="328" cy="150" rx="70" ry="90" fill="url(#nkwg)"/></g>
+<rect x="14" y="236" width="48" height="8" fill="#6B4A38"/><rect x="18" y="228" width="42" height="8" fill="#4F6B3A"/><rect x="12" y="220" width="46" height="8" fill="#B5472A"/><rect x="16" y="212" width="40" height="8" fill="#D9A441"/>
+<g transform="translate(350 232)"><path d="M0 4 h22 l-3 18 h-16z" fill="#B5683A"/><ellipse cx="11" cy="-4" rx="9" ry="5" fill="#6E9150"/><ellipse cx="4" cy="-9" rx="6" ry="4" fill="#7FA25E"/><ellipse cx="17" cy="-9" rx="6" ry="4" fill="#5A7A3F"/></g></svg><div class="nkhi">${nm?'Settle in, '+esc(nm)+'.':'Settle in.'}</div></section>`}
 function vHome(){
  const rd=onShelf('reading'),r=rd.find(b=>b.chapters)||rd[0],rest=rd.filter(b=>b!==r);
  const roomy=S.home.d==='roomy';
@@ -1902,7 +1930,7 @@ function vHome(){
  const empty=!ord.length&&!nudgeCard()||(!ord.length&&HT.tab!=='comm')?`<section class="card hempty"><p style="margin:0 0 10px">${cur[3]}</p><button class="btn" data-go="custom">Customize Home</button></section>`:'';
  const dot=B.invites&&hOn('invites')?'<i class="tdot" aria-label="New invites"></i>':'';
  const tabs=`<div class="btabs htabs" role="tablist">${HTABS.map(t=>`<button type="button" role="tab" class="btab${HT.tab===t[0]?' on':''}" data-act="htab" data-t="${t[0]}" aria-selected="${HT.tab===t[0]}">${t[1]}${t[0]==='comm'?dot:''}</button>`).join('')}</div>`;
- return `${helpCard()}${tabs}<div class="hgrid"><div class="hmain">${main}${empty}${nudge}</div><aside class="hside">${side}</aside></div>`}
+ return `${nookScene()}${helpCard()}${tabs}<div class="hgrid"><div class="hmain">${main}${empty}${nudge}</div><aside class="hside">${side}</aside></div>`}
 let QR=[],qi=0;
 function renderQ(){
  if(qi>=QR.length){dq.innerHTML='<div class="dqend"><h4 style="font:700 26px Space Grotesk,system-ui,sans-serif;margin:0 0 8px">That is your queue for now</h4><p style="color:var(--page-sub)">Finish another book and Readers App will build a new one.</p><button class="btn pri" data-act="close-dlg">Done</button></div>';return}
@@ -2680,6 +2708,10 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-16',date:'December 16, 2026',title:'Settle into the Book nook',items:[
+  ['New','A new theme called Book nook. Warm lamplight, a glowing window, plants and a cozy chair greet you at the top of Home, with a steaming mug and a gentle window glow.'],
+  ['New','Prefer a still scene? If your phone is set to reduce motion, the Book nook stays calm and does not animate.',['help/change-your-theme','How to change your theme']],
+ ]},
  {id:'2026-12-15',date:'December 15, 2026',title:'Web menus stay on top',items:[
   ['Fixed','On the web version of Readers App, the tabs on Home and My Shelf could cover part of the profile menu when it was open. The profile and notifications menus now always sit in front.'],
  ]},
@@ -2886,6 +2918,7 @@ const THEMES=[
  {k:'night',n:'Night reader',d:'Warm and dim, easy on tired eyes',t:'dark',s:'night',sw:['#1B1612','#E0B070']},
  {k:'sepia',n:'Sepia paper',d:'Soft tan, like an old paperback',t:'light',s:'sepia',sw:['#EBDCBC','#5E6B3C']},
  {k:'cotton',n:'Cotton paper',d:'Cream stock with a fine grain',t:'light',s:'cotton',sw:['#F5EFE1','#2F5D46']},
+ {k:'nook',n:'Book nook',d:'Window light, plants and a cozy chair',t:'dark',s:'nook',sw:['#2B1B12','#FFB454']},
  {k:'christmas',n:'Christmas',d:'Evergreen, red and gold',t:'dark',s:'christmas',sw:['#0F2A1F','#B3262E']}];
 const curTheme=()=>document.body.dataset.tk||'light';
 function menuHTML(){const cur=curTheme(),u=cloud.user;
@@ -3207,7 +3240,7 @@ function xmasFx(){
 function theme(k){if(k==='custom'&&!S.themeCustom)k='light';const T=THEMES.find(x=>x.k===k)||THEMES[0];
  if(k==='custom'){document.body.dataset.skin='custom';document.body.dataset.tk='custom';applyCustom()}
  else{clearCustom();document.body.dataset.theme=T.t;document.body.dataset.skin=T.s;document.body.dataset.tk=T.k;logo.src=T.t==='dark'?D:L}
- xmasFx()
+ xmasFx();try{if(typeof page!=='undefined'&&page==='home'&&typeof render==='function')render()}catch(e){}
  store.set('readers.theme',k==='custom'?'custom':T.k)}
 function customRow(cur){const cu=S.themeCustom,on=cur==='custom';
  return `<button class="am-i am-t" role="menuitemradio" aria-checked="${on}" data-act="themecustom"><span class="sw" style="background:${cu?`linear-gradient(135deg,${cu.bg} 50%,${cu.acc} 50%)`:'conic-gradient(#E4572E,#F2C14E,#2A9D8F,#2A5FA8,#E4572E)'}"></span><span class="tn"><b>${cu?'Your theme':'Make your own'}</b><small>${on?'Tap to change it':cu?'Your saved colors':'Pick a background and an accent'}</small></span>${on?'<svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</button>`}
