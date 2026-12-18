@@ -668,8 +668,8 @@ function importTab(){const n=(S.profile&&S.profile.imported)||0,st=(k,t)=>`<div 
  <section class="card sec"><h3 class="ct">Other ways to add books</h3><p class="hint" style="margin:0">Search for a book by title or author from Picked for you, or restore a Readers App backup in Profile.</p></section>`}
 function vShelf(){const imp=SHT.tab==='import';
  const tabs=`<div class="btabs htabs" role="tablist">${[['shelf','My Shelf'],['import','Import']].map(t=>`<button type="button" role="tab" class="btab${SHT.tab===t[0]?' on':''}" data-act="shtab" data-t="${t[0]}" aria-selected="${SHT.tab===t[0]}">${t[1]}</button>`).join('')}</div>`;
- const acts=`<div class="hdacts"><label class="sortl">Sort <select id="sortby">${SORTS.map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></label><button class="btn" id="foldall" data-act="foldall">Collapse all</button><button class="btn" id="reorderbtn" data-act="reorder">Reorder</button><button class="btn" data-act="newshelf">New shelf</button></div>`;
- return `<div class="inner"><div class="pagehead"><div><h2>My Shelf</h2><p>Your shelves, your rules. Open any book to rate it, move it or add notes.</p></div>${imp?'':acts}</div>${tabs}${imp?importTab():''}</div>${imp?'':`<div id="rails">${railsHTML()}</div>`}`}
+ const acts=`<div class="hdacts"><label class="sortl">Sort <select id="sortby" aria-label="Sort shelves">${SORTS.map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></label><button class="btn" id="foldall" data-act="foldall">Collapse all</button><button class="btn" id="reorderbtn" data-act="reorder">Reorder</button><button class="btn" data-act="newshelf">New shelf</button></div>`;
+ return `<div class="inner"><div class="pagehead shelfhd"><div><h2>My Shelf</h2><p>Your shelves, your rules. Open any book to rate it, move it or add notes.</p></div>${imp?'':acts}</div>${tabs}${imp?importTab():''}</div>${imp?'':`<div id="rails">${railsHTML()}</div>`}`}
 
 let dragK=null;
 document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.ord');if(!r)return;dragK=r.dataset.k;r.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragK)}catch(x){}});
@@ -1405,6 +1405,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-18b',date:'December 18, 2026',title:'A tidier My Shelf header',items:[
+  ['Improved','On the mobile version of Readers App, on phones and tablets, the top of My Shelf is much shorter. New shelf sits next to the title, and Sort, Collapse all and Reorder fit on one line, so your books start higher on the screen.'],
+ ]},
  {id:'2026-12-18',date:'December 18, 2026',title:'Reading on a computer, made easier',items:[
   ['Improved','The built in epub reader now works with a keyboard and mouse. Use the arrow keys, Page Up and Page Down, Space, or the mouse wheel to turn pages, and click the sides of the page or the new arrow buttons.',['help/read-in-readers','Reading inside Readers App']],
   ['Improved','On big screens the page is a comfortable width, and the chapter and text panels no longer stretch across the whole window.'],
