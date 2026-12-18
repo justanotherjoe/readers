@@ -1818,7 +1818,7 @@ function rdOpen(id){const b=bk(id);if(!b||!rdCan(b)||document.getElementById('rd
  const ov=document.createElement('div');ov.id='rdov';ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#F5EFE1';
  const f=document.createElement('iframe');f.title='Reader';f.style.cssText='border:0;width:100%;height:100%;display:block';
  f.src='reader.html?id='+encodeURIComponent(id)+'&title='+encodeURIComponent(b.t)+'&fin='+(rdCanFin(b)?1:0);
- ov.appendChild(f);document.body.appendChild(ov);document.documentElement.style.overflow='hidden'}
+ f.addEventListener('load',()=>{try{f.contentWindow.focus()}catch(e){}});ov.appendChild(f);document.body.appendChild(ov);document.documentElement.style.overflow='hidden'}
 function rdPages(id,n){const b=bk(id);n=Math.round(+n);if(!b||!(n>0)||n>20000||b.pagesMan||b.pages===n)return;const old=b.pages;b.pages=n;b.pagesEpub=true;if(old&&b.pg!=null)b.pg=Math.round(b.pg/old*n);else if(b.pr)b.pg=Math.round(b.pr*n/100);save();RDPG=n}
 let RDPG=0;
 function rdProg(id,p){const b=bk(id);p=+p;if(!b||!(p>=0&&p<=1)||b.shelf==='finished'||b.shelf==='dnf')return;
@@ -2709,6 +2709,11 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-18',date:'December 18, 2026',title:'Reading on a computer, made easier',items:[
+  ['Improved','The built in epub reader now works with a keyboard and mouse. Use the arrow keys, Page Up and Page Down, Space, or the mouse wheel to turn pages, and click the sides of the page or the new arrow buttons.',['help/read-in-readers','Reading inside Readers App']],
+  ['Improved','On big screens the page is a comfortable width, and the chapter and text panels no longer stretch across the whole window.'],
+  ['Fixed','The arrow keys now work as soon as the reader opens, selecting text with the mouse no longer turns the page, and clicking the left side of a later page now goes back instead of forward.'],
+ ]},
  {id:'2026-12-16',date:'December 16, 2026',title:'Settle into the Book nook',items:[
   ['New','A new theme called Book nook. Warm lamplight, a glowing window, plants and a cozy chair greet you at the top of Home, with a steaming mug and a gentle window glow.'],
   ['Fixed','On the web version of Readers App, the Today, Discover and Community tabs now end exactly where your book cards end, so Home lines up.'],

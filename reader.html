@@ -49,10 +49,16 @@ h1{font-size:28px;margin:0}
 .big{font-size:32px;font-weight:700;text-align:center;margin:8px 0}.rng{width:100%;accent-color:var(--grn);height:32px}.go{width:100%;height:50px;margin-top:10px}
 .bm{display:flex;align-items:center;border-top:1px solid var(--line)}.bm button.j{flex:1;text-align:left;border:0;background:none;padding:12px 4px;font-size:16px}.bm button.x{border:0;background:none;font-size:22px;color:var(--sub);width:44px;height:44px}
 #pg{background:none;border:0;padding:0;font:inherit;color:var(--sub);text-align:left}
+#view{max-width:760px;margin:0 auto}
+#end,.sheet{max-width:560px;margin-left:auto;margin-right:auto}
+.nv{display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:48px;height:96px;border:0;border-radius:14px;background:rgba(128,110,70,.12);color:var(--sub);font-size:34px;line-height:1;opacity:.55;transition:opacity .15s,background .15s}
+.nv:hover,.nv:focus-visible{opacity:1;background:rgba(128,110,70,.25)}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){.nv{display:block}#pv{left:max(8px,calc(50% - 450px))}#nx{right:max(8px,calc(50% - 450px))}#rd.scrl .nv,#rd.foc .nv{display:none}}
+button:focus-visible,.chip:focus-visible{outline:2px solid var(--grn);outline-offset:2px}
 </style></head><body>
 <div id="rd" class="on">
 <div id="top"><button id="bk" aria-label="Back to library">&#8592;</button><div class="tt" id="tt"></div><div style="width:48px"></div></div>
-<div id="view"></div>
+<div id="view"></div><button id="pv" class="nv" aria-label="Previous page" title="Previous page (left arrow)">&#8249;</button><button id="nx" class="nv" aria-label="Next page" title="Next page (right arrow)">&#8250;</button>
 <div id="bot"><div class="row"><button id="pg"></button><span id="left"></span></div><div class="tools"><button id="bch"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</button><button id="bbm"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Bookmark</button><button id="bth"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>Theme</button><button id="baa"><span class="aa">Aa</span>Text</button><button id="bfo"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Focus</button></div></div>
 <button id="backp">&#8617; Back to where I was</button><div class="scrim" id="scrim"></div>
 <div class="sheet" id="set"><div style="font-size:20px;font-weight:700;margin-bottom:6px">Reading settings</div>
@@ -108,15 +114,17 @@ function makeRend(cfi){const scroll=prefs.mode==='scroll';
   if(rend){try{rend.destroy()}catch(e){}}$('#view').innerHTML='';prevIdx=null;
   rend=book.renderTo('view',scroll?{width:'100%',height:'100%',flow:'scrolled',manager:'continuous',allowScriptedContent:false}:{width:'100%',height:'100%',flow:'paginated',spread:'none',allowScriptedContent:false});
   styleRend();rend.on('relocated',onReloc);
-  rend.on('click',e=>{if(focus||Date.now()-swiped<400)return;if(scroll){toggleBars();return}const w=$('#view').clientWidth;const x=e.clientX!=null?e.clientX:0;
+  rend.on('click',e=>{if(focus||Date.now()-swiped<400)return;if(hasSel(e))return;if(scroll){toggleBars();return}const w=$('#view').clientWidth;const x=px(e);
     if(x<w*0.28)rend.prev();else if(x>w*0.72)rend.next();else toggleBars()});
+  rend.hooks.content.register(c=>{try{c.document.addEventListener('wheel',onWheel,{passive:false})}catch(_){}});
   let tx=0,ty=0;
-  rend.on('touchstart',e=>{const t=e.changedTouches[0];tx=t.screenX;ty=t.screenY;clearTimeout(lpT);if(focus){const w=$('#view').clientWidth;const cx=t.clientX%w;if(cx>w*0.25&&cx<w*0.75)lpT=setTimeout(()=>setFocus(false),650)}});
+  rend.on('touchstart',e=>{const t=e.changedTouches[0];tx=t.screenX;ty=t.screenY;clearTimeout(lpT);if(focus){const w=$('#view').clientWidth;const cx=px(t);if(cx>w*0.25&&cx<w*0.75)lpT=setTimeout(()=>setFocus(false),650)}});
   rend.on('touchmove',e=>{const t=e.changedTouches[0];if(Math.abs(t.screenX-tx)>12||Math.abs(t.screenY-ty)>12)clearTimeout(lpT)});
   rend.on('touchend',e=>{clearTimeout(lpT);if(scroll)return;const t=e.changedTouches[0];const dx=t.screenX-tx,dy=t.screenY-ty;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();dx<0?rend.next():rend.prev()}});
-  rend.on('keydown',k=>{if(!scroll){if(k.key==='ArrowRight')rend.next();if(k.key==='ArrowLeft')rend.prev()}});
-  rend.display(cfi||undefined)}
+  rend.on('keydown',onKey);
+  $('#rd').classList.toggle('scrl',scroll);
+  rend.display(cfi||undefined).then(()=>{try{window.focus();if(scroll){const c=document.querySelector('#view .epub-container');if(c){c.tabIndex=-1;c.focus({preventScroll:true})}}}catch(_){}})}
 let progT=null;
 function sendProg(now){if(!locsReady||!cur)return;clearTimeout(progT);const go=()=>tell({t:'rd-prog',id:BID,p:book.locations.percentageFromCfi(cur.start.cfi)});if(now)go();else progT=setTimeout(go,700)}
 function toggleBars(){if(focus)return;$('#rd').classList.toggle('hid');setTimeout(()=>rend&&rend.resize(),80)}
@@ -175,13 +183,28 @@ document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{prefs.fs=Math.m
 document.querySelectorAll('[data-font]').forEach(b=>b.onclick=()=>{prefs.font=b.dataset.font;save();styleRend();syncSettingsUI()});
 document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{prefs.th=b.dataset.th;save();applyTheme();styleRend();syncSettingsUI()});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(prefs.mode===b.dataset.mode)return;prefs.mode=b.dataset.mode;save();const c=cur&&cur.start.cfi;closeAll();makeRend(c);syncSettingsUI();toast(prefs.mode==='scroll'?'Scrolling down. Tap the page for controls.':'Swipe or tap the edges to turn pages')});
-function setFocus(on){focus=on;closeAll();$('#end').classList.remove('on');$('#backp').classList.remove('on');
+function setFocus(on){focus=on;$('#rd').classList.toggle('foc',on);closeAll();$('#end').classList.remove('on');$('#backp').classList.remove('on');
   if(on)$('#rd').classList.add('hid');else $('#rd').classList.remove('hid');applyTheme();
   if(rend){styleRend();setTimeout(()=>rend.resize(),60)}
   if(navigator.vibrate)try{navigator.vibrate(on?20:[20,40,20])}catch(e){}
   toast(on?'Focus mode on. Swipe to turn pages. Hold the middle of the page to unlock.':'Unlocked')}
 $('#focusb').onclick=()=>setFocus(true);
-document.addEventListener('keydown',k=>{if(!rend||!$('#rd').classList.contains('on'))return;if(k.key==='Escape'&&focus)setFocus(false);if(k.key==='ArrowRight')rend.next();if(k.key==='ArrowLeft')rend.prev()});
+function px(e){try{const w=(e.view)||(e.target&&e.target.ownerDocument&&e.target.ownerDocument.defaultView);const fe=w&&w.frameElement;if(fe)return e.clientX+fe.getBoundingClientRect().left-$('#view').getBoundingClientRect().left}catch(_){}return e.clientX||0}
+function hasSel(e){try{const w=e.view||(e.target&&e.target.ownerDocument.defaultView);const s=w&&w.getSelection();return !!(s&&String(s).length>0)}catch(_){return false}}
+let wh=0,wl=0;
+function onWheel(e){if(!rend||prefs.mode==='scroll'||$('#set').classList.contains('on')||$('#toc').classList.contains('on'))return;const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(Math.abs(d)<8)return;e.preventDefault();const n=Date.now(),gap=n-wl;wl=n;if(gap<160||n-wh<350)return;wh=n;d>0?rend.next():rend.prev()}
+$('#rd').addEventListener('wheel',onWheel,{passive:false});
+function onKey(k){if(!rend||!$('#rd').classList.contains('on'))return;if(k.altKey||k.ctrlKey||k.metaKey)return;
+  const sheetOpen=$('#set').classList.contains('on')||$('#toc').classList.contains('on');
+  if(k.key==='Escape'){if(sheetOpen){closeAll();return}if($('#end').classList.contains('on')){$('#keep').click();return}if(focus)setFocus(false);return}
+  if(sheetOpen||/^(INPUT|TEXTAREA|SELECT)$/.test((k.target&&k.target.tagName)||''))return;
+  const scroll=prefs.mode==='scroll';
+  const nx=k.key==='ArrowRight'||(!scroll&&(k.key==='ArrowDown'||k.key==='PageDown'||(k.key===' '&&!k.shiftKey)));
+  const pv=k.key==='ArrowLeft'||(!scroll&&(k.key==='ArrowUp'||k.key==='PageUp'||(k.key===' '&&k.shiftKey)));
+  if(nx){k.preventDefault();rend.next()}else if(pv){k.preventDefault();rend.prev()}}
+document.addEventListener('keydown',onKey);
+$('#nx').onclick=()=>rend&&rend.next();$('#pv').onclick=()=>rend&&rend.prev();
+$('#rd').addEventListener('click',e=>{if(e.target!==$('#rd')||!rend||focus||prefs.mode==='scroll')return;const r=$('#view').getBoundingClientRect();if(e.clientX<r.left)rend.prev();else if(e.clientX>r.right)rend.next()});
 function showEnd(){$('#endh').textContent='You reached the end of this chapter';$('#end').classList.add('on')}
 $('#keep').onclick=()=>{$('#end').classList.remove('on');onReloc.skip=true;setTimeout(()=>onReloc.skip=false,1500)};
 $('#fin').onclick=()=>{done[endTarget]=true;setPos({done});tell({t:'rd-finish',id:BID});$('#end').classList.remove('on');paint(cur);toast('Chapter marked finished');if(prefs.mode!=='scroll')rend.next()};
