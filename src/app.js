@@ -785,7 +785,7 @@ function vDiscover(){const done=onShelf('finished').length;
 /* ---------- CLUBS ---------- */
 let cid=null,cch=null;
 function vClubs(){
- const head=`<div class="pagehead"><div><h2>Book clubs</h2></div>${CLS().length?`<div class="btnrow" style="margin:0">${cloud.user?'<button class="btn" data-act="joinclub">Join with code</button>':''}<button class="btn pri" data-act="newclub">Start a club</button></div>`:''}</div>${cloud.on&&!cloud.user?'<div class="card" style="margin-bottom:16px"><p style="margin:0 0 10px"><b>These are demo clubs.</b> Sign in to start real clubs and invite friends with a code.</p><button class="btn pri" data-act="signin">Sign in or sign up</button></div>':''}`;
+ const head=`<div class="pagehead clhd"><div><h2>Book clubs</h2></div>${CLS().length?`<div class="btnrow" style="margin:0">${cloud.user?'<button class="btn" data-act="joinclub" aria-label="Join with code"><span class="lg">Join with code</span><span class="sm">Join</span></button>':''}<button class="btn pri" data-act="newclub" aria-label="Start a club"><span class="lg">Start a club</span><span class="sm">+ Start</span></button></div>`:''}</div>${cloud.on&&!cloud.user?'<div class="card" style="margin-bottom:16px"><p style="margin:0 0 10px"><b>These are demo clubs.</b> Sign in to start real clubs and invite friends with a code.</p><button class="btn pri" data-act="signin">Sign in or sign up</button></div>':''}`;
  if(!CLS().length)return `<div class="inner">${head}${invitesCard()}${clubsEmpty()}</div>`;
  const cl=CLS().find(c=>c.id===cid)||CLS()[0];if(cid!==cl.id){cid=cl.id;cch=null}
  if(!cl.bookId)return vBetween(cl,head);
@@ -800,18 +800,26 @@ function vClubs(){
  const posts=cl.posts.filter(p=>p.ch===cch&&(p.pk||null)===(cl.pickId||null)).sort((x,y)=>x.ts.localeCompare(y.ts)),locked=cch>me;
  return `<div class="inner">${head}${invitesCard()}${clubSwitch(cl)}
  <div class="grid club">
- <section class="card"><div class="lbl">Current pick</div><h3 class="ct">${esc(b.t)}</h3><p class="by" style="margin:0 0 14px">${esc(b.a)}</p>
-  ${cl.code?`<p class="by" style="margin:0 0 14px">Invite code <b class="code">${esc(cl.code)}</b> <button class="btn" data-act="copycode" data-code="${esc(cl.code)}">Copy</button> <button class="btn pri" data-act="shareinv" data-code="${esc(cl.code)}" data-name="${esc(cl.name)}" data-book="${esc(b.t)}">Share invite</button></p>`:''}
+ <section class="card clpick"><div class="pickhd"><span class="pk-cv mob" ${cvAttrs(b)} style="background-color:${col(b)}"></span><div class="pk-t"><div class="lbl">Current pick</div><h3 class="ct">${esc(b.t)}</h3><p class="by" style="margin:0 0 14px">${esc(b.a)}</p></div><button type="button" class="pk-more mob" data-act="clmenu" aria-label="Club options" aria-haspopup="true" aria-expanded="false">\u22ef</button></div>
+  <div class="pk-menu mob" role="menu">${cl.code?`<div class="pk-code">Invite code <b>${esc(cl.code)}</b></div><button type="button" role="menuitem" data-act="copycode" data-code="${esc(cl.code)}">Copy code</button><button type="button" role="menuitem" data-act="shareinv" data-code="${esc(cl.code)}" data-name="${esc(cl.name)}" data-book="${esc(b.t)}">Share invite</button>`:''}${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button type="button" role="menuitem" data-act="renclub" data-id="${esc(cl.id)}">Rename club</button>`:''}<button type="button" role="menuitem" class="dng" data-act="delclub" data-id="${cl.id}">Leave club</button></div>
+  ${cl.code?`<p class="by dsk" style="margin:0 0 14px">Invite code <b class="code">${esc(cl.code)}</b> <button class="btn" data-act="copycode" data-code="${esc(cl.code)}">Copy</button> <button class="btn pri" data-act="shareinv" data-code="${esc(cl.code)}" data-name="${esc(cl.name)}" data-book="${esc(b.t)}">Share invite</button></p>`:''}
   <div class="chap">${esc(mile)}<small>${sub}</small></div>
   <div class="ticks" aria-hidden="true">${b.chapters.map((_,i)=>`<span class="${i<me?'done':i===me?'cur':''}"></span>`).join('')}</div>
   <p class="by" style="margin:6px 0 0">You are on chapter ${Math.min(me+1,n||1)} of ${n}</p>${nudgeLine(cl,me)}
-  <div class="btnrow">${rdCan(b)?`<button class="btn pri" data-act="rdopen" data-id="${esc(b.id)}">Read it here</button>`:''}${me<n?`<button class="btn${rdCan(b)?'':' pri'}" data-act="clubnext" data-id="${esc(b.id)}">Finished chapter ${me+1}</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(b.id)}">Mark book finished</button>${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="finishpick" data-id="${esc(cl.id)}">Close the book for the club</button>`:''}`}${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="renclub" data-id="${esc(cl.id)}">Rename club</button>`:''}<button class="btn" data-act="delclub" data-id="${cl.id}">Leave club</button></div></section>
- <section class="card"><h3 class="ct">Members <small>${mem.length}</small></h3>${mem.map(m=>`<div class="mem"><span class="av${m.me?' me':''}">${esc(initials(m.n))}</span><span class="mn">${esc(m.n)}</span><span class="mp">Chapter ${Math.min(nn(m.ch)+1,n||1)}</span><span class="bar"><i style="width:${n?Math.min(100,nn(m.ch)/n*100):0}%"></i></span></div>`).join('')}</section></div>
- ${evSection(cl)}
- <section class="card" style="margin-top:16px"><div class="pagehead" style="margin-bottom:10px"><h3 class="ct" style="margin:0">Discussion</h3><label class="chsel">Chapter <select data-act="chsel">${b.chapters.map((t,i)=>`<option value="${i+1}"${i+1===cch?' selected':''}>${i+1}${i+1>me?' (locked)':''}</option>`).join('')}</select></label></div>
+  <div class="btnrow">${rdCan(b)?`<button class="btn pri" data-act="rdopen" data-id="${esc(b.id)}">Read it here</button>`:''}${me<n?`<button class="btn${rdCan(b)?'':' pri'}" data-act="clubnext" data-id="${esc(b.id)}">Finished chapter ${me+1}</button>`:`<button class="btn pri" data-act="finish" data-id="${esc(b.id)}">Mark book finished</button>${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn" data-act="finishpick" data-id="${esc(cl.id)}">Close the book for the club</button>`:''}`}${(!cloud.user||cl.owner===(cloud.user&&cloud.user.id)||!cl.owner)?`<button class="btn dsk" data-act="renclub" data-id="${esc(cl.id)}">Rename club</button>`:''}<button class="btn dsk" data-act="delclub" data-id="${cl.id}">Leave club</button></div></section>
+ ${acc('members','Members',mem.length+' \u00b7 You on chapter '+Math.min(me+1,n||1),`<section class="card"><h3 class="ct">Members <small>${mem.length}</small></h3>${mem.map(m=>`<div class="mem"><span class="av${m.me?' me':''}">${esc(initials(m.n))}</span><span class="mn">${esc(m.n)}</span><span class="mp">Chapter ${Math.min(nn(m.ch)+1,n||1)}</span><span class="bar"><i style="width:${n?Math.min(100,nn(m.ch)/n*100):0}%"></i></span></div>`).join('')}</section>`,false)}</div>
+ ${acc('events','Events',evPrev(cl),evSection(cl),!!(cl.events||[]).length)}
+ ${acc('disc','Discussion','Chapter '+cch+' \u00b7 '+(locked?'locked':posts.length+' comment'+(posts.length===1?'':'s')),`<section class="card" style="margin-top:16px"><div class="pagehead" style="margin-bottom:10px"><h3 class="ct" style="margin:0">Discussion</h3><label class="chsel">Chapter <select data-act="chsel">${b.chapters.map((t,i)=>`<option value="${i+1}"${i+1===cch?' selected':''}>${i+1}${i+1>me?' (locked)':''}</option>`).join('')}</select></label></div>
  ${locked?`<div class="lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Chapter ${cch} is locked</b><br><small>${cloud.user?'Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read the comments.':posts.length+' comment'+(posts.length===1?'':'s')+' waiting. Finish chapter '+(me+1)+(cch>me+1?' through '+cch:'')+' to read them.'}</small></div></div>`
  :`${posts.length?posts.map(p=>`<div class="post"><span class="av${(p.who==='You'||(cloud.user&&p.uid===cloud.user.id))?' me':''}">${esc(initials(p.who))}</span><div><b>${esc(p.who)}</b> <small>${ago(p.ts)}${p.ed?' · edited':''}</small><p>${esc(p.text)}</p>${cloud.user&&p.uid&&p.uid===cloud.user.id?`<small class="pact"><button type="button" class="lnk" data-act="epost" data-id="${esc(p.id)}">Edit</button> · <button type="button" class="lnk" data-act="dpost" data-id="${esc(p.id)}">Delete</button></small>`:''}${cloud.user&&p.uid&&p.uid!==cloud.user.id?`<small class="pact"><button type="button" class="lnk" data-act="rpost" data-id="${esc(p.id)}" data-who="${esc(p.who)}">Report</button> · <button type="button" class="lnk" data-act="bpost" data-uid="${esc(p.uid)}" data-who="${esc(p.who)}">Block</button></small>`:''}</div></div>`).join(''):'<p class="hint">No comments on this chapter yet. Start the conversation.</p>'}
- <form class="composer" data-form="post"><input name="text" required maxlength="400" placeholder="Add to the chapter ${cch} discussion" aria-label="Add a comment"><button class="btn pri" type="submit">Post</button></form>`}</section>${bdSection(cl)}</div>`}
+ <form class="composer" data-form="post"><input name="text" required maxlength="400" placeholder="Add to the chapter ${cch} discussion" aria-label="Add a comment"><button class="btn pri" type="submit">Post</button></form>`}</section>`,false)}${acc('board','Boards',bdPrev(cl),bdSection(cl),false,BD.c===cl.id&&!!BD.b)}</div>`}
+function accSt(){const o=store.get('readers.clacc',{});return o&&typeof o==='object'?o:{}}
+function acc(k,t,prev,html,def,force){if(!html)return '';const o=accSt(),op=!!force||(o[k]!==undefined?!!o[k]:!!def);
+ return `<div class="acc${op?' open':''}" data-k="${k}"><button type="button" class="acch" data-act="acc" data-k="${k}" aria-expanded="${op}"><span class="clacct"><b>${t}</b><small>${esc(prev)}</small></span><i class="clchv" aria-hidden="true">\u203a</i></button>${html}</div>`}
+function evPrev(cl){const ev=(cl.events||[]).slice().sort((a,b)=>String(a.s).localeCompare(String(b.s)));if(!ev.length)return 'None yet';
+ const now=Date.now()-36e5,e=ev.find(x=>new Date(x.s).getTime()>=now)||ev[ev.length-1],d=new Date(e.s);
+ return d.toLocaleDateString(undefined,{weekday:'short'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+(ev.length>1?' \u00b7 +'+(ev.length-1)+' more':'')}
+function bdPrev(cl){const n=(cl.boards||[]).filter(b=>!b.arch).length;return n+' board'+(n===1?'':'s')}
 function clubSwitch(cl){const cs=CLS();if(cs.length<2)return '';
  const i=cs.findIndex(c=>c.id===cl.id);
  const card=c=>{const b=bk(c.bookId),n=b&&b.chapters?b.chapters.length:0,me=b?nn(b.cur):0,on=c.id===cl.id;
@@ -1130,6 +1138,8 @@ document.addEventListener('click',e=>{
   const old=S.profile.username;S.profile.username=v;profSig='';syncProfile().then(()=>{save();toast(v?'Username saved':'Username removed')}).catch(x=>{S.profile.username=old;profSig='';toast(/duplicate|unique/i.test((x&&x.message)||'')?'That username is taken':((x&&x.message)||'Could not save'))})}
  else if(a==='club'){cid=id;cch=null;render()}
  else if(a==='csnav'){csNav(+el.dataset.d)}
+ else if(a==='acc'){const w=el.closest('.acc'),k=el.dataset.k,o=accSt(),op=!w.classList.contains('open');w.classList.toggle('open',op);el.setAttribute('aria-expanded',op);o[k]=op;store.set('readers.clacc',o)}
+ else if(a==='clmenu'){const m=el.parentNode.nextElementSibling;if(m&&m.classList.contains('pk-menu')){const s=m.classList.toggle('show');el.setAttribute('aria-expanded',s)}}
  else if(a==='chadd')chAdd()
  else if(a==='chaw'){if(bd._chre)bd._chre(el.dataset.v)}
  else if(a==='chmake')chMake(el.dataset.k,el.dataset.w)
@@ -1405,6 +1415,10 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-18d',date:'December 18, 2026',title:'Clubs with less scrolling',items:[
+  ['Improved','The Clubs screen on phones and tablets is much shorter. Your current book and progress stay on top, and Members, Events, Discussion and Boards are rows you tap to open. Readers App remembers which ones you leave open.'],
+  ['Improved','Invite code, Share invite, Rename club and Leave club now live in the ⋯ button on the club card. Join and Start a club are smaller so they fit on one line.'],
+ ]},
  {id:'2026-12-18c',date:'December 18, 2026',title:'Reading progress, faster and in sync',items:[
   ['Improved','In the built in reader, your percent and page now update right away when you jump ahead, and the book card follows within a moment.'],
   ['Improved','Readers App now remembers a book\'s page count after the first time you open it, so big books show their pages and percent right away the next time instead of counting again.'],
@@ -1644,7 +1658,7 @@ function menuHTML(){const cur=curTheme(),u=cloud.user;
 function acctMenu(){if($('#acctmenu'))return closeMenu();
  const m=document.createElement('div');m.id='acctmenu';m.setAttribute('role','menu');m.innerHTML=menuHTML();$('header').appendChild(m)}
 function refreshMenu(){const m=$('#acctmenu');if(m)m.innerHTML=menuHTML()}
-document.addEventListener('click',e=>{const ids=e.composedPath().map(n=>n.id);if(!ids.includes('acctmenu')&&!ids.includes('acct'))closeMenu();if(!ids.includes('notifmenu')&&!ids.includes('bell'))closeNotif()});
+document.addEventListener('click',e=>{if(e.target.closest('.pk-menu [data-act]')||!e.target.closest('.pk-more,.pk-menu'))document.querySelectorAll('.pk-menu.show').forEach(m=>{m.classList.remove('show');const b=m.previousElementSibling&&m.previousElementSibling.querySelector('.pk-more');if(b)b.setAttribute('aria-expanded','false')});const ids=e.composedPath().map(n=>n.id);if(!ids.includes('acctmenu')&&!ids.includes('acct'))closeMenu();if(!ids.includes('notifmenu')&&!ids.includes('bell'))closeNotif()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 function renderAcct(){let tools=$('#tools');
  if(!tools){tools=document.createElement('div');tools.id='tools';tg.parentNode.insertBefore(tools,tg);tg.remove()}
