@@ -1405,6 +1405,10 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-18c',date:'December 18, 2026',title:'Faster reading percentages',items:[
+  ['Improved','In the built in reader, your percent and page now update right away when you jump ahead, and the book card follows within a moment.'],
+  ['Improved','Readers App now remembers a book\'s page count after the first time you open it, so big books show their pages and percent right away the next time instead of counting again.'],
+ ]},
  {id:'2026-12-18b',date:'December 18, 2026',title:'A tidier My Shelf header',items:[
   ['Improved','On the mobile version of Readers App, on phones and tablets, the top of My Shelf is much shorter. New shelf sits next to the title, and Sort, Collapse all and Reorder fit on one line, so your books start higher on the screen.'],
  ]},

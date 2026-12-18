@@ -108,7 +108,10 @@ async function openBook(b){bid=b.id;applyTheme();$('#tt').textContent=BTITLE||b.
   const nav=await book.loaded.navigation;toc=nav.toc||[];
   makeRend(pos.cfi);$('#rd').classList.remove('hid');
   if(!localStorage.getItem('readers.rd.hint')){localStorage.setItem('readers.rd.hint','1');toast('Tap the middle of the page to hide the menu')}
-  book.locations.generate(1200).then(()=>{locsReady=true;computeStarts();paint(cur);tell({t:'rd-pages',id:BID,n:book.locations.length()});sendProg(true)}).catch(()=>{});
+  const lk='readers.rd.loc.'+bid+'.'+(b.data.byteLength||b.data.size||0);let cached=null;try{cached=localStorage.getItem(lk)}catch(e){}
+  const locsDone=()=>{locsReady=true;computeStarts();paint(cur);tell({t:'rd-pages',id:BID,n:book.locations.length()});sendProg(true)};
+  if(cached){try{book.locations.load(cached);locsDone()}catch(e){cached=null}}
+  if(!cached)book.locations.generate(1200).then(()=>{try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('readers.rd.loc.'+bid+'.')===0)localStorage.removeItem(k)});localStorage.setItem(lk,book.locations.save())}catch(e){}locsDone()}).catch(()=>{});
   syncSettingsUI()}
 function makeRend(cfi){const scroll=prefs.mode==='scroll';
   if(rend){try{rend.destroy()}catch(e){}}$('#view').innerHTML='';prevIdx=null;
@@ -125,8 +128,8 @@ function makeRend(cfi){const scroll=prefs.mode==='scroll';
   rend.on('keydown',onKey);
   $('#rd').classList.toggle('scrl',scroll);
   rend.display(cfi||undefined).then(()=>{try{window.focus();if(scroll){const c=document.querySelector('#view .epub-container');if(c){c.tabIndex=-1;c.focus({preventScroll:true})}}}catch(_){}})}
-let progT=null;
-function sendProg(now){if(!locsReady||!cur)return;clearTimeout(progT);const go=()=>tell({t:'rd-prog',id:BID,p:book.locations.percentageFromCfi(cur.start.cfi)});if(now)go();else progT=setTimeout(go,700)}
+let progT=null,lastP=-1;
+function sendProg(now){if(!locsReady||!cur)return;clearTimeout(progT);const go=()=>{const p=book.locations.percentageFromCfi(cur.start.cfi);lastP=p;tell({t:'rd-prog',id:BID,p})};if(now||Math.abs(book.locations.percentageFromCfi(cur.start.cfi)-lastP)>0.02)go();else progT=setTimeout(go,300)}
 function toggleBars(){if(focus)return;$('#rd').classList.toggle('hid');setTimeout(()=>rend&&rend.resize(),80)}
 function si(t){const h=(t.href||'').split('#')[0];return spine.findIndex(s=>h&&(s.href===h||h.endsWith(s.href)||s.href.endsWith(h)))}
 function computeStarts(){starts=[];const L=book.locations._locations||[];if(!L.length)return;
