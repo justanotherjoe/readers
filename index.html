@@ -1329,11 +1329,27 @@ body[data-skin=nook]{--page-bg:#1C120C;--page-text:#F3E6CF;--page-sub:#D8BE9C;--
  .acc.open>.acch{border-radius:14px 14px 0 0;border-bottom-color:transparent}
  .clhd{flex-wrap:nowrap;gap:8px}.clhd h2{font-size:24px;white-space:nowrap}.clhd .btnrow{flex-wrap:nowrap;gap:6px}.clhd .btn{padding:0 12px;white-space:nowrap}
  .evc .btnrow{gap:6px}.evc .btnrow .btn{min-height:36px;padding:0 12px;font-size:13px}
+ #bdsec .btn{min-height:34px;padding:0 12px;font-size:13px}
+ #bdsec .bdrow{position:relative;flex-wrap:nowrap;gap:6px;padding:0}
+ #bdsec .bdth{min-width:0;padding:13px 4px}
+ .bdmore{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:9px;border:0;background:var(--line);color:inherit;font-size:17px;cursor:pointer}
+ .bdmenu.show{display:block;position:absolute;right:0;top:44px;z-index:5;min-width:150px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+ .bdmenu button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;font-size:14px;padding:11px 10px;border-radius:8px;cursor:pointer}
+ .bdmenu button:hover,.bdmenu button:focus-visible{background:var(--line)}
+ .bdhd{justify-content:space-between!important;flex-wrap:nowrap;align-items:center}
+ #bdsec .pagehead>.btn{margin-left:auto}
+ .bdhd .bdcrumb{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;flex:1}
+ .bdhd .bdcrumb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bdhd .bdcrumb .lnk{white-space:nowrap}
+ .bdhd>.btn.mob{display:inline-flex;align-items:center;flex:none}
+ .bdarchd summary{padding:12px 4px;cursor:pointer;opacity:.8;font-size:14px;border-top:1px solid var(--line)}
+ #bdsec .bdarchd .bdrow{flex-wrap:wrap;padding:6px 0}
  .acc>.card{margin:0!important;border-top:0;border-radius:0 0 14px 14px}
  .acc>.card .ct{display:none}
  .acc .pagehead{justify-content:flex-start;margin-bottom:6px!important}
 }
 @media (prefers-reduced-motion:reduce){.clchv{transition:none}}
+.bdarchd{margin-top:14px}.bdarchd summary{cursor:pointer}
 </style>
 </head>
 <body data-theme="light">
@@ -2203,18 +2219,19 @@ function bdPostHtml(p,own){const mine=cloud.user&&p.uid===cloud.user.id;
  return `<div class="post"><span class="av${mine?' me':''}">${esc(initials(p.who))}</span><div><b>${esc(p.who)}</b> <small>${ago(p.ts)}${p.ed?' · edited':''}</small><p class="evd" style="margin-top:2px">${esc(p.body)}</p><small class="pact">${mine?`<button type="button" class="lnk" data-act="bdedit" data-id="${esc(p.id)}">Edit</button> · <button type="button" class="lnk" data-act="bdpdel" data-id="${esc(p.id)}">Delete</button>`:`<button type="button" class="lnk" data-act="bdrep" data-id="${esc(p.id)}" data-who="${esc(p.who)}">Report</button> · <button type="button" class="lnk" data-act="bdblk" data-uid="${esc(p.uid)}" data-who="${esc(p.who)}">Block</button>${own?` · <button type="button" class="lnk" data-act="bdpdel" data-id="${esc(p.id)}">Remove</button>`:''}`}</small></div></div>`}
 function bdSection(cl){if(!cloud.user)return '';const own=cl.owner===cloud.user.id,bs=cl.boards||[],live=bs.filter(b=>!b.arch),arch=own?bs.filter(b=>b.arch):[];
  if(!bs.length)return '';
- const on=BD.c===cl.id?live.find(b=>b.id===BD.b):null;let head='',body='';
+ const on=BD.c===cl.id?live.find(b=>b.id===BD.b):null;let head='',body='',crumb='';
  if(on&&BD.t){const th=BD.posts.find(p=>p.id===BD.t&&!p.parent);
   if(!th)body=BD.busy?'<p class="hint" style="margin:0">Loading...</p>':`<p class="hint" style="margin:0">This thread is gone.</p><div class="btnrow"><button class="btn" data-act="bdback">Back to ${esc(on.name)}</button></div>`;
   else{const rs=BD.posts.filter(p=>p.parent===th.id);
-   body=`<div class="btnrow" style="margin:0 0 10px"><button class="btn" data-act="bdback">‹ ${esc(on.name)}</button></div><h4 style="margin:0 0 6px;font:700 18px Space Grotesk,system-ui,sans-serif;overflow-wrap:anywhere">${esc(th.title)}</h4>${bdPostHtml(th,own)}<div class="lbl" style="margin:12px 0 4px">${rs.length} repl${rs.length===1?'y':'ies'}</div>${rs.map(p=>bdPostHtml(p,own)).join('')}<div class="btnrow"><button class="btn pri" data-act="bdreply" data-id="${esc(th.id)}">Reply</button></div>`}}
+   head=`<button class="btn pri mob" data-act="bdreply" data-id="${esc(th.id)}">Reply</button>`;crumb=`<button type="button" class="lnk" data-act="bdback">\u2039 ${esc(on.name)}</button>`;
+   body=`<div class="btnrow dsk" style="margin:0 0 10px"><button class="btn" data-act="bdback">‹ ${esc(on.name)}</button></div><h4 style="margin:0 0 6px;font:700 18px Space Grotesk,system-ui,sans-serif;overflow-wrap:anywhere">${esc(th.title)}</h4>${bdPostHtml(th,own)}<div class="lbl" style="margin:12px 0 4px">${rs.length} repl${rs.length===1?'y':'ies'}</div>${rs.map(p=>bdPostHtml(p,own)).join('')}<div class="btnrow dsk"><button class="btn pri" data-act="bdreply" data-id="${esc(th.id)}">Reply</button></div>`}}
  else if(on){const ths=BD.posts.filter(p=>!p.parent).map(t=>{const rs=BD.posts.filter(p=>p.parent===t.id);return{t,n:rs.length,last:rs.length?rs[rs.length-1].ts:t.ts}}).sort((x,y)=>y.last.localeCompare(x.last));
-  head=`<button class="btn pri" data-act="bdnew">+ New thread</button>`;
-  body=`<div class="btnrow" style="margin:0 0 10px"><button class="btn" data-act="bdback">‹ All boards</button></div><div class="lbl">${esc(on.name)}</div>${BD.busy&&!ths.length?'<p class="hint" style="margin:6px 0 0">Loading...</p>':ths.length?ths.map(x=>`<button type="button" class="bdth" data-act="bdthread" data-id="${esc(x.t.id)}"><b>${esc(x.t.title)}</b><small>${esc(x.t.who)} · ${x.n} repl${x.n===1?'y':'ies'} · ${ago(x.last)}</small></button>`).join(''):'<p class="hint" style="margin:6px 0 0">No threads yet. Start the first one.</p>'}`}
+  head=`<button class="btn pri" data-act="bdnew">+ New thread</button>`;crumb=`<button type="button" class="lnk" data-act="bdback">\u2039 Boards</button><span>/</span><b>${esc(on.name)}</b>`;
+  body=`<div class="btnrow dsk" style="margin:0 0 10px"><button class="btn" data-act="bdback">‹ All boards</button></div><div class="lbl dsk">${esc(on.name)}</div>${BD.busy&&!ths.length?'<p class="hint" style="margin:6px 0 0">Loading...</p>':ths.length?ths.map(x=>`<button type="button" class="bdth" data-act="bdthread" data-id="${esc(x.t.id)}"><b>${esc(x.t.title)}</b><small>${esc(x.t.who)} · ${x.n} repl${x.n===1?'y':'ies'} · ${ago(x.last)}</small></button>`).join(''):'<p class="hint" style="margin:6px 0 0">No threads yet. Start the first one.</p>'}`}
  else{head=own?`<button class="btn" data-act="bdadd" data-c="${esc(cl.id)}">+ Add board</button>`:'';
-  body=(live.length?live.map(b=>`<div class="bdrow"><button type="button" class="bdth" data-act="bdopen" data-c="${esc(cl.id)}" data-id="${esc(b.id)}"><b>${esc(b.name)}</b></button>${own?`<button class="btn" data-act="bdren" data-id="${esc(b.id)}">Rename</button><button class="btn" data-act="bdarch" data-id="${esc(b.id)}">Archive</button>`:''}</div>`).join(''):'<p class="hint" style="margin:0">No boards right now.</p>')
-   +(arch.length?`<div class="lbl" style="margin:14px 0 4px">Archived boards</div><p class="hint" style="margin:0 0 6px">Members can't see these. Each is deleted for good 14 days after it was archived.</p>${arch.map(b=>{const left=Math.max(0,Math.ceil(14-(Date.now()-new Date(b.arch))/864e5));return `<div class="bdrow"><span class="bdn"><b>${esc(b.name)}</b><small>${left} day${left===1?'':'s'} left</small></span><button class="btn" data-act="bdres" data-id="${esc(b.id)}">Restore</button><button class="btn" data-act="bdkill" data-id="${esc(b.id)}">Delete now</button></div>`}).join('')}`:'')}
- return `<section class="card" style="margin-top:16px" id="bdsec"><div class="pagehead" style="margin-bottom:10px"><h3 class="ct" style="margin:0">Club boards</h3>${head}</div>${body}</section>`}
+  body=(live.length?live.map(b=>`<div class="bdrow"><button type="button" class="bdth" data-act="bdopen" data-c="${esc(cl.id)}" data-id="${esc(b.id)}"><b>${esc(b.name)}</b></button>${own?`<button class="btn dsk" data-act="bdren" data-id="${esc(b.id)}">Rename</button><button class="btn dsk" data-act="bdarch" data-id="${esc(b.id)}">Archive</button><button type="button" class="bdmore mob" data-act="bdmenu" aria-label="Options for ${esc(b.name)}" aria-haspopup="true">\u22ef</button><div class="bdmenu mob" role="menu"><button type="button" role="menuitem" data-act="bdren" data-id="${esc(b.id)}">Rename</button><button type="button" role="menuitem" data-act="bdarch" data-id="${esc(b.id)}">Archive</button></div>`:''}</div>`).join(''):'<p class="hint" style="margin:0">No boards right now.</p>')
+   +(arch.length?`<details class="bdarchd"><summary>Archived boards (${arch.length})</summary><p class="hint" style="margin:0 0 6px">Members can't see these. Each is deleted for good 14 days after it was archived.</p>${arch.map(b=>{const left=Math.max(0,Math.ceil(14-(Date.now()-new Date(b.arch))/864e5));return `<div class="bdrow"><span class="bdn"><b>${esc(b.name)}</b><small>${left} day${left===1?'':'s'} left</small></span><button class="btn" data-act="bdres" data-id="${esc(b.id)}">Restore</button><button class="btn" data-act="bdkill" data-id="${esc(b.id)}">Delete now</button></div>`}).join('')}</details>`:'')}
+ return `<section class="card" style="margin-top:16px" id="bdsec"><div class="pagehead${crumb?' bdhd':''}" style="margin-bottom:10px"><h3 class="ct" style="margin:0">Club boards</h3>${crumb?`<div class="bdcrumb mob">${crumb}</div>`:''}${head}</div>${body}</section>`}
 function bdFind(id){for(const c of CLS()){const b=(c.boards||[]).find(x=>x.id===id);if(b)return{cl:c,b}}return null}
 function bdCl(){return CLS().find(c=>c.id===BD.c)}
 async function bdAfter(msg){await loadClubs();if(msg)toast(msg);render()}
@@ -2492,6 +2509,7 @@ document.addEventListener('click',e=>{
   const old=S.profile.username;S.profile.username=v;profSig='';syncProfile().then(()=>{save();toast(v?'Username saved':'Username removed')}).catch(x=>{S.profile.username=old;profSig='';toast(/duplicate|unique/i.test((x&&x.message)||'')?'That username is taken':((x&&x.message)||'Could not save'))})}
  else if(a==='club'){cid=id;cch=null;render()}
  else if(a==='csnav'){csNav(+el.dataset.d)}
+ else if(a==='bdmenu'){const m=el.parentNode.querySelector('.bdmenu');document.querySelectorAll('.bdmenu.show').forEach(x=>{if(x!==m)x.classList.remove('show')});if(m)m.classList.toggle('show')}
  else if(a==='acc'){const w=el.closest('.acc'),k=el.dataset.k,o=accSt(),op=!w.classList.contains('open');w.classList.toggle('open',op);el.setAttribute('aria-expanded',op);o[k]=op;store.set('readers.clacc',o)}
  else if(a==='clmenu'){const m=el.parentNode.nextElementSibling;if(m&&m.classList.contains('pk-menu')){const s=m.classList.toggle('show');el.setAttribute('aria-expanded',s)}}
  else if(a==='chadd')chAdd()
@@ -2772,6 +2790,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
  {id:'2026-12-18d',date:'December 18, 2026',title:'Clubs with less scrolling',items:[
   ['Improved','The Clubs screen on phones and tablets is much shorter. Your current book and progress stay on top, and Members, Events, Discussion and Boards are rows you tap to open. Readers App remembers which ones you leave open.'],
   ['Improved','Invite code, Share invite, Rename club and Leave club now live in the ⋯ button on the club card. Join and Start a club are smaller so they fit on one line.'],
+  ['Improved','Club boards are more compact on phones and tablets. Rename and Archive moved into a ⋯ button on each board, archived boards fold away, and the board and thread screens use small buttons with a simple Boards / General trail at the top.'],
  ]},
  {id:'2026-12-18c',date:'December 18, 2026',title:'Reading progress, faster and in sync',items:[
   ['Improved','In the built in reader, your percent and page now update right away when you jump ahead, and the book card follows within a moment.'],
@@ -3012,7 +3031,7 @@ function menuHTML(){const cur=curTheme(),u=cloud.user;
 function acctMenu(){if($('#acctmenu'))return closeMenu();
  const m=document.createElement('div');m.id='acctmenu';m.setAttribute('role','menu');m.innerHTML=menuHTML();$('header').appendChild(m)}
 function refreshMenu(){const m=$('#acctmenu');if(m)m.innerHTML=menuHTML()}
-document.addEventListener('click',e=>{if(e.target.closest('.pk-menu [data-act]')||!e.target.closest('.pk-more,.pk-menu'))document.querySelectorAll('.pk-menu.show').forEach(m=>{m.classList.remove('show');const b=m.previousElementSibling&&m.previousElementSibling.querySelector('.pk-more');if(b)b.setAttribute('aria-expanded','false')});const ids=e.composedPath().map(n=>n.id);if(!ids.includes('acctmenu')&&!ids.includes('acct'))closeMenu();if(!ids.includes('notifmenu')&&!ids.includes('bell'))closeNotif()});
+document.addEventListener('click',e=>{document.querySelectorAll('.bdmenu.show').forEach(m=>{if(!e.target.closest('.bdmore')||m.parentNode!==e.target.closest('.bdrow'))m.classList.remove('show')});if(e.target.closest('.pk-menu [data-act]')||!e.target.closest('.pk-more,.pk-menu'))document.querySelectorAll('.pk-menu.show').forEach(m=>{m.classList.remove('show');const b=m.previousElementSibling&&m.previousElementSibling.querySelector('.pk-more');if(b)b.setAttribute('aria-expanded','false')});const ids=e.composedPath().map(n=>n.id);if(!ids.includes('acctmenu')&&!ids.includes('acct'))closeMenu();if(!ids.includes('notifmenu')&&!ids.includes('bell'))closeNotif()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 function renderAcct(){let tools=$('#tools');
  if(!tools){tools=document.createElement('div');tools.id='tools';tg.parentNode.insertBefore(tools,tg);tg.remove()}

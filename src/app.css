@@ -736,9 +736,25 @@ body[data-skin=nook]{--page-bg:#1C120C;--page-text:#F3E6CF;--page-sub:#D8BE9C;--
  .acc.open>.acch{border-radius:14px 14px 0 0;border-bottom-color:transparent}
  .clhd{flex-wrap:nowrap;gap:8px}.clhd h2{font-size:24px;white-space:nowrap}.clhd .btnrow{flex-wrap:nowrap;gap:6px}.clhd .btn{padding:0 12px;white-space:nowrap}
  .evc .btnrow{gap:6px}.evc .btnrow .btn{min-height:36px;padding:0 12px;font-size:13px}
+ #bdsec .btn{min-height:34px;padding:0 12px;font-size:13px}
+ #bdsec .bdrow{position:relative;flex-wrap:nowrap;gap:6px;padding:0}
+ #bdsec .bdth{min-width:0;padding:13px 4px}
+ .bdmore{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;border-radius:9px;border:0;background:var(--line);color:inherit;font-size:17px;cursor:pointer}
+ .bdmenu.show{display:block;position:absolute;right:0;top:44px;z-index:5;min-width:150px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+ .bdmenu button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;font-size:14px;padding:11px 10px;border-radius:8px;cursor:pointer}
+ .bdmenu button:hover,.bdmenu button:focus-visible{background:var(--line)}
+ .bdhd{justify-content:space-between!important;flex-wrap:nowrap;align-items:center}
+ #bdsec .pagehead>.btn{margin-left:auto}
+ .bdhd .bdcrumb{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;flex:1}
+ .bdhd .bdcrumb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bdhd .bdcrumb .lnk{white-space:nowrap}
+ .bdhd>.btn.mob{display:inline-flex;align-items:center;flex:none}
+ .bdarchd summary{padding:12px 4px;cursor:pointer;opacity:.8;font-size:14px;border-top:1px solid var(--line)}
+ #bdsec .bdarchd .bdrow{flex-wrap:wrap;padding:6px 0}
  .acc>.card{margin:0!important;border-top:0;border-radius:0 0 14px 14px}
  .acc>.card .ct{display:none}
  .acc .pagehead{justify-content:flex-start;margin-bottom:6px!important}
 }
 @media (prefers-reduced-motion:reduce){.clchv{transition:none}}
+.bdarchd{margin-top:14px}.bdarchd summary{cursor:pointer}
 </style>
