@@ -1,3 +1,13 @@
-node_modules/
-.DS_Store
 *.bak
+*.jks
+*.keystore
+.DS_Store
+native/android/.gradle/
+native/android/app/build/
+native/android/app/src/main/assets/public/
+native/android/build/
+native/android/capacitor-cordova-android-plugins/
+native/android/local.properties
+native/node_modules/
+native/www/
+node_modules/

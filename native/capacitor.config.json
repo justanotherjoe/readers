@@ -1,0 +1,6 @@
+{
+  "appId": "club.readersbook.app",
+  "appName": "Readers App",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
