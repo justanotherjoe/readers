@@ -1,3 +1,4 @@
+const WEBURL=(location.hostname==='localhost'&&location.protocol==='https:')||location.protocol==='capacitor:'?'https://www.readersbook.club/':location.origin+location.pathname;
 
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const YEAR=new Date().getFullYear(),TODAY=iso(new Date());
@@ -581,6 +582,14 @@ document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.clos
  const k=e.key,sp=ringSpec(b),stp=sp.kind==='ch'?1/b.chapters.length:sp.kind==='pg'?1/b.pages:.01,cur=progress(b)/100;let f=null;
  if(k==='ArrowRight'||k==='ArrowUp')f=cur+stp;else if(k==='ArrowLeft'||k==='ArrowDown')f=cur-stp;else if(k==='PageUp')f=cur+.1;else if(k==='PageDown')f=cur-.1;else if(k==='Home')f=0;else if(k==='End')f=1;
  if(f===null)return;e.preventDefault();const was=progress(b);ringApply(b,f);ringPaint(el,b);save();if((progress(b)>=100)!==(was>=100))render()});
+/* Google sign in inside the Android app (Capacitor plugin). The web client ID is public, not a secret. */
+const GOOGLE_WEB_CLIENT_ID='PASTE_WEB_CLIENT_ID.apps.googleusercontent.com';
+const nativeGoogle=()=>{const c=window.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.SocialLogin&&!GOOGLE_WEB_CLIENT_ID.startsWith('PASTE'))};
+let sgInit=false;
+async function nativeGoogleSignIn(){const SL=window.Capacitor.Plugins.SocialLogin;
+ if(!sgInit){await SL.initialize({google:{webClientId:GOOGLE_WEB_CLIENT_ID}});sgInit=true}
+ const r=await SL.login({provider:'google',options:{}});const t=r&&r.result&&r.result.idToken;if(!t)throw new Error('no token');
+ const {error}=await cloud.sb.auth.signInWithIdToken({provider:'google',token:t});if(error)throw error}
 function readList(list){if(!list.length)return '';
  const cl=list.filter(clubOf),so=list.filter(b=>!clubOf(b)),both=cl.length&&so.length;
  if(!both)HF.f='all';
@@ -1217,7 +1226,9 @@ document.addEventListener('click',e=>{
  else if(a==='dmgo')demoGo(+el.dataset.i)
  else if(a==='dmnav')demoGo(demoSlide+(+el.dataset.d))
  else if(a==='close-demo'){demoStop();dq.close()}
- else if(a==='google'){e.preventDefault();const er=$('.autherr',fm);cloud.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(({error})=>{if(error)throw error}).catch(x=>{if(er)er.textContent='Google sign in did not start. Please try again.'})}
+ else if(a==='google'){e.preventDefault();const er=$('.autherr',fm),fail=x=>{if(er)er.textContent='Google sign in did not start. Please try again.'};
+  if(nativeGoogle()){nativeGoogleSignIn().catch(fail)}
+  else cloud.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:WEBURL}}).then(({error})=>{if(error)throw error}).catch(fail)}
   else if(a==='signin'||a==='signup'){e.preventDefault();closeMenu();openAuth(a==='signup'?'up':'in')}
  else if(a==='epost'){const pid=el.dataset.id;let cur=null;for(const c of CLS()){const f=(c.posts||[]).find(x=>x.id===pid);if(f)cur=f}if(!cur)return;openForm('Edit your comment',`<div class="fld"><label>Comment<textarea name="t" rows="4" maxlength="2000" required>${esc(cur.text)}</textarea></label></div><p class="hint" style="margin:0">Edited comments show an "edited" label so the club knows. Keep it spoiler free for this chapter.</p>`,fd=>{const t=(fd.get('t')||'').trim();if(!t||t===cur.text)return;db.editPost(pid,t).then(ts=>{cur.text=t;cur.ed=ts||new Date().toISOString();render();toast('Comment updated')}).catch(()=>toast('Could not save the edit. Please try again.'))},'Save')}
   else if(a==='dpost'){const pid=el.dataset.id;openForm('Delete this comment?','<p style="margin:0">It is removed for everyone in the club. This cannot be undone.</p>',()=>{db.delPost(pid).then(()=>{for(const c of CLS())c.posts=(c.posts||[]).filter(x=>x.id!==pid);render();toast('Comment deleted')}).catch(()=>toast('Could not delete. Please try again.'))},'Delete')}
@@ -1355,7 +1366,7 @@ async function sendFriend(code){try{const r=await db.reqFriend(code);fq='';fres=
 let invName='',invTried='';
 async function loadInviter(){const c=store.get('readers.friend','');if(!c||cloud.user||invName||invTried===c||!cloud.sb)return;invTried=c;
  try{const{data}=await cloud.sb.rpc('inviter_first_name',{p_code:c});if(data){invName=String(data).slice(0,30);render()}}catch(e){}}
-const inviteLink=()=>cloud.fcode?location.origin+location.pathname+'?friend='+encodeURIComponent(cloud.fcode):'';
+const inviteLink=()=>cloud.fcode?WEBURL+'?friend='+encodeURIComponent(cloud.fcode):'';
 const inviteText=()=>"Hi! I'm using Readers App to track my books and read with friends, with no spoilers. I'd love to have you on there. It's free, and you can join with this link:";
 function inviteBanner(){return cloud.user?`<div class="hblk" style="order:-1"><div class="invban"><span>Read better together. <b>Invite a friend</b></span><button type="button" class="btn pri" data-act="invapp">Invite</button></div></div>`:''}
 function inviteApp(){const link=inviteLink();if(!link){toast('Your invite link is still being set up. Try again in a moment.');return}
@@ -1380,7 +1391,7 @@ var fid=null,fq='',fres=[],deferredInstall=null;
 function regCat(id,x){const c=CATID[id]||{id,t:x.t,a:x.a,tags:x.tg||x.tags||[],pages:x.p||x.pages||0};CATID[id]=c;return c}
 function accepted(){return (cloud.friends||[]).filter(f=>f.status==='accepted')}
 function friendBadge(){return (cloud.friends||[]).filter(f=>f.status==='pending'&&f.incoming).length}
-function friendURL(){return location.origin+location.pathname+'?friend='+encodeURIComponent(cloud.fcode)}
+function friendURL(){return WEBURL+'?friend='+encodeURIComponent(cloud.fcode)}
 function standalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
 function qrBox(text){if(typeof qrcode==='undefined')return '';try{const q=qrcode(0,'M');q.addData(text);q.make();return `<div class="qrbox" role="img" aria-label="QR code for your friend link">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>`}catch(e){return ''}}
 function frRow(av,name,sub,btns){return `<div class="frow"><span class="av">${esc(initials(av||'R'))}</span><span class="fn">${esc(name)}${sub?`<small class="fs">${esc(sub)}</small>`:''}</span>${btns}</div>`}
@@ -1439,7 +1450,7 @@ function checklist(){if(S.onbHide||!cloud.user)return '';
  return `<section class="card sec check"><div class="pagehead" style="margin:0 0 8px"><h3 class="ct" style="margin:0">Getting started <small>${done} of ${st.length}</small></h3><button class="lnk" data-act="hidecheck">Hide</button></div><div class="bar" style="margin:0 0 10px"><i style="width:${done/st.length*100}%;background:var(--page-green);display:block;height:100%"></i></div>${st.map(([d,t,g,b])=>`<div class="frow ck${d?' done':''}"><span class="ckb" aria-hidden="true">${d?CK:''}</span><span class="fn">${esc(t)}</span>${d?'':`<span class="fbt"><button class="btn" data-go="${g}">${b}</button></span>`}</div>`).join('')}</section>`}
 function forgotPw(){const f=$('#authf',fm),em=f&&f.elements.email.value.trim(),er=$('.autherr',fm);
  if(!em){er.style.color='#c0392b';er.textContent='Enter your email above, then tap Forgot password.';return}
- cloud.sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)throw error;er.style.color='inherit';er.textContent='If that email has an account, a reset link is on its way.'}).catch(x=>{er.style.color='#c0392b';er.textContent=(x&&x.message)||'Could not send the email'})}
+ cloud.sb.auth.resetPasswordForEmail(em,{redirectTo:WEBURL}).then(({error})=>{if(error)throw error;er.style.color='inherit';er.textContent='If that email has an account, a reset link is on its way.'}).catch(x=>{er.style.color='#c0392b';er.textContent=(x&&x.message)||'Could not send the email'})}
 function openChangePw(){const prov=(cloud.user&&cloud.user.app_metadata&&cloud.user.app_metadata.providers)||[],hasPw=prov.includes('email')||!prov.length;
  fm.classList.remove('authwide');
  fm.innerHTML=`<form class="fmbody" id="cpf"><h4 style="font:700 22px Space Grotesk,system-ui,sans-serif;margin:0 0 6px">${hasPw?'Change your password':'Set a password'}</h4><p class="hint" style="margin:0 0 12px">${hasPw?'Enter your current password, then choose a new one.':'You signed in with Google. You can add a password so you can also sign in with your email.'}</p>
@@ -1654,7 +1665,7 @@ function vNotes(){store.set('readers.seen',RELEASES[0].id);document.body.dataset
  <p class="hint" style="margin-top:18px">Something confusing or missing? Tell us in the feedback box on your <button class="lnk" data-go="profile">profile page</button>.</p></div>`}
 
 /* ---------- invites, auto join and the account button ---------- */
-const inviteURL=c=>location.origin+location.pathname+'?join='+encodeURIComponent(c);
+const inviteURL=c=>WEBURL+'?join='+encodeURIComponent(c);
 
 function inviteDialog(d){const fr=accepted();if(!fr.length)return shareInvite(d);
  const inClub=new Set(((cloud.clubs.find(c=>c.code===d.code)||{}).members||[]).map(m=>m.uid));

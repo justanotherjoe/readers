@@ -1986,6 +1986,14 @@ document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.clos
  const k=e.key,sp=ringSpec(b),stp=sp.kind==='ch'?1/b.chapters.length:sp.kind==='pg'?1/b.pages:.01,cur=progress(b)/100;let f=null;
  if(k==='ArrowRight'||k==='ArrowUp')f=cur+stp;else if(k==='ArrowLeft'||k==='ArrowDown')f=cur-stp;else if(k==='PageUp')f=cur+.1;else if(k==='PageDown')f=cur-.1;else if(k==='Home')f=0;else if(k==='End')f=1;
  if(f===null)return;e.preventDefault();const was=progress(b);ringApply(b,f);ringPaint(el,b);save();if((progress(b)>=100)!==(was>=100))render()});
+/* Google sign in inside the Android app (Capacitor plugin). The web client ID is public, not a secret. */
+const GOOGLE_WEB_CLIENT_ID='PASTE_WEB_CLIENT_ID.apps.googleusercontent.com';
+const nativeGoogle=()=>{const c=window.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.SocialLogin&&!GOOGLE_WEB_CLIENT_ID.startsWith('PASTE'))};
+let sgInit=false;
+async function nativeGoogleSignIn(){const SL=window.Capacitor.Plugins.SocialLogin;
+ if(!sgInit){await SL.initialize({google:{webClientId:GOOGLE_WEB_CLIENT_ID}});sgInit=true}
+ const r=await SL.login({provider:'google',options:{}});const t=r&&r.result&&r.result.idToken;if(!t)throw new Error('no token');
+ const {error}=await cloud.sb.auth.signInWithIdToken({provider:'google',token:t});if(error)throw error}
 function readList(list){if(!list.length)return '';
  const cl=list.filter(clubOf),so=list.filter(b=>!clubOf(b)),both=cl.length&&so.length;
  if(!both)HF.f='all';
@@ -2622,7 +2630,9 @@ document.addEventListener('click',e=>{
  else if(a==='dmgo')demoGo(+el.dataset.i)
  else if(a==='dmnav')demoGo(demoSlide+(+el.dataset.d))
  else if(a==='close-demo'){demoStop();dq.close()}
- else if(a==='google'){e.preventDefault();const er=$('.autherr',fm);cloud.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:WEBURL}}).then(({error})=>{if(error)throw error}).catch(x=>{if(er)er.textContent='Google sign in did not start. Please try again.'})}
+ else if(a==='google'){e.preventDefault();const er=$('.autherr',fm),fail=x=>{if(er)er.textContent='Google sign in did not start. Please try again.'};
+  if(nativeGoogle()){nativeGoogleSignIn().catch(fail)}
+  else cloud.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:WEBURL}}).then(({error})=>{if(error)throw error}).catch(fail)}
   else if(a==='signin'||a==='signup'){e.preventDefault();closeMenu();openAuth(a==='signup'?'up':'in')}
  else if(a==='epost'){const pid=el.dataset.id;let cur=null;for(const c of CLS()){const f=(c.posts||[]).find(x=>x.id===pid);if(f)cur=f}if(!cur)return;openForm('Edit your comment',`<div class="fld"><label>Comment<textarea name="t" rows="4" maxlength="2000" required>${esc(cur.text)}</textarea></label></div><p class="hint" style="margin:0">Edited comments show an "edited" label so the club knows. Keep it spoiler free for this chapter.</p>`,fd=>{const t=(fd.get('t')||'').trim();if(!t||t===cur.text)return;db.editPost(pid,t).then(ts=>{cur.text=t;cur.ed=ts||new Date().toISOString();render();toast('Comment updated')}).catch(()=>toast('Could not save the edit. Please try again.'))},'Save')}
   else if(a==='dpost'){const pid=el.dataset.id;openForm('Delete this comment?','<p style="margin:0">It is removed for everyone in the club. This cannot be undone.</p>',()=>{db.delPost(pid).then(()=>{for(const c of CLS())c.posts=(c.posts||[]).filter(x=>x.id!==pid);render();toast('Comment deleted')}).catch(()=>toast('Could not delete. Please try again.'))},'Delete')}
