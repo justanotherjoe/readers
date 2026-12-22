@@ -771,4 +771,13 @@ body[data-skin=nook]{--page-bg:#1C120C;--page-text:#F3E6CF;--page-sub:#D8BE9C;--
 }
 @media (prefers-reduced-motion:reduce){.clchv{transition:none}}
 .bdarchd{margin-top:14px}.bdarchd summary{cursor:pointer}
+.invban{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--page-orange) 12%,var(--surf));border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px}
+.invban span{flex:1;min-width:0;font-size:14px}.invban .btn{min-height:32px;padding:0 14px;font-size:13px}
+.invmsg{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.4}
+.invlk{display:block;margin-top:4px;word-break:break-all;font-size:13px;color:var(--tab-on,inherit);text-decoration:underline}
+.invsheet .acts .btn{flex:1;min-height:36px;padding:0 10px;font-size:13px;white-space:nowrap}
+.invsheet .qrbox{width:88px;height:88px;flex:none}
+.invwel{max-width:560px;margin:24px auto 0;text-align:center}
+.invpill{display:inline-block;background:color-mix(in srgb,var(--page-orange) 16%,transparent);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+.invh{display:block;font-family:Newsreader,Georgia,serif;font-size:22px;margin:8px 0 4px}
 </style>
