@@ -553,16 +553,45 @@ function heroRoomy(r){const n=r.chapters&&r.chapters.length,c=r.cur;
 const HF={f:'all'};
 function clubStat(b,c){const lead=Math.max(0,...(c.members||[]).map(m=>+m.ch||0)),gap=lead-(b.cur||0);
  if(gap>0)return['late',gap+' chapter'+(gap===1?'':'s')+' behind the club'];return gap===0?['even','Even with the club']:['ahead','Ahead of the club']}
+const RING={c:36,r:29,C:2*Math.PI*29};
+const setPct=(b,p)=>{p=Math.max(0,Math.min(100,Math.round(+p||0)));b.pr=p;if(b.pages)b.pg=Math.round(p/100*b.pages);if(b.chapters)b.cur=Math.min(b.chapters.length,Math.floor(p/100*b.chapters.length))};
+function ringSpec(b){const n=b.chapters&&b.chapters.length,pg=progress(b);
+ if(pgMode()&&b.pages)return{kind:'pg',sub:'Page '+(b.pg||0)+' of '+b.pages,bub:'Page '+(b.pg||0),add:[10,25,50]};
+ if(n&&!b.pages)return{kind:'ch',sub:'Chapter '+Math.min(b.cur+1,n)+' of '+n,bub:b.cur>=n?'Finished':'Chapter '+Math.min(b.cur+1,n),add:null};
+ return{kind:'pct',sub:pg+'% read',bub:pg+'%',add:[10,25]}}
+function ringApply(b,f){const sp=ringSpec(b);f=Math.max(0,Math.min(1,f));
+ if(sp.kind==='pg')setPg(b,f*b.pages);else if(sp.kind==='ch')setCh(b,Math.round(f*b.chapters.length));else setPct(b,f*100)}
+function ringHTML(b,sp){const f=Math.max(0,Math.min(1,progress(b)/100)),a=f*2*Math.PI-Math.PI/2,p=progress(b);
+ return `<div class="ring" data-id="${esc(b.id)}" role="slider" tabindex="0" aria-label="Progress for ${esc(b.t)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-valuetext="${esc(sp.sub)}"><span class="bub"></span><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="29" class="tr"/><circle cx="36" cy="36" r="29" class="ar" transform="rotate(-90 36 36)" stroke-dasharray="${RING.C.toFixed(2)}" stroke-dashoffset="${(RING.C*(1-f)).toFixed(2)}"/><circle class="kn" r="6.5" cx="${(RING.c+RING.r*Math.cos(a)).toFixed(2)}" cy="${(RING.c+RING.r*Math.sin(a)).toFixed(2)}"/></svg><span class="rcn">${p}<small>%</small></span></div>`}
+function ringPaint(el,b){const sp=ringSpec(b),p=progress(b),f=Math.max(0,Math.min(1,p/100)),a=f*2*Math.PI-Math.PI/2;
+ const ar=$('.ar',el),kn=$('.kn',el);ar.setAttribute('stroke-dashoffset',(RING.C*(1-f)).toFixed(2));kn.setAttribute('cx',(RING.c+RING.r*Math.cos(a)).toFixed(2));kn.setAttribute('cy',(RING.c+RING.r*Math.sin(a)).toFixed(2));
+ $('.rcn',el).innerHTML=p+'<small>%</small>';$('.bub',el).textContent=sp.bub;el.setAttribute('aria-valuenow',p);el.setAttribute('aria-valuetext',sp.sub);
+ const row=el.closest('.rrow'),s=row&&$('.rsub',row);if(s)s.textContent=sp.sub}
+let RD=null;
+function ringFrac(el,e,prev){const x=e.clientX-RD.cx,y=e.clientY-RD.cy;let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=2*Math.PI;let f=a/(2*Math.PI);if(prev>.85&&f<.15)f=1;if(prev<.15&&f>.85)f=0;return f}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.ring');if(!el)return;const b=bk(el.dataset.id);if(!b)return;
+ const q=el.getBoundingClientRect();RD={el,b,cx:q.left+q.width/2,cy:q.top+q.height/2,x:e.clientX,y:e.clientY,on:false,pid:e.pointerId,was:progress(b)};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',e=>{if(!RD||e.pointerId!==RD.pid)return;
+ if(!RD.on){if(Math.hypot(e.clientX-RD.x,e.clientY-RD.y)<4)return;RD.on=true;RD.el.classList.add('act');RD.el.querySelector('.bub').classList.add('show')}
+ const f=ringFrac(RD.el,e,progress(RD.b)/100);ringApply(RD.b,f);ringPaint(RD.el,RD.b)});
+function ringEnd(e){if(!RD||(e&&e.pointerId!==RD.pid))return;const{el,b,on,was}=RD;RD=null;el.classList.remove('act');el.querySelector('.bub').classList.remove('show');if(!on)return;save();const p=progress(b);
+ if((p>=100)!==(was>=100))render();else toast(ringSpec(b).sub+(p>=100?'':' saved'))}
+document.addEventListener('pointerup',ringEnd);document.addEventListener('pointercancel',ringEnd);
+document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.ring');if(!el)return;const b=bk(el.dataset.id);if(!b)return;
+ const k=e.key,sp=ringSpec(b),stp=sp.kind==='ch'?1/b.chapters.length:sp.kind==='pg'?1/b.pages:.01,cur=progress(b)/100;let f=null;
+ if(k==='ArrowRight'||k==='ArrowUp')f=cur+stp;else if(k==='ArrowLeft'||k==='ArrowDown')f=cur-stp;else if(k==='PageUp')f=cur+.1;else if(k==='PageDown')f=cur-.1;else if(k==='Home')f=0;else if(k==='End')f=1;
+ if(f===null)return;e.preventDefault();const was=progress(b);ringApply(b,f);ringPaint(el,b);save();if((progress(b)>=100)!==(was>=100))render()});
 function readList(list){if(!list.length)return '';
  const cl=list.filter(clubOf),so=list.filter(b=>!clubOf(b)),both=cl.length&&so.length;
  if(!both)HF.f='all';
  const shown=HF.f==='clubs'?cl:HF.f==='solo'?so:list;
  const chip=(k,t,n)=>`<button type="button" class="hfc${HF.f===k?' on':''}" data-act="hfilter" data-v="${k}" aria-pressed="${HF.f===k}">${t} (${n})</button>`;
  const chips=both?`<div class="hfs" role="group" aria-label="Filter books">${chip('all','All',list.length)}${chip('clubs','Clubs',cl.length)}${chip('solo','Solo',so.length)}</div>`:'';
- const row=b=>{const n=b.chapters&&b.chapters.length,c=b.cur,cb=clubOf(b),fin=n&&c<n&&!(pgMode()&&b.pages),pg=progress(b);
-  const sub=pgMode()&&b.pages?'Page '+(b.pg||0)+' of '+b.pages:n?'Chapter '+Math.min(c+1,n)+' of '+n:pg+'% read';
+ const row=b=>{const n=b.chapters&&b.chapters.length,c=b.cur,cb=clubOf(b),fin=n&&c<n&&!(pgMode()&&b.pages),pg=progress(b),sp=ringSpec(b),done=pg>=100&&b.shelf!=='finished';
   const st=cb?clubStat(b,cb):['solo','No club'];
-  return `<div class="rrow ${cb?'club':'solo'}"><button type="button" class="alm" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${cb?esc(cb.name):'On my own'} · ${sub}</small><span class="rbar"><i style="width:${pg}%"></i></span><span class="rst ${st[0]}">${esc(st[1])}</span></span></button>${rdCan(b)||fin?`<div class="ralf">${rdCan(b)?`<button type="button" class="btn pri alf" data-act="rdopen" data-id="${esc(b.id)}">Continue reading</button>`:''}${fin?`<button type="button" class="btn alf" data-act="nextch" data-id="${esc(b.id)}">Finished chapter</button>`:''}</div>`:''}</div>`};
+  const chips=!done&&sp.add?`<div class="rchips" role="group" aria-label="Add progress">${sp.add.map(v=>`<button type="button" class="rchip" data-act="ringadd" data-id="${esc(b.id)}" data-n="${v}" aria-label="Add ${v} ${sp.kind==='pg'?'pages':'percent'}">+${v}${sp.kind==='pg'?'':'%'}</button>`).join('')}</div>`:'';
+  const acts=(rdCan(b)?`<button type="button" class="btn pri alf" data-act="rdopen" data-id="${esc(b.id)}">Continue reading</button>`:'')+(done?`<button type="button" class="btn pri alf" data-act="finish" data-id="${esc(b.id)}">Mark as finished</button>`:fin?`<button type="button" class="btn alf" data-act="nextch" data-id="${esc(b.id)}">Finished chapter</button>`:'');
+  return `<div class="rrow ${cb?'club':'solo'}"><div class="rtop"><button type="button" class="alm" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${cb?esc(cb.name):'On my own'} · <span class="rsub">${esc(sp.sub)}</span></small><span class="rst ${st[0]}">${esc(st[1])}</span></span></button>${ringHTML(b,sp)}</div>${chips||acts?`<div class="ralf">${chips}${acts}</div>`:''}</div>`};
  return `<section class="rlist">${chips}${shown.slice(0,8).map(row).join('')}</section>`}
 function alsoRows(rest){if(!rest.length)return '';
  const row=b=>{const n=b.chapters&&b.chapters.length,c=b.cur,fin=n&&c<n&&!(pgMode()&&b.pages),sub=fin?'Chapter '+(c+1)+' of '+n:progress(b)+'%';
@@ -1077,6 +1106,8 @@ document.addEventListener('click',e=>{
   if(nn)toast('Note deleted',()=>{const bb=bk(id);if(!bb)return;bb.notes.splice(Math.min(ni,bb.notes.length),0,nn);save();if(bd.open)refreshNotes(bb)})}
  else if(a==='scroll'){const t=el.closest('.rail').querySelector('.track');t.scrollBy({left:t.clientWidth*.8*(+el.dataset.d)})}
  else if(a==='track'){S.track=el.dataset.v==='pages'?'pages':'chapters';save();if(bd.open&&bd.dataset.id)openBook(bd.dataset.id);else render()}
+ else if(a==='ringadd'&&b){const sp=ringSpec(b),n=+el.dataset.n||0,was=progress(b);if(sp.kind==='pg')setPg(b,(b.pg||0)+n);else setPct(b,was+n);save();
+  if((progress(b)>=100)!==(was>=100))render();else{const rg=el.closest('.rrow').querySelector('.ring');if(rg)ringPaint(rg,b);toast(ringSpec(b).sub)}}
  else if(a==='setpg'&&b){const i=el.closest('.pgform').querySelector('input');setPg(b,i.value);save();toast('Saved page '+(b.pg||0));render()}
  else if(a==='nextch'&&b){if(b.cur<b.chapters.length){setCh(b,b.cur+1);save();toast('Now on chapter '+Math.min(b.cur+1,b.chapters.length));render()}}
  else if(a==='finish'&&b){setShelf(b,'finished');render();openBook(id);toast('Marked as finished. Add a rating.')}
@@ -1432,6 +1463,8 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+  {id:'2026-12-22b',date:'December 22, 2026',title:'Update progress from Home',items:[
+  ['New','Each book you are reading on Home now has a progress ring. Drag it, or tap +10, +25 or +50, to update your page without opening the book.']]},
  {id:'2026-12-22',date:'December 22, 2026',title:'Invite a friend to Readers App',items:[
   ['New','Invite someone to Readers App with a welcome note and link. Tap Invite on the Community tab of Home, or Invite a friend in Profile. Share it, copy it, or let them scan the QR code. When they join, you are connected as friends.'],
   ['Improved','If you follow a friend invite, the welcome screen now says who invited you and that you will be connected once you join.',['help/add-a-friend','How to add a friend']],
