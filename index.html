@@ -1992,7 +1992,7 @@ function readList(list){if(!list.length)return '';
  const chips=both?`<div class="hfs" role="group" aria-label="Filter books">${chip('all','All',list.length)}${chip('clubs','Clubs',cl.length)}${chip('solo','Solo',so.length)}</div>`:'';
  const row=b=>{const n=b.chapters&&b.chapters.length,c=b.cur,cb=clubOf(b),fin=n&&c<n&&!(pgMode()&&b.pages),pg=progress(b),sp=ringSpec(b),done=pg>=100&&b.shelf!=='finished';
   const st=cb?clubStat(b,cb):['solo','No club'];
-  const chips=!done&&sp.add?`<div class="rchips" role="group" aria-label="Add progress">${sp.add.map(v=>`<button type="button" class="rchip" data-act="ringadd" data-id="${esc(b.id)}" data-n="${v}" aria-label="Add ${v} ${sp.kind==='pg'?'pages':'percent'}">+${v}${sp.kind==='pg'?'':'%'}</button>`).join('')}</div>`:'';
+  const chips=false&&!done&&sp.add?`<div class="rchips" role="group" aria-label="Add progress">${sp.add.map(v=>`<button type="button" class="rchip" data-act="ringadd" data-id="${esc(b.id)}" data-n="${v}" aria-label="Add ${v} ${sp.kind==='pg'?'pages':'percent'}">+${v}${sp.kind==='pg'?'':'%'}</button>`).join('')}</div>`:'';
   const acts=(rdCan(b)?`<button type="button" class="btn pri alf" data-act="rdopen" data-id="${esc(b.id)}">Continue reading</button>`:'')+(done?`<button type="button" class="btn pri alf" data-act="finish" data-id="${esc(b.id)}">Mark as finished</button>`:fin?`<button type="button" class="btn alf" data-act="nextch" data-id="${esc(b.id)}">Finished chapter</button>`:'');
   return `<div class="rrow ${cb?'club':'solo'}"><div class="rtop"><button type="button" class="alm" data-act="book" data-id="${esc(b.id)}"><span class="cv3" ${cvAttrs(b)} style="background-color:${col(b)}"></span><span class="alt"><b>${esc(b.t)}</b><small>${cb?esc(cb.name):'On my own'} · <span class="rsub">${esc(sp.sub)}</span></small><span class="rst ${st[0]}">${esc(st[1])}</span></span></button>${ringHTML(b,sp)}</div>${chips||acts?`<div class="ralf">${chips}${acts}</div>`:''}</div>`};
  return `<section class="rlist">${chips}${shown.slice(0,8).map(row).join('')}</section>`}
@@ -2867,7 +2867,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 /* ---------- release notes ---------- */
  const RELEASES=[
   {id:'2026-12-22b',date:'December 22, 2026',title:'Update progress from Home',items:[
-  ['New','Each book you are reading on Home now has a progress ring. Drag it, or tap +10, +25 or +50, to update your page without opening the book.']]},
+  ['New','Each book you are reading on Home now has a progress ring. Drag it to update your page without opening the book.']]},
  {id:'2026-12-22',date:'December 22, 2026',title:'Invite a friend to Readers App',items:[
   ['New','Invite someone to Readers App with a welcome note and link. Tap Invite on the Community tab of Home, or Invite a friend in Profile. Share it, copy it, or let them scan the QR code. When they join, you are connected as friends.'],
   ['Improved','If you follow a friend invite, the welcome screen now says who invited you and that you will be connected once you join.',['help/add-a-friend','How to add a friend']],
