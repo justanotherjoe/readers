@@ -1127,7 +1127,7 @@ document.addEventListener('click',e=>{
  else if(a==='topedit'){TOPS.edit=!TOPS.edit;render()}
  else if(a==='topmv'){topMove(el.dataset.id,+el.dataset.d);render()}
  else if(a==='topreset'){if(S.top)delete S.top[TOPS.sc];save();render()}
- else if(a==='topshare'){const sc=TOPS.sc;openForm('Share your Top 10',`<div class="fld"><label class="chk"><input type="radio" name="k" value="image" checked> Image card, for posting or messaging</label></div><div class="fld"><label class="chk"><input type="radio" name="k" value="text"> Text list</label></div>`,fd=>{topShare(sc,fd.get('k')||'image')},'Share')}
+ else if(a==='topshare'){const sc=TOPS.sc;openForm('Share your Top 10',`<div class="fld"><label class="chk"><input type="radio" name="k" value="image" checked> Image card, for posting or messaging</label></div><div class="fld"><label class="chk"><input type="radio" name="k" value="text"> Text list</label></div><div class="fld"><label>Card style<select name="m"><option value="theme">Match my theme</option><option value="classic">Classic green</option></select></label></div>`,fd=>{topShare(sc,fd.get('k')||'image',fd.get('m')||'theme')},'Share')}
  else if(a==='imphide'){S.impHide=true;save();render();toast('Hidden. You can still import from Profile.')}
  else if(a==='hfilter'){HF.f=el.dataset.v;render()}
  else if(a==='htab'){HT.tab=el.dataset.t;render()}
@@ -1376,32 +1376,37 @@ function topCard(){const ys=topYears(),sc=ys.includes(TOPS.sc)||TOPS.sc==='all'?
  return `<section class="card sec topc"><div class="tophd"><h3 class="ct" style="margin:0">Top 10</h3><span class="topchips">${chips}</span></div>${body}
  ${l.length?`<div class="btnrow" style="margin:12px 0 0"><button type="button" class="btn" data-act="topedit">${TOPS.edit?'Done':'Reorder'}</button>${TOPS.edit&&custom?'<button type="button" class="btn" data-act="topreset">Back to automatic</button>':''}${TOPS.edit?'':'<button type="button" class="btn pri" data-act="topshare">Share</button>'}</div>`:''}
  <p class="hint" style="margin:10px 0 0">Ranked by your rating, then by when you finished. ${sharedList().length?'Friends can see this list.':'Friends cannot see this, because your Finished shelf is private.'}</p></section>`}
-async function topImage(sc){const l=topList(sc);if(!l.length)return null;
+function topPalette(mode){const g=(v,d)=>{try{const x=getComputedStyle(document.body).getPropertyValue(v).trim();return x||d}catch(e){return d}};
+ if(mode==='classic')return{bg:'#0F6E56',tx:'#E1F5EE',sub:'#9FE1CB',line:'#5DCAA5',badge:'#0F6E56',badgeTx:'#E1F5EE',dark:true};
+ const bg=g('--page-bg','#F5EFDC'),tx=g('--page-text','#2A241C'),sub=g('--page-sub','#6B6252'),ac=g('--page-green',g('--tab-on','#0F6E56'));
+ const lum=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h.trim());if(!m)return .9;const n=parseInt(m[1],16),r=n>>16,gg=n>>8&255,b=n&255;return(.299*r+.587*gg+.114*b)/255};
+ return{bg,tx,sub,line:sub,badge:tx,badgeTx:bg,dark:lum(bg)<.5}}
+async function topImage(sc,mode){const l=topList(sc);if(!l.length)return null;const P=topPalette(mode);
  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
  try{await document.fonts.load('700 40px "Space Grotesk"');await document.fonts.load('400 30px "DM Sans"')}catch(e){}
  const F1='"Space Grotesk",system-ui,sans-serif',F2='"DM Sans",system-ui,sans-serif';
- g.fillStyle='#0F6E56';g.fillRect(0,0,W,H);
+ g.fillStyle=P.bg;g.fillRect(0,0,W,H);
  const load=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im.naturalWidth>4?im:null);im.onerror=()=>r(null);im.src=src});
- const lg=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=D});
+ const lg=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=P.dark?D:L});
  const imgs=await Promise.all(l.slice(0,3).map(async b=>{try{const u=b.img||await findCover(b.t,b.a);return u?await load(u):null}catch(e){return null}}));
  const first=(S.profile.name||'My').split(' ')[0],yr=sc==='all'?'of all time':'of '+sc,n=sc==='all'?S.books.filter(b=>b.shelf==='finished').length:S.books.filter(b=>b.shelf==='finished'&&b.fin&&b.fin.startsWith(sc)).length;
  const fit=(t,max,font)=>{g.font=font;if(g.measureText(t).width<=max)return t;while(t.length>3&&g.measureText(t+'...').width>max)t=t.slice(0,-1);return t.trim()+'...'};
  let x0=60;if(lg){const h=84,w=lg.naturalWidth/lg.naturalHeight*h;g.drawImage(lg,60,52,w,h);x0=60+w+24}
- g.fillStyle='#E1F5EE';g.textBaseline='alphabetic';g.font='700 50px '+F1;g.fillText(fit((first==='My'?'My':first+"'s")+' top 10',W-x0-60,'700 50px '+F1),x0,98);
- g.fillStyle='#9FE1CB';g.font='400 30px '+F2;g.fillText(yr+' · '+n+' book'+(n===1?'':'s')+' read',x0,138);
+ g.fillStyle=P.tx;g.textBaseline='alphabetic';g.font='700 50px '+F1;g.fillText(fit((first==='My'?'My':first+"'s")+' top 10',W-x0-60,'700 50px '+F1),x0,98);
+ g.fillStyle=P.sub;g.font='400 30px '+F2;g.fillText(yr+' · '+n+' book'+(n===1?'':'s')+' read',x0,138);
  const cw=300,ch=440,gap=(W-120-cw*3)/2;
  l.slice(0,3).forEach((b,i)=>{const x=60+i*(cw+gap),y=190;g.save();g.beginPath();g.roundRect(x,y,cw,ch,14);g.clip();
   if(imgs[i]){g.drawImage(imgs[i],x,y,cw,ch)}else{g.fillStyle=col(b);g.fillRect(x,y,cw,ch);g.fillStyle='rgba(255,255,255,.92)';g.font='700 34px '+F1;const words=b.t.split(' ');let line='',yy=y+120;words.forEach(w=>{const t=line?line+' '+w:w;if(g.measureText(t).width>cw-50&&line){g.fillText(line,x+25,yy);yy+=42;line=w}else line=t});g.fillText(line,x+25,yy)}
-  g.restore();g.fillStyle='#0F6E56';g.beginPath();g.arc(x+34,190+34,28,0,7);g.fill();g.fillStyle='#E1F5EE';g.font='700 32px '+F1;g.textAlign='center';g.fillText(String(i+1),x+34,190+46);g.textAlign='left';
-  g.fillStyle='#E1F5EE';g.font='600 27px '+F2;g.fillText(fit(b.t,cw,'600 27px '+F2),x,y+ch+40)});
- g.strokeStyle='#5DCAA5';g.globalAlpha=.6;g.lineWidth=2;g.beginPath();g.moveTo(60,730);g.lineTo(W-60,730);g.stroke();g.globalAlpha=1;
- l.slice(3,10).forEach((b,i)=>{const y=790+i*70;g.fillStyle='#9FE1CB';g.font='700 32px '+F1;g.textAlign='right';g.fillText(String(i+4),104,y);g.textAlign='left';
-  g.fillStyle='#E1F5EE';g.font='600 33px '+F2;const t=fit(b.t,520,'600 33px '+F2);g.font='600 33px '+F2;g.fillText(t,128,y);
-  g.fillStyle='#9FE1CB';g.font='400 27px '+F2;g.textAlign='right';g.fillText(fit(b.a,330,'400 27px '+F2),W-60,y);g.textAlign='left'});
- g.fillStyle='#9FE1CB';g.font='600 30px '+F2;g.textAlign='right';g.fillText('Readers App · readersbook.club',W-60,H-52);g.textAlign='left';
+  g.restore();g.fillStyle=P.badge;g.beginPath();g.arc(x+34,190+34,28,0,7);g.fill();g.fillStyle=P.badgeTx;g.font='700 32px '+F1;g.textAlign='center';g.fillText(String(i+1),x+34,190+46);g.textAlign='left';
+  g.fillStyle=P.tx;g.font='600 27px '+F2;g.fillText(fit(b.t,cw,'600 27px '+F2),x,y+ch+40)});
+ g.strokeStyle=P.line;g.globalAlpha=.5;g.lineWidth=2;g.beginPath();g.moveTo(60,730);g.lineTo(W-60,730);g.stroke();g.globalAlpha=1;
+ l.slice(3,10).forEach((b,i)=>{const y=790+i*70;g.fillStyle=P.sub;g.font='700 32px '+F1;g.textAlign='right';g.fillText(String(i+4),104,y);g.textAlign='left';
+  g.fillStyle=P.tx;g.font='600 33px '+F2;const t=fit(b.t,520,'600 33px '+F2);g.font='600 33px '+F2;g.fillText(t,128,y);
+  g.fillStyle=P.sub;g.font='400 27px '+F2;g.textAlign='right';g.fillText(fit(b.a,330,'400 27px '+F2),W-60,y);g.textAlign='left'});
+ g.fillStyle=P.sub;g.font='600 30px '+F2;g.textAlign='right';g.fillText('Readers App · readersbook.club',W-60,H-52);g.textAlign='left';
  return new Promise(r=>cv.toBlob(r,'image/png'))}
-async function topShare(sc,kind){if(kind==='text'){const text=topText(sc);try{if(navigator.share)await navigator.share({title:'My top books',text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);toast('Copied to share')}}catch(x){if(!x||x.name!=='AbortError')toast('Could not share')}return}
- toast('Making your card');let blob;try{blob=await topImage(sc)}catch(x){blob=null}if(!blob)return toast('Could not make the card');
+async function topShare(sc,kind,mode){if(kind==='text'){const text=topText(sc);try{if(navigator.share)await navigator.share({title:'My top books',text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);toast('Copied to share')}}catch(x){if(!x||x.name!=='AbortError')toast('Could not share')}return}
+ toast('Making your card');let blob;try{blob=await topImage(sc,mode)}catch(x){blob=null}if(!blob)return toast('Could not make the card');
  const file=new File([blob],'my-top-10.png',{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My top books',text:'My top books on Readers App'});return}}catch(x){if(x&&x.name==='AbortError')return}
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='my-top-10.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Card saved to your downloads')}
