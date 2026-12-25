@@ -299,7 +299,7 @@ function seed(){
 }
 let S=store.get('readers.v1',null);
 if(!S||!Array.isArray(S.books))S=cloud.on?blank():seed();
-function normalize(){S.onbHide=!!S.onbHide;S.impHide=!!S.impHide;S.themeCustom=(S.themeCustom&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.bg)&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.acc))?{bg:S.themeCustom.bg,acc:S.themeCustom.acc}:null;S.helpHide=!!S.helpHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true,chall:true},S.notif||{});S.ch=Array.isArray(S.ch)?S.ch.filter(c=>c&&c.kind&&c.win):[];S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
+function normalize(){S.nav=S.nav==='classic'?'classic':'float';S.onbHide=!!S.onbHide;S.impHide=!!S.impHide;S.themeCustom=(S.themeCustom&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.bg)&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.acc))?{bg:S.themeCustom.bg,acc:S.themeCustom.acc}:null;S.helpHide=!!S.helpHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true,chall:true},S.notif||{});S.ch=Array.isArray(S.ch)?S.ch.filter(c=>c&&c.kind&&c.win):[];S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
  S.books=S.books.filter(b=>b&&b.t&&String(b.t).trim());
  S.books.forEach(b=>{if(b.fin!=null&&typeof b.fin!=='string')b.fin=String(b.fin);b.tags=b.tags||[];b.custom=b.custom||[];if(!Array.isArray(b.notes)){b.notes=b.note?[{id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t:b.note,ts:new Date().toISOString()}]:[]}delete b.note;b.cats=b.cats||{};b.method=b.method||'';if(b.started===undefined)b.started=null})}
 normalize();
@@ -472,7 +472,7 @@ let page=/^#help/.test(location.hash)?'help':'home',helpFrom='home';
 const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),chall:()=>vChall(),profile:()=>vProfile(),help:()=>vHelp(),inbox:()=>vInbox(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
 const WIDE={shelf:1,discover:1,clubs:1,stats:1};
 const NOSRCH=new Set(['profile','help','inbox']);
-function render(){if(document.body.dataset.tk==='custom'){if(S.themeCustom)applyCustom();else theme('light')}renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=page==='help'?'':gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&!NOSRCH.has(page))?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers App] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers App</button></div></div>`}
+function render(){document.body.dataset.nav=S.nav==='classic'?'classic':'float';if(document.body.dataset.tk==='custom'){if(S.themeCustom)applyCustom();else theme('light')}renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=page==='help'?'':gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&!NOSRCH.has(page))?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers App] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers App</button></div></div>`}
  main.innerHTML='<div class="page">'+gs+body+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&!NOSRCH.has(page))wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
 const phone=()=>matchMedia('(max-width:700px),(hover:none) and (max-width:900px)').matches;
 function go(p){if(p==='help'&&page!=='help')helpFrom=page;if(p!=='help'&&/^#help/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(p==='help'&&x.dataset.p==='profile')||(phone()&&(p==='stats'||p==='notes'||p==='friends'||p==='chall'||p==='inbox')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
@@ -1224,6 +1224,7 @@ document.addEventListener('click',e=>{
  else if(a==='nview'){closeNotif();go('discover')}
  else if(a==='nset'){closeNotif();go('profile');setTimeout(()=>{const n=$('#notifset');if(n)n.scrollIntoView({block:'center'})},50)}
  else if(a==='theme'){theme(el.dataset.k);themeOpen=false;refreshMenu()}
+ else if(a==='navstyle'){S.nav=S.nav==='classic'?'float':'classic';save();document.body.dataset.nav=S.nav;refreshMenu();toast(S.nav==='classic'?'Classic bottom bar':'Floating bottom bar')}
  else if(a==='themeopen'){themeOpen=!themeOpen;refreshMenu()}
  else if(a==='gopro'){closeMenu();go('profile')}
  else if(a==='gonotes'){closeMenu();go('notes')}
@@ -1536,6 +1537,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-24',date:'December 24, 2026',title:'A very merry update',items:[
+  ['New','Floating bottom bar: on phones the bar now floats above the page as a rounded pill. The tab you are on grows into a colored capsule with its name.'],
+  ['New','Prefer the old look? Open the account menu and tap Bottom bar to switch between Floating and Classic.']]},
   {id:'2026-12-23',date:'December 23, 2026',title:'Your Top 10',items:[
   ['New','A Top 10 on your Profile, ranked by your ratings. Switch between all time and each year, reorder it with the Up and Down buttons, and share it.'],
   ['New','Friends can see your Top 10 on your friend page, as long as your Finished shelf is shared.']]},
@@ -1789,7 +1793,8 @@ function menuHTML(){const cur=curTheme(),u=cloud.user;
  const hlp='<button class="am-i" role="menuitem" data-act="gohelp">Help Center</button>';
  const rel=`<button class="am-i am-r" role="menuitem" data-act="gonotes">Release notes${hasNew()?'<span class="rnew">New</span>':''}</button>`;
  const inst=standalone()?'':'<button class="am-i" role="menuitem" data-act="installapp">Install app</button>';
- return top+hlp+rel+inst+'<div class="am-sep"></div>'+th+(u?'<div class="am-sep"></div><button class="am-i" role="menuitem" data-act="signout">Sign out</button>':'')}
+ const nv=`<button class="am-i am-t" role="menuitem" data-act="navstyle"><span class="tn"><b>Bottom bar</b><small>${S.nav==='classic'?'Classic':'Floating'} · tap to switch</small></span></button>`;
+ return top+hlp+rel+inst+'<div class="am-sep"></div>'+th+nv+(u?'<div class="am-sep"></div><button class="am-i" role="menuitem" data-act="signout">Sign out</button>':'')}
 function acctMenu(){if($('#acctmenu'))return closeMenu();
  const m=document.createElement('div');m.id='acctmenu';m.setAttribute('role','menu');m.innerHTML=menuHTML();$('header').appendChild(m)}
 function refreshMenu(){const m=$('#acctmenu');if(m)m.innerHTML=menuHTML()}
