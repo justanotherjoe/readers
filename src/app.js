@@ -472,7 +472,7 @@ let page=/^#help/.test(location.hash)?'help':'home',helpFrom='home';
 const VIEWS={home:()=>vHome(),shelf:()=>vShelf(),discover:()=>vDiscover(),clubs:()=>vClubs(),stats:()=>vStats(),chall:()=>vChall(),profile:()=>vProfile(),help:()=>vHelp(),inbox:()=>vInbox(),notes:()=>vNotes(),friends:()=>vFriends(),custom:vCustom};
 const WIDE={shelf:1,discover:1,clubs:1,stats:1};
 const NOSRCH=new Set(['profile','help','inbox']);
-function render(){document.body.dataset.nav=S.nav==='classic'?'classic':'float';if(document.body.dataset.tk==='custom'){if(S.themeCustom)applyCustom();else theme('light')}renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=page==='help'?'':gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&!NOSRCH.has(page))?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers App] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers App</button></div></div>`}
+function render(){ensureFab();document.body.dataset.pg=page;document.body.dataset.nav=S.nav==='classic'?'classic':'float';if(document.body.dataset.tk==='custom'){if(S.themeCustom)applyCustom();else theme('light')}renderAcct();document.body.dataset.new=hasNew()&&page!=='notes'?'1':'';document.body.dataset.freq=S.notif.friends&&(cloud.friends||[]).some(f=>f.status==='pending'&&f.incoming)?'1':'';refreshNotif();document.body.dataset.recs=onShelf('finished').length<GOAL_UNLOCK?'locked':'open';main.className=WIDE[page]?'wide':'home';const g=page==='help'?'':gate();document.body.dataset.gate=g?'1':'';const gs=(!g&&!NOSRCH.has(page))?`<div class="search${WIDE[page]?'':' flat'}"><input id="q" type="search" placeholder="Search any book or author" autocomplete="off" aria-label="Search books"><div class="results" id="results"></div></div>`:'';let body;try{body=g||VIEWS[page]()}catch(e){console.error('[Readers App] could not build '+page,e);body=`<div class="inner"><div class="card" style="max-width:560px;margin:24px auto"><b>Something went wrong opening this page.</b><p class="hint" style="margin:6px 0 10px">The rest of the app still works. If you can, tell Joe what you tapped just before this.</p><p class="hint" style="margin:0 0 10px;font-family:ui-monospace,monospace;font-size:12px">${esc(page+': '+((e&&e.message)||e))}</p><button class="btn pri" data-act="reload">Reload Readers App</button></div></div>`}
  main.innerHTML='<div class="page">'+gs+body+'</div>';if(page==='clubs')csCenter();lazy(main);if(!g&&!NOSRCH.has(page))wireSearch();if(page==='shelf'){shelfEdit=false;syncFoldAll()}}
 const phone=()=>matchMedia('(max-width:700px),(hover:none) and (max-width:900px)').matches;
 function go(p){if(p==='help'&&page!=='help')helpFrom=page;if(p!=='help'&&/^#help/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);page=p;$$('.book').forEach(x=>x.classList.toggle('active',x.dataset.p===p||(p==='help'&&x.dataset.p==='profile')||(phone()&&(p==='stats'||p==='notes'||p==='friends'||p==='chall'||p==='inbox')&&x.dataset.p==='profile')));render();if(document.scrollingElement)document.scrollingElement.scrollTop=0}
@@ -758,6 +758,44 @@ function searchAdd2(btn){track('book_added');const r=lastRes[+btn.dataset.i],val
 function searchAdd(btn){track('book_added');const r=lastRes[+btn.dataset.i],val=btn.previousElementSibling.value;
  const b=addBook(r,val.startsWith('c:')?'want':val);if(val.startsWith('c:'))place(b,val);else if(b.shelf!==val)setShelf(b,val);
  btn.textContent='Added';btn.disabled=true;toast('Added '+r.t);refreshRails()}
+
+
+/* ---------- quick add sheet (phones) ---------- */
+const QZ={shelf:store.get('readers.qzShelf','want'),res:[],ctl:null,t:null,n:0};
+const QZS=['want','reading','finished'],QZL={want:'Want to Read',reading:'Reading',finished:'Finished'};
+if(!QZS.includes(QZ.shelf))QZ.shelf='want';
+function ensureFab(){if($('#fab'))return;const f=document.createElement('button');f.id='fab';f.type='button';f.dataset.act='qzopen';f.setAttribute('aria-label','Add a book');f.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';document.body.appendChild(f)}
+function qzDlg(){let d=$('#qz');if(!d){d=document.createElement('dialog');d.id='qz';d.setAttribute('aria-label','Add a book');document.body.appendChild(d);d.addEventListener('close',qzClose)}return d}
+function qzManual(){return '<button type="button" class="qzman" data-act="qztype">Can\u2019t find it? Add it yourself</button>'}
+function qzEmpty(){return '<div class="qzst">Search by title, author or ISBN. Pick a shelf above, then tap Add.</div>'+qzManual()}
+function qzOpen(){const d=qzDlg();if(d.open)return;QZ.res=[];QZ.n=0;
+ d.innerHTML=`<div class="qzw"><div class="qzg" aria-hidden="true"><i></i></div><div class="qzhd"><h2>Add a book</h2><button type="button" class="qzdn" data-act="close-dlg">Done</button></div><div class="qzs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qzq" type="search" placeholder="Title, author or ISBN" autocomplete="off" enterkeyhint="search" aria-label="Search books"></div><div class="qzl">Add to</div><div class="qzsh" role="group" aria-label="Add to shelf">${QZS.map(k=>`<button type="button" class="qzchip" aria-pressed="${QZ.shelf===k}" data-act="qzshelf" data-k="${k}">${QZL[k]}</button>`).join('')}</div><div class="qzres" id="qzres" aria-live="polite">${qzEmpty()}</div></div>`;
+ d.showModal();qzFit();
+ const inp=$('#qzq',d);inp.oninput=()=>qzSearch(inp.value.trim());try{inp.focus()}catch(e){}
+ const g=$('.qzg',d);let y0=null;
+ g.onpointerdown=e=>{y0=e.clientY;try{g.setPointerCapture(e.pointerId)}catch(_){}};
+ g.onpointermove=e=>{if(y0==null)return;d.style.transform='translateY('+Math.max(0,e.clientY-y0)+'px)'};
+ g.onpointerup=g.onpointercancel=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;d.style.transform='';if(dy>90)d.close()}}
+function qzFit(){const d=$('#qz');if(!d||!d.open)return;const v=window.visualViewport;if(!v)return;d.style.marginBottom=Math.max(0,innerHeight-v.height-v.offsetTop)+'px';d.style.maxHeight=Math.max(260,v.height-24)+'px'}
+if(window.visualViewport){visualViewport.addEventListener('resize',qzFit);visualViewport.addEventListener('scroll',qzFit)}
+function qzClose(){const d=$('#qz');clearTimeout(QZ.t);if(QZ.ctl)QZ.ctl.abort();if(d){d.style.marginBottom='';d.style.maxHeight='';d.style.transform=''}
+ if(QZ.n){QZ.n=0;render()}}
+function qzSearch(q){clearTimeout(QZ.t);const box=$('#qzres');if(!box)return;
+ if(q.length<3){QZ.res=[];box.innerHTML=qzEmpty();return}
+ box.innerHTML='<div class="qzst">Searching\u2026</div>';
+ QZ.t=setTimeout(async()=>{if(QZ.ctl)QZ.ctl.abort();QZ.ctl=new AbortController();let res;
+  const dg=q.replace(/^\s*isbn(?:[- ]?1[03])?\s*:?\s*/i,'').replace(/[\s\-\u2010-\u2015]/g,'').toUpperCase(),sq=(/^\d{13}$/.test(dg)||/^\d{9}[\dX]$/.test(dg))?'isbn:'+dg:q;
+  try{res=await searchBooks(sq,QZ.ctl.signal)}catch(e){return}
+  const inp=$('#qzq'),bx=$('#qzres');if(!inp||!bx||inp.value.trim()!==q)return;QZ.res=res;bx.innerHTML=qzList()},350)}
+function qzList(){const rows=QZ.res.map((r,i)=>{const have=bk(key(r.t,r.a));
+  return `<div class="qzr"><span class="qzc" style="${r.img?'background-image:url('+esc(r.img)+')':''}"></span><div class="qzt"><b>${esc(r.t)}</b><small>${esc(r.a)}${r.y?' \u00b7 '+esc(r.y):''}${r.pages?' \u00b7 '+r.pages+' pages':''}</small></div>${have?'<button type="button" class="qzadd done" disabled>On shelf</button>':`<button type="button" class="qzadd" data-act="qzadd" data-i="${i}">+ Add</button>`}</div>`}).join('');
+ return (rows||'<div class="qzst">No books found. Check the spelling, or add it yourself below.</div>')+qzManual()}
+function qzAdd(btn){const r=QZ.res[+btn.dataset.i];if(!r||btn.disabled)return;track('book_added');const b=addBook(r,QZ.shelf);if(b.shelf!==QZ.shelf)setShelf(b,QZ.shelf);QZ.n++;btn.textContent='Added \u2713';btn.disabled=true;btn.classList.add('done');const dn=$('.qzdn');if(dn)dn.textContent='Done ('+QZ.n+')'}
+function qzType(){const d=$('#qz'),t=(($('#qzq')||{}).value||'').trim();if(d&&d.open)d.close();
+ openForm('Add a book yourself',`<div class="fld"><label>Title<input name="t" required maxlength="200" value="${esc(t)}"></label></div><div class="fld"><label>Author<input name="a" maxlength="120" placeholder="Optional"></label></div><div class="fld"><label>Pages<input name="p" type="number" inputmode="numeric" min="0" max="9999" placeholder="Optional"></label></div><div class="fld"><label>Add to<select name="s">${QZS.map(k=>`<option value="${k}"${QZ.shelf===k?' selected':''}>${SH[k]}</option>`).join('')}</select></label></div>`,
+  fd=>{const tt=String(fd.get('t')||'').trim();if(!tt)return;const aa=String(fd.get('a')||'').trim()||'Unknown author',s=QZS.includes(fd.get('s'))?fd.get('s'):'want';
+   if(bk(key(tt,aa))){toast('That book is already on your shelf');return}
+   track('book_added');const b=addBook({t:tt,a:aa,pages:Math.max(0,parseInt(fd.get('p'))||0)},s);if(b.shelf!==s)setShelf(b,s);render();toast('Added '+tt)},'Add book')}
 
 /* ---------- book dialog: rate, move, track progress, note ---------- */
 const BT={id:null,tab:'status'};
@@ -1141,6 +1179,10 @@ document.addEventListener('click',e=>{
  else if(a==='delshelf'){const n=el.dataset.k,c=S.books.filter(x=>x.custom.includes(n)).length;openForm('Delete shelf?',`<p style="margin:0">Delete <b>${esc(n)}</b>? ${c?'The '+(c===1?'1 book':c+' books')+' on it will stay in your library, they just will not be on this shelf.':'It has no books on it.'} This cannot be undone.</p>`,()=>{S.custom=S.custom.filter(x=>x!==n);S.books.forEach(x=>{x.custom=x.custom.filter(y=>y!==n)});delete S.fold[n];S.order=S.order.filter(x=>x!==n);if(S.profile.priv)delete S.profile.priv['c:'+n];save();render();toast('Deleted shelf '+n)},'Delete shelf')}
  else if(a==='newshelf')openForm('New shelf','<div class="fld"><label>Shelf name<input name="name" required maxlength="30" placeholder="Beach reads"></label></div>',fd=>{const n=fd.get('name').trim();if(n&&!S.custom.includes(n)&&!Object.values(SH).includes(n)){S.custom.push(n);save();refreshRails();toast('Created '+n)}},'Create shelf');
  else if(a==='sadd')searchAdd(el);
+ else if(a==='qzopen')qzOpen();
+ else if(a==='qzadd')qzAdd(el);
+ else if(a==='qztype')qzType();
+ else if(a==='qzshelf'){QZ.shelf=el.dataset.k;store.set('readers.qzShelf',QZ.shelf);$$('.qzchip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.k===QZ.shelf)))}
  else if(a==='fold'){const k=el.dataset.k;S.fold[k]=!S.fold[k];save();refreshRails();const f=$('#rails .fold[data-k="'+k.replace(/"/g,'\\"')+'"]');if(f)f.focus();syncFoldAll()}
  else if(a==='reorder'){shelfEdit=!shelfEdit;refreshRails();syncFoldAll()}
  else if(a==='mv'){const k=el.dataset.k,d=+el.dataset.d,i=shelfKeys.indexOf(k),j=i+d;if(i<0||j<0||j>=shelfKeys.length)return;const a2=shelfKeys.slice();[a2[i],a2[j]]=[a2[j],a2[i]];S.order=a2;save();refreshRails();const nb2=$('#rails .mv[data-k="'+k.replace(/"/g,'\\"')+'"][data-d="'+d+'"]');if(nb2&&!nb2.disabled)nb2.focus()}
@@ -1537,6 +1579,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-27',date:'December 27, 2026',title:'Quick add',items:[
+  ['New','On phones, a plus button now floats next to the bottom bar on every screen. Tap it to search by title, author or ISBN, pick a shelf, and add books without leaving the page you are on.'],
+  ['New','Can\u2019t find a book? Add it yourself from the same sheet with a title, author and page count.']]},
  {id:'2026-12-24',date:'December 24, 2026',title:'A very merry update',items:[
   ['New','Floating bottom bar: on phones the bar now floats above the page as a rounded pill. The tab you are on grows into a colored capsule with its name.'],
   ['New','Prefer the old look? Open the account menu and tap Bottom bar to switch between Floating and Classic.']]},
