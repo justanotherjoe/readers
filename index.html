@@ -1457,6 +1457,33 @@ body[data-theme=dark] .qzadd.done,.qzadd.done:disabled{color:var(--page-sub)}
  body:not([data-nav=classic]) .book.active{flex:1 1 0}
  body:not([data-nav=classic]) .book.active span{display:none}
 }
+.qzscan{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:14px;background:color-mix(in srgb,var(--page-bg) 90%,var(--page-text));color:var(--page-text);font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.qzcam,.qzscw{display:none}
+.qzw.scanning{overflow-y:auto}
+.qzw.scanning .qzs,.qzw.scanning .qzscan,.qzw.scanning .qzres{display:none}
+.qzw.scanning .qzcam{display:block}.qzw.scanning .qzscw{display:block}
+.qzcam{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:36vh;width:100%;margin:0 auto}
+.qzcam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qzfr{position:absolute;left:8%;right:8%;top:20%;bottom:24%;pointer-events:none}
+.qzfr i{position:absolute;width:28px;height:28px;border:4px solid #fff;border-radius:6px;transition:border-color .2s}
+.qzfr i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}.qzfr i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+.qzfr i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}.qzfr i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+.qzln{position:absolute;left:3%;right:3%;top:0;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:qzln 1.8s ease-in-out infinite alternate}
+@keyframes qzln{to{top:100%}}
+.qzcam.ok .qzfr i{border-color:#2FBF71}.qzcam.ok .qzln{display:none}
+.qzhint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8);padding:0 14px}
+.qztorch{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+.qztorch[hidden]{display:none}
+.qztorch[aria-pressed=true]{background:#fff;color:#111}
+.qzcam.err{aspect-ratio:auto;display:grid!important;place-items:center;min-height:130px}
+.qzcam.err video,.qzcam.err .qzfr{display:none}
+.qzcam.err .qzhint{position:static;font-size:14px;line-height:1.45;padding:22px 20px}
+.qzcard{padding:14px 2px 6px}.qzcard .qzt b{font-size:16px}
+.qzrow2{display:flex;gap:10px;margin-top:6px}
+.qzbtn{flex:1;min-height:48px;border-radius:999px;border:1.5px solid rgba(127,127,127,.5);background:transparent;color:var(--page-text);font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.qzbtn.pri{background:var(--tab-on);color:#fff;border-color:transparent}
+body[data-theme=dark] .qzbtn.pri{color:var(--page-bg)}
+@media (prefers-reduced-motion:reduce){.qzln{animation:none;top:50%}}
 </style>
 </head>
 <body data-theme="light">
@@ -2245,9 +2272,9 @@ if(!QZS.includes(QZ.shelf))QZ.shelf='want';
 function ensureFab(){if($('#fab'))return;const f=document.createElement('button');f.id='fab';f.type='button';f.dataset.act='qzopen';f.setAttribute('aria-label','Add a book');f.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';document.body.appendChild(f)}
 function qzDlg(){let d=$('#qz');if(!d){d=document.createElement('dialog');d.id='qz';d.setAttribute('aria-label','Add a book');document.body.appendChild(d);d.addEventListener('close',qzClose)}return d}
 function qzManual(){return '<button type="button" class="qzman" data-act="qztype">Can\u2019t find it? Add it yourself</button>'}
-function qzEmpty(){return '<div class="qzst">Search by title, author or ISBN. Pick a shelf above, then tap Add.</div>'+qzManual()}
+function qzEmpty(){return '<div class="qzst">Search by title, author or ISBN, or scan the barcode on the back of the book.</div>'+qzManual()}
 function qzOpen(){const d=qzDlg();if(d.open)return;QZ.res=[];QZ.n=0;
- d.innerHTML=`<div class="qzw"><div class="qzg" aria-hidden="true"><i></i></div><div class="qzhd"><h2>Add a book</h2><button type="button" class="qzdn" data-act="close-dlg">Done</button></div><div class="qzs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qzq" type="search" placeholder="Title, author or ISBN" autocomplete="off" enterkeyhint="search" aria-label="Search books"></div><div class="qzl">Add to</div><div class="qzsh" role="group" aria-label="Add to shelf">${QZS.map(k=>`<button type="button" class="qzchip" aria-pressed="${QZ.shelf===k}" data-act="qzshelf" data-k="${k}">${QZL[k]}</button>`).join('')}</div><div class="qzres" id="qzres" aria-live="polite">${qzEmpty()}</div></div>`;
+ d.innerHTML=`<div class="qzw"><div class="qzg" aria-hidden="true"><i></i></div><div class="qzhd"><h2>Add a book</h2><button type="button" class="qzdn" data-act="close-dlg">Done</button></div><div class="qzs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qzq" type="search" placeholder="Title, author or ISBN" autocomplete="off" enterkeyhint="search" aria-label="Search books"></div>${qzCamOK()?'<button type="button" class="qzscan" data-act="qzscan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5h3M17 4h3v3M20 16v3h-3M7 20H4v-3M7 9v6M11 9v6M15 9v6"/></svg>Scan a barcode</button>':''}<div class="qzcam" id="qzcam"><video id="qzvid" playsinline muted autoplay></video><div class="qzfr" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="qzln"></span></div><button type="button" class="qztorch" id="qztorch" data-act="qztorch" aria-label="Flashlight" aria-pressed="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-2 6H9zM9 9v3l-1 2v6h8v-6l-1-2V9"/></svg></button><div class="qzhint" id="qzhint" aria-live="polite"></div></div><div class="qzl">Add to</div><div class="qzsh" role="group" aria-label="Add to shelf">${QZS.map(k=>`<button type="button" class="qzchip" aria-pressed="${QZ.shelf===k}" data-act="qzshelf" data-k="${k}">${QZL[k]}</button>`).join('')}</div><div class="qzres" id="qzres" aria-live="polite">${qzEmpty()}</div><div class="qzscw"><div id="qzscs" aria-live="polite"></div><button type="button" class="qzman" data-act="qzback">Search instead</button></div></div>`;
  d.showModal();qzFit();
  const inp=$('#qzq',d);inp.oninput=()=>qzSearch(inp.value.trim());try{inp.focus()}catch(e){}
  const g=$('.qzg',d);let y0=null;
@@ -2256,7 +2283,7 @@ function qzOpen(){const d=qzDlg();if(d.open)return;QZ.res=[];QZ.n=0;
  g.onpointerup=g.onpointercancel=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;d.style.transform='';if(dy>90)d.close()}}
 function qzFit(){const d=$('#qz');if(!d||!d.open)return;const v=window.visualViewport;if(!v)return;d.style.marginBottom=Math.max(0,innerHeight-v.height-v.offsetTop)+'px';d.style.maxHeight=Math.max(260,v.height-24)+'px'}
 if(window.visualViewport){visualViewport.addEventListener('resize',qzFit);visualViewport.addEventListener('scroll',qzFit)}
-function qzClose(){const d=$('#qz');clearTimeout(QZ.t);if(QZ.ctl)QZ.ctl.abort();if(d){d.style.marginBottom='';d.style.maxHeight='';d.style.transform=''}
+function qzClose(){const d=$('#qz');qzScanStop(false);clearTimeout(QZ.t);if(QZ.ctl)QZ.ctl.abort();if(d){d.style.marginBottom='';d.style.maxHeight='';d.style.transform=''}
  if(QZ.n){QZ.n=0;render()}}
 function qzSearch(q){clearTimeout(QZ.t);const box=$('#qzres');if(!box)return;
  if(q.length<3){QZ.res=[];box.innerHTML=qzEmpty();return}
@@ -2268,7 +2295,51 @@ function qzSearch(q){clearTimeout(QZ.t);const box=$('#qzres');if(!box)return;
 function qzList(){const rows=QZ.res.map((r,i)=>{const have=bk(key(r.t,r.a));
   return `<div class="qzr"><span class="qzc" style="${r.img?'background-image:url('+esc(r.img)+')':''}"></span><div class="qzt"><b>${esc(r.t)}</b><small>${esc(r.a)}${r.y?' \u00b7 '+esc(r.y):''}${r.pages?' \u00b7 '+r.pages+' pages':''}</small></div>${have?'<button type="button" class="qzadd done" disabled>On shelf</button>':`<button type="button" class="qzadd" data-act="qzadd" data-i="${i}">+ Add</button>`}</div>`}).join('');
  return (rows||'<div class="qzst">No books found. Check the spelling, or add it yourself below.</div>')+qzManual()}
-function qzAdd(btn){const r=QZ.res[+btn.dataset.i];if(!r||btn.disabled)return;track('book_added');const b=addBook(r,QZ.shelf);if(b.shelf!==QZ.shelf)setShelf(b,QZ.shelf);QZ.n++;btn.textContent='Added \u2713';btn.disabled=true;btn.classList.add('done');const dn=$('.qzdn');if(dn)dn.textContent='Done ('+QZ.n+')'}
+function qzAdd(btn){const r=QZ.res[+btn.dataset.i];if(!r||btn.disabled)return;track('book_added');const b=addBook(r,QZ.shelf);if(b.shelf!==QZ.shelf)setShelf(b,QZ.shelf);QZ.n++;btn.textContent='Added \u2713';btn.disabled=true;btn.classList.add('done');const dn=$('.qzdn');if(dn)dn.textContent='Done ('+QZ.n+')';const st=QS;if(st&&st.on&&st.hold)setTimeout(()=>{if(QS===st&&st.on)qzNext(st)},1000)}
+
+/* ---------- barcode scanning inside the quick add sheet ---------- */
+let QS=null;
+const qzCamOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const isbn13=c=>/^97[89]\d{10}$/.test(c)&&[...c].reduce((s,d,i)=>s+(+d)*(i%2?3:1),0)%10===0;
+function qzLoadZx(){return window.ZXing?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/zxing.min.js';s.onload=()=>ok();s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
+function qzCamMsg(m,err){const c=$('#qzcam'),h=$('#qzhint');if(c)c.classList.toggle('err',!!err);if(h)h.textContent=m}
+async function qzScanStart(){const w=$('#qz .qzw');if(!w||QS)return;w.classList.add('scanning');
+ const v=$('#qzvid'),sc=$('#qzscs');sc.innerHTML='';$('#qzcam').classList.remove('ok');qzCamMsg('Starting camera\u2026');
+ const st={on:true,hold:false,last:'',lastT:0,warnT:0,stream:null,det:null,zx:null,timer:null};QS=st;
+ try{st.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+ catch(e){if(QS===st){qzCamMsg(e&&e.name==='NotAllowedError'?'Camera access is off. Allow it in your browser or phone settings, or tap Search instead and type the ISBN.':e&&e.name==='NotFoundError'?'No camera found on this device.':'The camera could not start.',true);st.on=false}return}
+ if(QS!==st){st.stream.getTracks().forEach(t=>t.stop());return}
+ v.srcObject=st.stream;try{await v.play()}catch(e){}
+ try{const tr=st.stream.getVideoTracks()[0];if(tr&&tr.getCapabilities&&tr.getCapabilities().torch)$('#qztorch').hidden=false}catch(e){}
+ try{if('BarcodeDetector' in window){const f=await BarcodeDetector.getSupportedFormats();if(f.includes('ean_13'))st.det=new BarcodeDetector({formats:['ean_13']})}}catch(e){}
+ if(!st.det){try{await qzLoadZx()}catch(e){if(QS===st){qzCamMsg('The scanner could not load. Check your connection, or tap Search instead.',true);st.on=false}return}
+  if(QS!==st)return;const Z=window.ZXing,h=new Map();h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13]);h.set(Z.DecodeHintType.TRY_HARDER,true);const r=new Z.MultiFormatReader();r.setHints(h);st.zx={Z,r,cv:document.createElement('canvas')}}
+ qzCamMsg('Point at the barcode on the back cover');qzTick()}
+async function qzTick(){const st=QS;if(!st||!st.on)return;let code='';
+ try{const v=$('#qzvid');if(!st.hold&&v&&v.readyState>=2&&v.videoWidth)code=st.det?await st.det.detect(v).then(r=>(r[0]&&r[0].rawValue)||''):qzReadZx(st,v)}catch(e){}
+ if(QS!==st||!st.on)return;if(code)qzFound(st,code);st.timer=setTimeout(qzTick,st.det?100:160)}
+function qzReadZx(st,v){const z=st.zx,vw=v.videoWidth,vh=v.videoHeight,cw=Math.round(vw*.9),ch=Math.round(vh*.5),sc=Math.min(1,720/cw);
+ z.cv.width=Math.round(cw*sc);z.cv.height=Math.round(ch*sc);z.cv.getContext('2d',{willReadFrequently:true}).drawImage(v,Math.round((vw-cw)/2),Math.round((vh-ch)/2),cw,ch,0,0,z.cv.width,z.cv.height);
+ try{const Z=z.Z;return z.r.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(z.cv)))).getText()}catch(e){return ''}}
+function qzFound(st,raw){const now=Date.now(),code=String(raw).replace(/\D/g,'');
+ if(!isbn13(code)){if(code.length>=8&&now-st.warnT>4000){st.warnT=now;qzCamMsg('That is not a book barcode. Try the one with the ISBN.')}return}
+ if(code===st.last&&now-st.lastT<5000)return;st.last=code;st.lastT=now;st.hold=true;
+ try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
+ $('#qzcam').classList.add('ok');qzCamMsg('Found it');qzLookup(st,code)}
+async function qzLookup(st,code){const sc=$('#qzscs');if(!sc)return;sc.innerHTML='<div class="qzst">Looking up the book\u2026</div>';let res=[];
+ try{res=await searchBooks('isbn:'+code)}catch(e){}
+ if(QS!==st||!st.on)return;const r=res[0];
+ if(!r){QZ.res=[];sc.innerHTML=`<div class="qzcard"><div class="qzt"><b>No match for ${code}</b><small>It may not be in the book database yet.</small></div></div><div class="qzrow2"><button type="button" class="qzbtn" data-act="qztype">Add it yourself</button><button type="button" class="qzbtn pri" data-act="qznext">Scan next</button></div>`;return}
+ QZ.res=[r];const have=bk(key(r.t,r.a));
+ sc.innerHTML=`<div class="qzr"><span class="qzc" style="${r.img?'background-image:url('+esc(r.img)+')':''}"></span><div class="qzt"><b>${esc(r.t)}</b><small>${esc(r.a)}${r.y?' \u00b7 '+esc(r.y):''}${r.pages?' \u00b7 '+r.pages+' pages':''}</small></div>${have?'<button type="button" class="qzadd done" disabled>On shelf</button>':'<button type="button" class="qzadd" data-act="qzadd" data-i="0">+ Add</button>'}</div><button type="button" class="qzman" data-act="qznext">Scan next</button>`;
+ if(have)setTimeout(()=>{if(QS===st&&st.on&&st.hold)qzNext(st)},2200)}
+function qzNext(st){st=st||QS;if(!st||!st.on)return;st.hold=false;const c=$('#qzcam'),sc=$('#qzscs');if(c)c.classList.remove('ok');if(sc)sc.innerHTML='';qzCamMsg('Point at the barcode on the back cover')}
+function qzScanStop(back){const st=QS;QS=null;if(st){st.on=false;clearTimeout(st.timer);try{st.stream&&st.stream.getTracks().forEach(t=>t.stop())}catch(e){}}
+ const v=$('#qzvid');if(v)v.srcObject=null;const t=$('#qztorch');if(t){t.hidden=true;t.setAttribute('aria-pressed','false')}
+ if(back){const w=$('#qz .qzw');if(w)w.classList.remove('scanning');const c=$('#qzcam');if(c)c.classList.remove('ok','err')}}
+async function qzTorch(el){const st=QS;if(!st||!st.stream)return;const on=el.getAttribute('aria-pressed')!=='true';try{await st.stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:on}]});el.setAttribute('aria-pressed',String(on))}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&QS)qzScanStop(true)});
+
 function qzType(){const d=$('#qz'),t=(($('#qzq')||{}).value||'').trim();if(d&&d.open)d.close();
  openForm('Add a book yourself',`<div class="fld"><label>Title<input name="t" required maxlength="200" value="${esc(t)}"></label></div><div class="fld"><label>Author<input name="a" maxlength="120" placeholder="Optional"></label></div><div class="fld"><label>Pages<input name="p" type="number" inputmode="numeric" min="0" max="9999" placeholder="Optional"></label></div><div class="fld"><label>Add to<select name="s">${QZS.map(k=>`<option value="${k}"${QZ.shelf===k?' selected':''}>${SH[k]}</option>`).join('')}</select></label></div>`,
   fd=>{const tt=String(fd.get('t')||'').trim();if(!tt)return;const aa=String(fd.get('a')||'').trim()||'Unknown author',s=QZS.includes(fd.get('s'))?fd.get('s'):'want';
@@ -2660,6 +2731,10 @@ document.addEventListener('click',e=>{
  else if(a==='qzopen')qzOpen();
  else if(a==='qzadd')qzAdd(el);
  else if(a==='qztype')qzType();
+ else if(a==='qzscan')qzScanStart();
+ else if(a==='qzback')qzScanStop(true);
+ else if(a==='qznext')qzNext();
+ else if(a==='qztorch')qzTorch(el);
  else if(a==='qzshelf'){QZ.shelf=el.dataset.k;store.set('readers.qzShelf',QZ.shelf);$$('.qzchip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.k===QZ.shelf)))}
  else if(a==='fold'){const k=el.dataset.k;S.fold[k]=!S.fold[k];save();refreshRails();const f=$('#rails .fold[data-k="'+k.replace(/"/g,'\\"')+'"]');if(f)f.focus();syncFoldAll()}
  else if(a==='reorder'){shelfEdit=!shelfEdit;refreshRails();syncFoldAll()}
@@ -3057,6 +3132,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-27b',date:'December 27, 2026',title:'Scan a barcode',items:[
+  ['New','In the quick add sheet, tap Scan a barcode, point your camera at the barcode on the back of a book, and tap Add. Keep scanning to add a whole shelf.'],
+  ['Note','The camera is only used to read the barcode on your phone. Nothing is recorded or uploaded.']]},
  {id:'2026-12-27',date:'December 27, 2026',title:'Quick add',items:[
   ['New','On phones, a plus button now floats next to the bottom bar on every screen. Tap it to search by title, author or ISBN, pick a shelf, and add books without leaving the page you are on.'],
   ['New','Can\u2019t find a book? Add it yourself from the same sheet with a title, author and page count.']]},
