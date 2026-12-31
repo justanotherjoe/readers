@@ -299,7 +299,7 @@ function seed(){
 }
 let S=store.get('readers.v1',null);
 if(!S||!Array.isArray(S.books))S=cloud.on?blank():seed();
-function normalize(){S.nav=S.nav==='classic'?'classic':'float';S.onbHide=!!S.onbHide;S.impHide=!!S.impHide;S.themeCustom=(S.themeCustom&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.bg)&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.acc))?{bg:S.themeCustom.bg,acc:S.themeCustom.acc}:null;S.helpHide=!!S.helpHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true,chall:true},S.notif||{});S.ch=Array.isArray(S.ch)?S.ch.filter(c=>c&&c.kind&&c.win):[];S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
+function normalize(){stkNorm();S.nav=S.nav==='classic'?'classic':'float';S.onbHide=!!S.onbHide;S.impHide=!!S.impHide;S.themeCustom=(S.themeCustom&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.bg)&&/^#[0-9a-f]{6}$/i.test(S.themeCustom.acc))?{bg:S.themeCustom.bg,acc:S.themeCustom.acc}:null;S.helpHide=!!S.helpHide;S.fold=S.fold||{};S.track=S.track==='pages'?'pages':'chapters';S.home=Object.assign({d:'compact',off:{},ord:[]},S.home||{});if(!['roomy','compact','lines'].includes(S.home.d))S.home.d='compact';S.home.off=S.home.off||{};S.home.ord=Array.isArray(S.home.ord)?S.home.ord:[];S.order=Array.isArray(S.order)?S.order:[];S.notif=Object.assign({friends:true,invites:true,recs:true,club:true,chall:true},S.notif||{});S.ch=Array.isArray(S.ch)?S.ch.filter(c=>c&&c.kind&&c.win):[];S.nseen=S.nseen||[];S.liked=S.liked||{};S.nope=S.nope||{};S.custom=S.custom||[];S.dismissed=S.dismissed||[];S.clubs=S.clubs||[];S.profile=S.profile||{name:'Reader',since:YEAR,vis:'friends',priv:{}};S.goal=S.goal||24;S.sort=S.sort||'recent';
  S.books=S.books.filter(b=>b&&b.t&&String(b.t).trim());
  S.books.forEach(b=>{if(b.fin!=null&&typeof b.fin!=='string')b.fin=String(b.fin);b.tags=b.tags||[];b.custom=b.custom||[];if(!Array.isArray(b.notes)){b.notes=b.note?[{id:'n'+Date.now()+Math.random().toString(36).slice(2,5),t:b.note,ts:new Date().toISOString()}]:[]}delete b.note;b.cats=b.cats||{};b.method=b.method||'';if(b.started===undefined)b.started=null})}
 normalize();
@@ -310,8 +310,8 @@ addEventListener('pagehide',()=>{store.set('readers.v1',S);if(cloud.user&&cloud.
 const bk=id=>S.books.find(b=>b.id===id);
 const onShelf=s=>S.books.filter(b=>b.shelf===s);
 const progress=b=>b.shelf==='finished'?100:(b.pages&&b.pg!=null)?Math.min(100,Math.round(b.pg/b.pages*100)):b.chapters?Math.round(b.cur/b.chapters.length*100):(b.pr||0);
-const setCh=(b,v)=>{const n=b.chapters.length;b.cur=Math.max(0,Math.min(n,+v||0));b.pr=Math.round(b.cur/n*100);if(b.pages)b.pg=Math.round(b.cur/n*b.pages)};
-const setPg=(b,v)=>{if(!b.pages)return;b.pg=Math.max(0,Math.min(b.pages,Math.round(+v||0)));b.pr=Math.round(b.pg/b.pages*100);if(b.chapters)b.cur=Math.min(b.chapters.length,Math.floor(b.pg/b.pages*b.chapters.length))};
+const setCh=(b,v)=>{const o=stkSnap(b),n=b.chapters.length;b.cur=Math.max(0,Math.min(n,+v||0));b.pr=Math.round(b.cur/n*100);if(b.pages)b.pg=Math.round(b.cur/n*b.pages);stkBump(b,o)};
+const setPg=(b,v)=>{if(!b.pages)return;const o=stkSnap(b);b.pg=Math.max(0,Math.min(b.pages,Math.round(+v||0)));b.pr=Math.round(b.pg/b.pages*100);if(b.chapters)b.cur=Math.min(b.chapters.length,Math.floor(b.pg/b.pages*b.chapters.length));stkBump(b,o)};
 const pgMode=()=>S.track==='pages';
 const byFin=(a,b)=>String(b.fin||'').localeCompare(a.fin||'');
 const finYear=()=>onShelf('finished').filter(b=>b.fin&&b.fin.startsWith(YEAR));
@@ -322,7 +322,7 @@ const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'sh
 const ago=ts=>{const m=(Date.now()-new Date(ts))/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 const initials=n=>n.split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
 function addBook(o,shelf='want',extra={}){const id=key(o.t,o.a);let b=bk(id);if(b)return b;b=B(o.t,o.a,shelf,{tags:o.tags||[],pages:o.pages||0,img:o.img||null,...extra});S.books.unshift(b);save();return b}
-function setShelf(b,s){if(s==='finished'&&b.shelf!=='finished')track('book_finished');if(b.shelf==='want'&&s!=='want')b.wasWant=true;b.shelf=s;if((s==='reading'||s==='finished'||s==='dnf')&&!b.started&&s==='reading')b.started=TODAY;if(s==='finished'){b.fin=b.fin||TODAY;if(b.chapters)b.cur=b.chapters.length;b.pr=100}save()}
+function setShelf(b,s){if(s==='finished'&&b.shelf!=='finished'){track('book_finished');if(b.shelf==='reading')stkLog(0,1)}if(b.shelf==='want'&&s!=='want')b.wasWant=true;b.shelf=s;if((s==='reading'||s==='finished'||s==='dnf')&&!b.started&&s==='reading')b.started=TODAY;if(s==='finished'){b.fin=b.fin||TODAY;if(b.chapters)b.cur=b.chapters.length;b.pr=100}save()}
 function place(b,val){if(val.startsWith('c:')){const n=val.slice(2);if(!b.custom.includes(n))b.custom.push(n);save()}else setShelf(b,val)}
 
 /* ---------- covers: queued, cached on this device, loaded only when visible ---------- */
@@ -555,7 +555,7 @@ const HF={f:'all'};
 function clubStat(b,c){const lead=Math.max(0,...(c.members||[]).map(m=>+m.ch||0)),gap=lead-(b.cur||0);
  if(gap>0)return['late',gap+' chapter'+(gap===1?'':'s')+' behind the club'];return gap===0?['even','Even with the club']:['ahead','Ahead of the club']}
 const RING={c:36,r:29,C:2*Math.PI*29};
-const setPct=(b,p)=>{p=Math.max(0,Math.min(100,Math.round(+p||0)));b.pr=p;if(b.pages)b.pg=Math.round(p/100*b.pages);if(b.chapters)b.cur=Math.min(b.chapters.length,Math.floor(p/100*b.chapters.length))};
+const setPct=(b,p)=>{const o=stkSnap(b);p=Math.max(0,Math.min(100,Math.round(+p||0)));b.pr=p;if(b.pages)b.pg=Math.round(p/100*b.pages);if(b.chapters)b.cur=Math.min(b.chapters.length,Math.floor(p/100*b.chapters.length));stkBump(b,o)};
 function ringSpec(b){const n=b.chapters&&b.chapters.length,pg=progress(b);
  if(pgMode()&&b.pages)return{kind:'pg',sub:'Page '+(b.pg||0)+' of '+b.pages,bub:'Page '+(b.pg||0),add:[10,25,50]};
  if(n&&!b.pages)return{kind:'ch',sub:'Chapter '+Math.min(b.cur+1,n)+' of '+n,bub:b.cur>=n?'Finished':'Chapter '+Math.min(b.cur+1,n),add:null};
@@ -759,6 +759,51 @@ function searchAdd(btn){track('book_added');const r=lastRes[+btn.dataset.i],val=
  const b=addBook(r,val.startsWith('c:')?'want':val);if(val.startsWith('c:'))place(b,val);else if(b.shelf!==val)setShelf(b,val);
  btn.textContent='Added';btn.disabled=true;toast('Added '+r.t);refreshRails()}
 
+
+
+/* ---------- reading streak ---------- */
+const STKMS={7:'One week of reading in a row.',30:'A month of reading. That is a habit.',100:'100 days of reading. Remarkable.',365:'A full year of reading in a row.'};
+const stkNow=()=>iso(new Date());
+const stkWk=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return iso(x)};
+function stkNorm(){const s=S.streak=Object.assign({log:{},goal:0,show:true,ms:0},S.streak||{});if(!s.log||typeof s.log!=='object'||Array.isArray(s.log))s.log={};s.goal=[0,5,10,20].includes(+s.goal)?+s.goal:0;s.show=s.show!==false;s.ms=+s.ms||0}
+const stkRead=d=>{const e=S.streak.log[d],g=S.streak.goal;return !!e&&(!g||!!e.x||(e.p||0)>=g)};
+function stkCalc(){const L=S.streak.log,days=Object.keys(L).filter(stkRead).sort(),today=stkNow(),r={cur:0,best:0,bridged:new Set(),readSet:new Set(days),pend:null,year:0,month:0};
+ for(const d of days){if(d.slice(0,4)===today.slice(0,4))r.year++;if(d.slice(0,7)===today.slice(0,7))r.month++}
+ if(!days.length)return r;
+ let cur=0,best=0,pend=null,lastB=null,d=days[0];
+ while(d<=today){
+  if(r.readSet.has(d)){if(pend){r.bridged.add(pend);lastB=stkWk(pend);pend=null}cur++;if(cur>best)best=cur}
+  else if(d!==today){if(cur>0&&!pend&&stkWk(d)!==lastB)pend=d;else{cur=0;pend=null}}
+  d=addDays(d,1)}
+ r.cur=cur;r.best=best;r.pend=cur>0?pend:null;return r}
+const FLAME=(lit,s=20)=>lit?`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sfg${s}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E4572E"/><stop offset="1" stop-color="#F7A531"/></linearGradient></defs><path d="M12 2c.6 3.2 2.1 4.6 3.6 6.4C17.4 10.5 19 12.6 19 15.4 19 19.1 16 22 12 22s-7-2.9-7-6.6c0-2 .9-3.6 2-4.8.3 1.1.9 2 1.8 2.5C8.5 8.8 9.9 5.2 12 2z" fill="url(#sfg${s})"/><path d="M12 22c-1.9 0-3.3-1.4-3.3-3.2 0-1.5 1-2.5 1.9-3.5.3 1 .8 1.5 1.4 1.8.4-1 1-2 1.2-3.3 1.2 1.2 2.1 2.6 2.1 4.2 0 2.2-1.4 4-3.3 4z" fill="#FFD27A" opacity=".9"/></svg>`:`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.6 3.2 2.1 4.6 3.6 6.4C17.4 10.5 19 12.6 19 15.4 19 19.1 16 22 12 22s-7-2.9-7-6.6c0-2 .9-3.6 2-4.8.3 1.1.9 2 1.8 2.5C8.5 8.8 9.9 5.2 12 2z"/></svg>`;
+function stkChip(){const sk=$('#stkb');if(!sk)return;const on=S.streak.show&&Object.keys(S.streak.log).length>0;sk.hidden=!on;if(!on)return;const c=stkCalc(),lit=c.readSet.has(stkNow());sk.className='skc'+(lit?' lit':'');sk.innerHTML=FLAME(lit)+c.cur;sk.setAttribute('aria-label',c.cur+' day reading streak'+(lit?', you read today':'. Open streak details'))}
+const stkSnap=b=>({pg:b.pg||0,pr:b.pr||0,cur:b.cur||0});
+function stkBump(b,o){if(!b||!o)return;const dp=Math.max(0,(b.pg||0)-o.pg);if(!(dp>0||(b.pr||0)>o.pr||(b.cur||0)>o.cur))return;stkLog(dp,dp>0&&b.pages?0:1)}
+function stkLog(p,x){const s=S.streak,d=stkNow(),e=s.log[d]||(s.log[d]={p:0});e.p=(e.p||0)+(p||0);if(x)e.x=1;
+ const c=stkCalc().cur;if(c<s.ms)s.ms=0;if(STKMS[c]&&s.ms!==c){s.ms=c;toast(c+' day streak. '+STKMS[c])}
+ stkChip();save();const d2=$('#sk');if(d2&&d2.open)stkFill()}
+const STKV={y:0,m:0};
+function sheetDrag(d){const g=$('.qzg',d);let y0=null;
+ g.onpointerdown=e=>{y0=e.clientY;try{g.setPointerCapture(e.pointerId)}catch(_){}};
+ g.onpointermove=e=>{if(y0==null)return;d.style.transform='translateY('+Math.max(0,e.clientY-y0)+'px)'};
+ g.onpointerup=g.onpointercancel=e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;d.style.transform='';if(dy>90)d.close()}}
+function stkOpen(){let d=$('#sk');if(!d){d=document.createElement('dialog');d.id='sk';d.setAttribute('aria-label','Reading streak');document.body.appendChild(d)}if(d.open)return;
+ const n=new Date();STKV.y=n.getFullYear();STKV.m=n.getMonth();d.innerHTML='<div class="qzw" id="skw"></div>';stkFill();d.showModal();sheetDrag(d)}
+function stkFill(){const w=$('#skw');if(!w)return;const c=stkCalc(),s=S.streak,t=stkNow(),lit=c.readSet.has(t),{y,m}=STKV;
+ const lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),mn=new Date(y,m,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}),isNow=y===+t.slice(0,4)&&m===+t.slice(5,7)-1;
+ let cells='MTWTFSS'.split('').map(l=>`<span class="h" aria-hidden="true">${l}</span>`).join('')+'<span></span>'.repeat(lead);
+ for(let d=1;d<=dim;d++){const ds=iso(new Date(y,m,d,12)),rd=c.readSet.has(ds),rs=!rd&&(c.bridged.has(ds)||ds===c.pend);cells+=`<i class="${rd?'on':rs?'rs':''}${ds>t?' fu':''}${ds===t?' td':''}" aria-label="${new Date(y,m,d).toLocaleDateString(undefined,{month:'long',day:'numeric'})}${rd?', read':rs?', rest day':''}">${d}</i>`}
+ const wkNow=stkWk(t),restUsed=[...c.bridged,...(c.pend?[c.pend]:[])].some(d=>stkWk(d)===wkNow);
+ w.innerHTML=`<div class="qzg" aria-hidden="true"><i></i></div><div class="qzhd"><h2>Reading streak</h2><button type="button" class="qzdn" data-act="close-dlg">Done</button></div>
+ <div class="skb">${FLAME(lit,56)}<div><div class="skn">${c.cur} ${c.cur===1?'day':'days'}</div><small>${lit?'You read today':c.cur?'Read today to reach '+(c.cur+1):'Read today to start a streak'}</small></div></div>
+ ${lit?'':'<button type="button" class="skgo" data-act="stklog">I read today</button>'}
+ <div class="skt"><div><b>${c.best}</b><small>Longest streak</small></div><div><b>${c.year}</b><small>Days read in ${t.slice(0,4)}</small></div><div><b>${c.month}</b><small>Days this month</small></div></div>
+ <div class="skm"><button type="button" class="skmb" data-act="stkmo" data-d="-1" aria-label="Previous month">\u2039</button><b>${mn}</b><button type="button" class="skmb" data-act="stkmo" data-d="1" aria-label="Next month"${isNow?' disabled':''}>\u203a</button></div>
+ <div class="skcal">${cells}</div><div class="skkey"><span class="kd"></span>Read<span class="kd rs"></span>Rest day</div>
+ <div class="sko"><div><b>Daily goal</b><small>What counts as a reading day</small></div><div class="skch">${[[0,'Any'],[5,'5 pages'],[10,'10 pages'],[20,'20 pages']].map(([n,l])=>`<button type="button" aria-pressed="${s.goal===n}" data-act="stkgoal" data-n="${n}">${l}</button>`).join('')}</div></div>
+ <div class="sko"><div><b>Rest day</b><small>One missed day a week will not break your streak</small></div><span class="skpill${restUsed?' used':''}">${restUsed?'Used this week':'Available'}</span></div>
+ <div class="sko"><div><b>Show in header</b><small>The small flame beside the help button</small></div><button type="button" class="sksw" role="switch" aria-checked="${s.show}" aria-label="Show streak in header" data-act="stkshow"></button></div>`}
 
 /* ---------- quick add sheet (phones) ---------- */
 const QZ={shelf:store.get('readers.qzShelf','want'),res:[],ctl:null,t:null,n:0};
@@ -1094,7 +1139,7 @@ function startPick(el){const cid2=el.dataset.c,t=el.dataset.t,a=el.dataset.a,pg=
     else{const c=S.clubs.find(x=>x.id===cid2);if(c){let bb=S.books.find(x=>x.id===key(t,a));if(!bb)bb=addBook({t,a,pages:pg},'reading');bb.chapters=chs;bb.cur=0;
      c.bookId=bb.id;c.bt=t;c.ba=a;c.noms=[];c.members=(c.members||[]).map(m=>({...m,ch:0}));save()}}
     cch=null;toast('Reading '+t+' next');render()}catch(e){fail(e)}},'Start reading it')}
-function clubNext(id){const b=bk(id);if(b&&b.chapters&&b.cur<b.chapters.length){b.cur++;track('chapter_finished');save();toast('Chapter '+b.cur+' done. Chapter '+b.cur+' discussion unlocked.');cch=b.cur;render()}}
+function clubNext(id){const b=bk(id);if(b&&b.chapters&&b.cur<b.chapters.length){b.cur++;stkBump(b,{pg:b.pg||0,pr:b.pr||0,cur:b.cur-1});track('chapter_finished');save();toast('Chapter '+b.cur+' done. Chapter '+b.cur+' discussion unlocked.');cch=b.cur;render()}}
 function newClub(){const opts=S.books.filter(b=>b.shelf==='reading'||b.shelf==='want');
  if(!opts.length)return toast('Add a book to your shelf first');
  openForm('Start a book club',`<div class="fld"><label>Club name<input name="name" required maxlength="40" placeholder="Sunday Page Turners"></label></div><div class="fld"><label>Book<select name="book">${opts.map(b=>`<option value="${esc(b.id)}">${esc(b.t)}</option>`).join('')}</select></label></div><div class="fld"><label>Chapters to discuss<input name="n" type="number" min="2" max="60" value="12"></label></div>`,
@@ -1224,6 +1269,11 @@ document.addEventListener('click',e=>{
  else if(a==='newshelf')openForm('New shelf','<div class="fld"><label>Shelf name<input name="name" required maxlength="30" placeholder="Beach reads"></label></div>',fd=>{const n=fd.get('name').trim();if(n&&!S.custom.includes(n)&&!Object.values(SH).includes(n)){S.custom.push(n);save();refreshRails();toast('Created '+n)}},'Create shelf');
  else if(a==='sadd')searchAdd(el);
  else if(a==='qzopen')qzOpen();
+ else if(a==='stkopen')stkOpen();
+ else if(a==='stklog')stkLog(0,1);
+ else if(a==='stkmo'){const n=new Date(STKV.y,STKV.m+(+el.dataset.d),1);STKV.y=n.getFullYear();STKV.m=n.getMonth();stkFill()}
+ else if(a==='stkgoal'){S.streak.goal=+el.dataset.n;save();stkChip();stkFill()}
+ else if(a==='stkshow'){S.streak.show=!S.streak.show;save();stkChip();stkFill()}
  else if(a==='qzadd')qzAdd(el);
  else if(a==='qztype')qzType();
  else if(a==='qzscan')qzScanStart();
@@ -1627,6 +1677,9 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 
 /* ---------- release notes ---------- */
  const RELEASES=[
+ {id:'2026-12-27c',date:'December 27, 2026',title:'Reading streak',items:[
+  ['New','A small flame beside the help button counts your reading days in a row. It lights up when you read. Tap it for your calendar, longest streak and daily goal.'],
+  ['New','One missed day a week will not break your streak. You can hide the flame any time from the streak sheet.']]},
  {id:'2026-12-27b',date:'December 27, 2026',title:'Scan a barcode',items:[
   ['New','In the quick add sheet, tap Scan a barcode, point your camera at the barcode on the back of a book, and tap Add. Keep scanning to add a whole shelf.'],
   ['Note','The camera is only used to read the barcode on your phone. Nothing is recorded or uploaded.']]},
@@ -1900,6 +1953,7 @@ function renderAcct(){let tools=$('#tools');
  if(!tools){tools=document.createElement('div');tools.id='tools';tg.parentNode.insertBefore(tools,tg);tg.remove()}
  let b=$('#acct');if(!b){b=document.createElement('button');b.id='acct';b.dataset.act='acct';tools.appendChild(b)}
  let hb=$('#helpb');if(!hb){hb=document.createElement('button');hb.id='helpb';hb.dataset.act='gohelp';hb.type='button';hb.setAttribute('aria-label','Help Center');hb.textContent='?';tools.insertBefore(hb,b)}
+ let sk=$('#stkb');if(!sk){sk=document.createElement('button');sk.id='stkb';sk.type='button';sk.dataset.act='stkopen';tools.insertBefore(sk,hb)}stkChip();
  let bl=$('#bell');if(!bl){bl=document.createElement('button');bl.id='bell';bl.dataset.act='bell';bl.setAttribute('aria-label','Notifications');bl.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v5z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i class="bn"></i>';tools.insertBefore(bl,b)}
  bl.hidden=!(cloud.user&&cloud.ready);{const n=notifCount();const bi=bl.querySelector('.bn');bi.textContent=n>9?'9+':n;bi.hidden=!n}
  if(cloud.on&&!cloud.ready){b.hidden=true;return}b.hidden=false;
