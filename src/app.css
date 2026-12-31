@@ -918,4 +918,6 @@ body[data-theme=dark] .skgo{color:var(--page-bg)}
 @media (max-width:700px),(hover:none) and (max-width:900px){body:has(#stkb:not([hidden])):has(#bell:not([hidden])) header{padding-right:186px}}
 @media (max-width:399px){body:has(#stkb:not([hidden])) header img{width:36px}body:has(#stkb:not([hidden])) header h1{font-size:23px}}
 @media (max-width:359px){body:has(#stkb:not([hidden])) header h1{display:none}}
+.skgs{margin-left:auto;flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(127,127,127,.5);background:transparent;color:var(--page-text);font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+.skgs option{color:#222;background:#fff}
 </style>

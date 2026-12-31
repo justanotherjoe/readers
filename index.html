@@ -1511,6 +1511,8 @@ body[data-theme=dark] .skgo{color:var(--page-bg)}
 @media (max-width:700px),(hover:none) and (max-width:900px){body:has(#stkb:not([hidden])):has(#bell:not([hidden])) header{padding-right:186px}}
 @media (max-width:399px){body:has(#stkb:not([hidden])) header img{width:36px}body:has(#stkb:not([hidden])) header h1{font-size:23px}}
 @media (max-width:359px){body:has(#stkb:not([hidden])) header h1{display:none}}
+.skgs{margin-left:auto;flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(127,127,127,.5);background:transparent;color:var(--page-text);font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+.skgs option{color:#222;background:#fff}
 </style>
 </head>
 <body data-theme="light">
@@ -2333,9 +2335,9 @@ function stkFill(){const w=$('#skw');if(!w)return;const c=stkCalc(),s=S.streak,t
  <div class="skt"><div><b>${c.best}</b><small>Longest streak</small></div><div><b>${c.year}</b><small>Days read in ${t.slice(0,4)}</small></div><div><b>${c.month}</b><small>Days this month</small></div></div>
  <div class="skm"><button type="button" class="skmb" data-act="stkmo" data-d="-1" aria-label="Previous month">\u2039</button><b>${mn}</b><button type="button" class="skmb" data-act="stkmo" data-d="1" aria-label="Next month"${isNow?' disabled':''}>\u203a</button></div>
  <div class="skcal">${cells}</div><div class="skkey"><span class="kd"></span>Read<span class="kd rs"></span>Rest day</div>
- <div class="sko"><div><b>Daily goal</b><small>What counts as a reading day</small></div><div class="skch">${[[0,'Any'],[5,'5 pages'],[10,'10 pages'],[20,'20 pages']].map(([n,l])=>`<button type="button" aria-pressed="${s.goal===n}" data-act="stkgoal" data-n="${n}">${l}</button>`).join('')}</div></div>
+ <div class="sko"><div><b>Daily goal</b><small>What counts as a reading day</small></div><select class="skgs" aria-label="Daily goal" data-act="stkgoalsel">${[[0,'Any'],[5,'5 pages'],[10,'10 pages'],[20,'20 pages']].map(([n,l])=>`<option value="${n}"${s.goal===n?' selected':''}>${l}</option>`).join('')}</select></div>
  <div class="sko"><div><b>Rest day</b><small>One missed day a week will not break your streak</small></div><span class="skpill${restUsed?' used':''}">${restUsed?'Used this week':'Available'}</span></div>
- <div class="sko"><div><b>Show in header</b><small>The small flame beside the help button</small></div><button type="button" class="sksw" role="switch" aria-checked="${s.show}" aria-label="Show streak in header" data-act="stkshow"></button></div>`}
+ <div class="sko"><div><b>Show in header</b><small>${s.show?'The small flame beside the help button':'Hidden. Open it from the account menu'}</small></div><button type="button" class="sksw" role="switch" aria-checked="${s.show}" aria-label="Show streak in header" data-act="stkshow"></button></div>`}
 
 /* ---------- quick add sheet (phones) ---------- */
 const QZ={shelf:store.get('readers.qzShelf','want'),res:[],ctl:null,t:null,n:0};
@@ -2805,7 +2807,9 @@ document.addEventListener('click',e=>{
  else if(a==='stklog')stkLog(0,1);
  else if(a==='stkmo'){const n=new Date(STKV.y,STKV.m+(+el.dataset.d),1);STKV.y=n.getFullYear();STKV.m=n.getMonth();stkFill()}
  else if(a==='stkgoal'){S.streak.goal=+el.dataset.n;save();stkChip();stkFill()}
- else if(a==='stkshow'){S.streak.show=!S.streak.show;save();stkChip();stkFill()}
+ else if(a==='stkgoalsel'){}
+ else if(a==='stkshow'){S.streak.show=!S.streak.show;save();stkChip();stkFill();if(!S.streak.show)toast('Flame hidden. Find your streak in the account menu.')}
+ else if(a==='stkmenu'){closeMenu();stkOpen()}
  else if(a==='qzadd')qzAdd(el);
  else if(a==='qztype')qzType();
  else if(a==='qzscan')qzScanStart();
@@ -3474,13 +3478,15 @@ function menuHTML(){const cur=curTheme(),u=cloud.user;
  const hlp='<button class="am-i" role="menuitem" data-act="gohelp">Help Center</button>';
  const rel=`<button class="am-i am-r" role="menuitem" data-act="gonotes">Release notes${hasNew()?'<span class="rnew">New</span>':''}</button>`;
  const inst=standalone()?'':'<button class="am-i" role="menuitem" data-act="installapp">Install app</button>';
+ const sk=`<button class="am-i am-t" role="menuitem" data-act="stkmenu"><span class="tn"><b>Reading streak</b><small>${(()=>{const c=stkCalc().cur;return c?c+(c===1?' day':' days'):'Start your streak'})()}</small></span></button>`;
  const nv=`<button class="am-i am-t" role="menuitem" data-act="navstyle"><span class="tn"><b>Bottom bar</b><small>${S.nav==='classic'?'Classic':'Floating'} · tap to switch</small></span></button>`;
- return top+hlp+rel+inst+'<div class="am-sep"></div>'+th+nv+(u?'<div class="am-sep"></div><button class="am-i" role="menuitem" data-act="signout">Sign out</button>':'')}
+ return top+hlp+rel+inst+'<div class="am-sep"></div>'+th+sk+nv+(u?'<div class="am-sep"></div><button class="am-i" role="menuitem" data-act="signout">Sign out</button>':'')}
 function acctMenu(){if($('#acctmenu'))return closeMenu();
  const m=document.createElement('div');m.id='acctmenu';m.setAttribute('role','menu');m.innerHTML=menuHTML();$('header').appendChild(m)}
 function refreshMenu(){const m=$('#acctmenu');if(m)m.innerHTML=menuHTML()}
 document.addEventListener('click',e=>{document.querySelectorAll('.bdmenu.show').forEach(m=>{if(!e.target.closest('.bdmore')||m.parentNode!==e.target.closest('.bdrow'))m.classList.remove('show')});if(e.target.closest('.pk-menu [data-act]')||!e.target.closest('.pk-more,.pk-menu'))document.querySelectorAll('.pk-menu.show').forEach(m=>{m.classList.remove('show');const b=m.previousElementSibling&&m.previousElementSibling.querySelector('.pk-more');if(b)b.setAttribute('aria-expanded','false')});const ids=e.composedPath().map(n=>n.id);if(!ids.includes('acctmenu')&&!ids.includes('acct'))closeMenu();if(!ids.includes('notifmenu')&&!ids.includes('bell'))closeNotif()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('select[data-act=stkgoalsel]')){S.streak.goal=+t.value;save();stkChip();stkFill()}});
 function renderAcct(){let tools=$('#tools');
  if(!tools){tools=document.createElement('div');tools.id='tools';tg.parentNode.insertBefore(tools,tg);tg.remove()}
  let b=$('#acct');if(!b){b=document.createElement('button');b.id='acct';b.dataset.act='acct';tools.appendChild(b)}
