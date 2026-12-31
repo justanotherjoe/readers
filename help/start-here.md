@@ -17,7 +17,7 @@ Everything in a book club is gated by chapter. You only see what other people ha
 
 ## Where to tap first
 
-1. Open **My Shelf** and add a book you are reading.
+1. Add a book you are reading. On a phone, tap the round **+** button. See [Add a book fast with Quick add](quick-add).
 2. Set the chapter you are on as you read. Open the book and use the **Status** tab.
 3. Open **Clubs** to start a club or join one with a code.
 

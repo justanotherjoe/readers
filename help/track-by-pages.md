@@ -30,6 +30,10 @@ When you add an epub, Readers App counts the pages and sets the total for you. Y
 - The page count is an estimate based on how much text the book has, so it may not match the printed book.
 - If you typed a total yourself, Readers App never changes it.
 
+## Pages and your streak
+
+Moving your page counts as a reading day for your [reading streak](reading-streak). If you set a daily page goal, the pages you add in a day count toward it.
+
 ## Chapters still work
 
 If you track by chapters, the **Status** tab also shows your page and percent, so you can see both at a glance.

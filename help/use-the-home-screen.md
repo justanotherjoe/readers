@@ -13,6 +13,10 @@ Home is organized into three tabs so you can find things quickly.
 
 What you are reading now, your yearly reading goal and the setup checklist. This tab opens first.
 
+At the top of every page, next to the **?** button, a small flame shows your reading streak once you have a reading day. See [Your reading streak](reading-streak).
+
+On a phone, the round **+** button beside the bottom bar adds a book from any page. See [Add a book fast with Quick add](quick-add).
+
 Every book you are reading is in one list. Books you read with a club have a blue stripe, the club name and a note like "2 chapters behind the club" or "Even with the club". Books you read on your own are gray and say "No club". When you have both kinds, use **All**, **Clubs** and **Solo** above the list to filter. The number in brackets is how many books are in each.
 
 ## Discover
